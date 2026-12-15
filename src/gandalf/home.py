@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-from .chats import Chats
+from .chat_store import open_chats
 from .chronicle import Chronicle
 from .grimoire import Grimoire
 from .mithril.outside import Threads
@@ -19,7 +19,7 @@ class Home:
         self.grimoire, self.record = Grimoire(root / "grimoire"), Record(root / "record.jsonl")
         self.chronicle, self.spellbook = Chronicle(root / "chronicle"), Spellbook(root / "spellbook")
         self.threads, self.profiles, self.strongbox = Threads(root / "threads"), root / "profiles", strongbox or Strongbox()
-        self.chats, self.soul = Chats(root / "chats"), Soul(root / "soul.md")
+        self.chats, self.soul = open_chats(root / "chats"), Soul(root / "soul.md")
         self.workspace = root / "workspace"  # Gandalf's own folder: the files and shell runes work only in here
 
 

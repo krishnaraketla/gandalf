@@ -6,6 +6,7 @@ import { attention } from "./attention.js";
 import { chatView } from "./chat.js";
 import { chrome } from "./chrome.js";
 import { chronicleView } from "./chronicle.js";
+import { horizonView } from "./horizon.js";
 import { composer } from "./composer.js";
 import { firesView } from "./fires.js";
 import { liveView } from "./live.js";
@@ -19,12 +20,13 @@ import { threadsView } from "./threads.js";
 
 icons();
 // turn: the chat a running turn belongs to. waits: the kind of card that waits on the user there. cards: its events, to show it again.
-const state = { view: "chat", chat: "", turn: "", working: false, waits: "", cards: [], name: "", mood: "" };
-const PAGES = { fires: "Signal Fires", threads: "Mithril threads", spells: "Spells", strongbox: "Strong Box", chronicle: "Chronicle" };
+const state = { view: "chat", chat: "", turn: "", working: false, waits: "", cards: [], name: "", mood: "", lighting: false };
+const PAGES = { fires: "Signal Fires", threads: "Mithril threads", spells: "Spells", strongbox: "Strong Box", horizon: "Horizon", chronicle: "Chronicle" };
 const STATUS = { ready: "Ready", working: "Working", needs: "Needs you", offline: "Reconnecting", connecting: "Connecting" };
 // Gandalf's picture in the top bar: still while he is idle or waiting, a small animation while he works.
-const MOODS = { thinking: "gandalf-thinking.gif", working: "gandalf-working.gif", casting: "gandalf-casting.gif", forging: "gandalf-forging.gif", idle: "gandalf-idle.gif" };
+const MOODS = { thinking: "gandalf-thinking.gif", working: "gandalf-working.gif", casting: "gandalf-casting.gif", forging: "gandalf-forging.gif", signal: "gandalf-signal.gif", idle: "gandalf-idle.gif" };
 const FORGE = "save_spell";  // the rune that saves a spell: Gandalf forges it
+const SIGNAL = "fires.light";  // the rune that lights a Signal Fire: once it is approved, he kindles the flame
 const CARDS = { approval: "Gandalf needs your approval", choice: "Gandalf has a question", keyhole: "Gandalf needs a key", signin: "Gandalf needs you to sign in" };
 let socket, queue = Promise.resolve();
 
@@ -35,7 +37,7 @@ const notice = attention();
 const box = composer({ submit, stop: () => send({ stop: true }) });
 const chat = chatView({ send, say: text => box.say(text), needs: kind => { state.waits = kind; if (!kind) state.cards = []; look(); } });
 const side = sidebar({ go, gone: () => go({ chat: "" }) });
-const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), chronicle: chronicleView({ idea: startChat }) };
+const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), horizon: horizonView({ idea: startChat, badge: due => count("horizon", due) }), chronicle: chronicleView({ idea: startChat }) };
 const record = recordDrawer(), live = liveView();
 const frame = chrome({ chats: side.all, does: {
   go, fresh: () => go({ chat: "" }), focus: box.focus, stop: box.stop, copy, rename: renameHere,
@@ -157,7 +159,17 @@ async function receive(event) {
   if (event.type in CARDS && !here()) await go({ chat: state.turn });  // which shows the card
   else if (here()) await chat.show(event);
   if (event.type in CARDS) notice.flag(CARDS[event.type], event.text);
-  if (event.type === "cast") { live.watch(event.rune); if (event.rune === FORGE) casting("forging", 2400); else casting(); }
+  if (event.type === "cast") {
+    live.watch(event.rune);
+    if (event.rune === FORGE) casting("forging", 2400);
+    else if (event.rune === SIGNAL) state.lighting = true;  // no cast animation: he waits for the approval first
+    else casting();
+  }
+  if (event.type === "result" && state.lighting) {  // the rune has returned: he kindles only if it was approved and lit
+    state.lighting = false;
+    if (event.ok) casting("signal", 2800);
+  }
+  if (event.type === "result") await pages.horizon.refresh();  // a rune may have written to the Chronicle or lit a fire
   if (["say", "error", "stopped"].includes(event.type)) {
     if (here()) seeHere();
     Object.assign(state, { working: false, waits: "", cards: [] });
@@ -208,5 +220,6 @@ $("#avatar").textContent = (state.name || "You")[0].toUpperCase();
 await side.refresh();
 await go(fromAddress(), false, change => change());  // the first view just appears
 count("fires", (await json("/fires"))?.length || 0);
+await pages.horizon.refresh();
 count("threads", (await json("/threads"))?.apps?.length || 0);
 connect();

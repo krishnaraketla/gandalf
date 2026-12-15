@@ -23,11 +23,11 @@
 .nothing button { margin-top: .7rem; }
 
 /* A thread's runes, the suggested connections, and the threads Gandalf was born with */
-.tools { margin-top: .6rem; font-size: 13px; }
-.tools summary { color: var(--soft); cursor: pointer; }
-.tools ul { display: flex; flex-wrap: wrap; gap: .3rem; margin: .45rem 0 0; padding: 0; list-style: none; }
-.tools li { padding: .1rem .45rem; border-radius: 5px; background: var(--hover); font: 12px/1.5 var(--mono); }
-.tools li.asks { color: var(--ember-ink); background: var(--ember-tint); }
+.runes { margin-top: .5rem; font-size: 12.5px; }
+.runes summary { color: var(--soft); cursor: pointer; }
+.runes ul { display: flex; flex-wrap: wrap; gap: .3rem; margin: .45rem 0 0; padding: 0; list-style: none; }
+.runes li { padding: .1rem .45rem; border-radius: 5px; background: var(--hover); font: 12px/1.5 var(--mono); }
+.runes li.asks { color: var(--ember-ink); background: var(--ember-tint); }
 .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .5rem; }
 .offer { justify-content: flex-start; gap: .7rem; height: auto; padding: .65rem .75rem; border-radius: var(--r3); text-align: left; white-space: normal; }
 .offer:hover { translate: 0 -1px; box-shadow: var(--shadow2); }
@@ -36,27 +36,72 @@
 .offer b::first-letter { text-transform: uppercase; }
 .offer small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 12px/1.4 var(--sans); color: var(--faint); }
 .offer > [data-icon="plus"] { color: var(--faint); }
+/* The offer-card: a suggestion's card, shared by connected apps and by the Horizon */
+.offer-card { display: flex; align-items: flex-start; background: var(--raised); box-shadow: var(--ring2), 0 1px 1px var(--shade); }
+.thread .meta { display: block; height: auto; max-height: none; -webkit-line-clamp: unset; overflow: visible; margin-top: .3rem; color: var(--faint); }
+.thread > button { flex: none; width: 26px; height: 26px; padding: 0; color: var(--faint); }
+.thread > button:hover { color: var(--bad); background: var(--bad-tint); }
+.thread .confirm { flex-wrap: wrap; }
+
 .born { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; padding: .6rem 1rem; font-size: 13.5px; }
 .born b { font-weight: 550; }
 .born span { font: 12px/1.7 var(--mono); color: var(--soft); overflow-wrap: anywhere; }
 
-/* The Spells page: a form to write one, then the saved ones */
-.compose { display: grid; gap: .75rem; margin: 0; padding: 1rem; }
-.compose label { display: grid; gap: .3rem; font-size: 12.5px; color: var(--soft); }
-.compose input, .compose textarea { width: 100%; padding: .55rem .7rem; border: 0; border-radius: var(--r2); background: var(--sunk); box-shadow: var(--ring2); color: var(--ink); font: 14px/1.5 var(--sans); }
-.compose textarea { min-height: 4.5rem; resize: vertical; }
-.compose .choices { align-items: center; }
-.compose .choices .card-note { margin-right: auto; }
-.spell code { font: 500 13px var(--mono); color: var(--accent-ink); }
-.spell-words { display: block; margin-top: .15rem; font-size: 13.5px; color: var(--soft); overflow-wrap: anywhere; }
-.spell .chip { margin-top: .35rem; }
+/* Saved cards, on Spells and Signal Fires: a card like the suggested connections, with the icon-only button hidden until hover */
+.spell-form { margin: 0 0 2rem; }
+.spell-form textarea { display: block; width: 100%; min-height: 2.2rem; padding: .35rem 0; border: 0; border-bottom: 1px solid var(--line2); outline: 0; resize: none; field-sizing: content; background: transparent; color: var(--ink); font: 16px/1.5 var(--sans); }
+.spell-form textarea:focus { border-bottom-color: var(--ink); }
+.spell-form textarea::placeholder { color: var(--faint); }
+.spell-row { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; }
+.spell-row input { width: 9rem; padding: .2rem 0; border: 0; outline: 0; background: transparent; color: var(--soft); font: 13px var(--mono); }
+.spell-row input::placeholder { color: var(--faint); }
+.spell-row .card-note { margin-right: auto; }
+.spell-row button { margin-left: auto; }
+.saved-card { display: flex; align-items: flex-start; gap: .7rem; padding: .65rem .75rem; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow1); }
+.saved-card > span:nth-child(2) { flex: 1; min-width: 0; }
+.saved-card b { display: block; font: 500 13px/1.4 var(--mono); color: var(--ink); }
+.saved-card small { display: block; font-size: 13px; line-height: 1.4; color: var(--soft); overflow-wrap: anywhere; }
+.saved-card small + small { color: var(--faint); }
+.saved-card .chips { margin-top: .4rem; }
+.saved-card .last b { display: inline; font: 550 13px/1.4 var(--sans); color: var(--ink); }
+.saved-card .card-note { margin-top: .3rem; }
+.saved-card > .icon-only { opacity: 0; }
+.saved-card:hover > .icon-only, .saved-card > .icon-only:focus-visible { opacity: 1; }
+@media (hover: none) { .saved-card > .icon-only { opacity: 1; } }
+
+/* A fire's card: a flame, what it is, when it burns next; the last lighting is quiet underneath, and Put out keeps a neutral hover */
+#fires.offers { grid-template-columns: 1fr; gap: .6rem; }
+.saved-card.fire { grid-template-columns: 32px minmax(0, 1fr) auto; gap: .55rem .8rem; padding: .9rem 1rem; }
+.saved-card.fire > .tile { width: 32px; height: 32px; border-radius: 9px; }
+.saved-card.fire > button { height: 26px; padding: 0 .5rem; font-size: 12.5px; }
+.saved-card.fire > button:hover { background: var(--hover); color: var(--ink); }
+.saved-card.fire small { margin-top: .15rem; }
+.saved-card.fire .chips { margin-top: .5rem; gap: .3rem; }
+.saved-card.fire .last { margin: .6rem 0 0; padding: 0; border: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
+.saved-card.fire .last b { display: inline; font: inherit; color: inherit; }
+/* Plain empty lines and plain starter lines, shared by Spells and Signal Fires: no box, no icon */
+.page-empty { font-size: 14px; color: var(--faint); }
+.starters { display: grid; justify-items: start; gap: .15rem; }
+.starter { height: auto; padding: .3rem 0; justify-content: flex-start; background: none; box-shadow: none; border-radius: 0; font-size: 14px; color: var(--soft); text-align: left; }
+.starter:hover { background: none; color: var(--ink); }
 
 /* A note in the Chronicle */
 .note { display: flex; align-items: center; gap: .75rem; padding: .7rem .6rem .7rem 1rem; }
 .note > div { flex: 1; min-width: 0; font-size: 14px; }
+.note.empty { display: block; padding: .6rem 1rem; font-size: 13px; color: var(--faint); }
 .note time { display: block; font-size: 12px; color: var(--faint); }
 .note .chip { margin-top: .3rem; }
 .note > button { opacity: 0; }
 .note:hover > button, .note > button:focus-visible { opacity: 1; }
 @media (hover: none) { .note > button { opacity: 1; } }
 .vault code { font: 500 13px var(--mono); color: var(--accent-ink); }
+.vault .key { display: inline-flex; align-items: center; gap: .15rem; margin: .2rem .3rem .2rem 0; }
+.vault .key > button { height: 24px; width: 24px; padding: 0; }
+.vault .key-edit { display: grid; gap: .4rem; margin: .3rem 0; }
+
+/* The Horizon: what is coming up, by the day it falls on */
+.horizon-day { margin-top: 1.2rem; }
+.horizon-day > .sub { margin: 0 0 .5rem; }
+.horizon-item .chip { margin-top: .35rem; }
+.tick { flex: none; width: 18px; height: 18px; margin-top: 2px; padding: 0; border-radius: 50%; border: 1.5px solid var(--faint); background: transparent; box-shadow: none; }
+.tick:hover { background: transparent; border-color: var(--ink); }

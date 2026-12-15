@@ -1,5 +1,5 @@
 /* What every part of the page shares: the tokens, then the small pieces built from them.
-   Warm neutral surfaces, Gandalf's indigo, and the ember of a Signal Fire for whatever waits on the user. */
+   Warm neutral surfaces, Gandalf's stone (a quiet slate-grey, not a blue), and the ember of a Signal Fire for whatever waits on the user. */
 :root {
   color-scheme: light dark;
   /* Surfaces, from the window behind everything up to what floats over it */
@@ -18,9 +18,9 @@
   --line: light-dark(oklch(0.21 0.006 85 / 0.09), oklch(1 0 0 / 0.08));
   --line2: light-dark(oklch(0.21 0.006 85 / 0.16), oklch(1 0 0 / 0.15));
   /* Colour: a fill and an ink of each, and a tint to sit behind the ink */
-  --accent: light-dark(oklch(0.52 0.19 275), oklch(0.56 0.19 275));
-  --accent-ink: light-dark(oklch(0.48 0.19 275), oklch(0.78 0.12 275));
-  --on-accent: oklch(0.99 0 0);
+  --accent: light-dark(oklch(0.42 0.02 75), oklch(0.8 0.018 75));
+  --accent-ink: light-dark(oklch(0.4 0.02 72), oklch(0.82 0.02 75));
+  --on-accent: light-dark(oklch(0.99 0.002 85), oklch(0.2 0.006 75));
   --ember: light-dark(oklch(0.7 0.17 55), oklch(0.78 0.15 62));
   --ember-ink: light-dark(oklch(0.52 0.14 50), oklch(0.82 0.12 68));
   --ok: light-dark(oklch(0.52 0.14 150), oklch(0.76 0.15 150));

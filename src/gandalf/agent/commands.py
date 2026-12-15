@@ -7,15 +7,17 @@ import uvicorn
 from pydantic import ValidationError
 
 from ..customers import Customers
-from ..gate import Doorkeeper, TerminalGate
+from ..gate import Doorkeeper, FixedGate, TerminalGate
 from ..home import home
-from ..keyhole import TerminalKeyhole
+from ..keyhole import ClosedKeyhole, TerminalKeyhole
 from ..minds import summon
 from .. import native
+from ..signal_fire import light_home
 from ..spellbook import Fire, Spell
 from ..web.app import build
 from .gandalf import Gandalf
 from .threads import open_threads
+from .unattended import lighter
 
 SHOW = {"cast": "  cast {rune} {inputs}", "result": "  {text:.300}", "remembered": "  remembered in the {scroll} scroll: {text}",
         "grew": "  added to his soul: {text}", "kept": "  {text}", "say": "gandalf> {text}"}
@@ -32,8 +34,17 @@ async def chat():
 
 
 def web(port: int = 8700):
-    """Talk to Gandalf in the browser, at http://127.0.0.1:8700. Signal Fires burn while this runs."""
+    """Talk to Gandalf in the browser, at http://127.0.0.1:8700. Signal Fires are lit by `gandalf light`, not here."""
     uvicorn.run(build(home, summon), host="127.0.0.1", port=port)
+
+
+async def light():
+    """Light the Signal Fires that are due, for you and for each customer, then stop. A scheduler runs this every minute."""
+    door = Doorkeeper(FixedGate(False), ClosedKeyhole())  # nobody is there to ask, so every write is refused
+    customers = Customers(home)
+    for house in (home, *(customers.home(name) for name in customers.names())):
+        async with open_threads(house, door) as (threads, sessions, _):
+            await light_home(house.root, house.spellbook, house.record, lighter(house, door, summon, threads, sessions))
 
 
 def link(name: str = typer.Argument(""), port: int = 8700):

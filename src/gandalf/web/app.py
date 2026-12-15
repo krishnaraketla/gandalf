@@ -34,8 +34,8 @@ class Fresh(StaticFiles):
         return response
 
 
-def build(house: Home, summon, tick: float = 30, titler=None) -> Starlette:
-    seats = Seats(house, summon, tick)
+def build(house: Home, summon, titler=None) -> Starlette:
+    seats = Seats(house, summon)
     title_of = titler or partial(titles.ask, summon)  # the model that names each new chat
     titling = set()  # the names still being made
 

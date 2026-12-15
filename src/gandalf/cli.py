@@ -127,7 +127,7 @@ async def serve(name: str):
         await server.run(reader, writer, server.create_initialization_options())
 
 
-for talk in (commands.chat, commands.keyhole, threads.seek, threads.thread):
+for talk in (commands.chat, commands.keyhole, commands.light, threads.seek, threads.thread):
     command(talk)
 for plain in (commands.web, commands.link, commands.customers, commands.runes, commands.spell, commands.fire, threads.threads):
     app.command()(plain)

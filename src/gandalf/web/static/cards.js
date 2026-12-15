@@ -80,15 +80,21 @@ export function choice(put, send, { text, options }, done) {
 }
 
 // What is typed here goes straight to the Strong Box, never into the chat.
-export function keyhole(put, send, { app, name, text }, done) {
-  const made = card(put, "The Keyhole", "lock", `${app} needs your ${name}`);
-  const trust = el("p", "trust"), note = el("p", "card-note", text);
-  trust.append(icon("shield"), el("span", "", "It goes straight to the Strong Box. Gandalf never sees it."));
+// A secret's field: a password box with a peek, so what is typed is never shown unless asked for.
+export function secretForm(app, name, label) {
   const form = el("form", "secret");
   const field = Object.assign(el("input"), { type: "password", autocomplete: "off", spellcheck: false, autocapitalize: "off", required: true, ariaLabel: `${app} ${name}` });
   const peek = button("eye", "Show what is typed"), cancel = Object.assign(el("button", "", "Cancel"), { type: "button" });
   peek.onclick = () => { field.type = field.type === "password" ? "text" : "password"; peek.ariaPressed = String(field.type === "text"); };
-  form.append(field, peek, el("button", "primary", "Unlock"), cancel);
+  form.append(field, peek, el("button", "primary", label), cancel);
+  return { form, field, cancel };
+}
+
+export function keyhole(put, send, { app, name, text }, done) {
+  const made = card(put, "The Keyhole", "lock", `${app} needs your ${name}`);
+  const trust = el("p", "trust"), note = el("p", "card-note", text);
+  trust.append(icon("shield"), el("span", "", "It goes straight to the Strong Box. Gandalf never sees it."));
+  const { form, field, cancel } = secretForm(app, name, "Unlock");
   made.body.append(note, form, trust);
   form.onsubmit = async submit => {
     submit.preventDefault();

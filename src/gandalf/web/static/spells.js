@@ -1,6 +1,5 @@
-// The Spells page: the requests Gandalf keeps by name (say /name in a chat to run one), a form to write a
-// new one from a description, and a way to delete one. Deleting asks first, and the server refuses it while
-// a Signal Fire still casts that spell.
+// The Spells page, kept plain: a line to write a request Gandalf keeps by name, then the ones saved.
+// Say /name in a chat to run one. Deleting asks first, and the server refuses it while a Signal Fire still casts it.
 import { $, button, el, icon, json } from "./dom.js";
 
 // The name a spell takes when none is typed: the first few words of what it should do, as a plain name.
@@ -10,16 +9,13 @@ export function spellsView() {
   const list = $("#spell-list"), write = $("#spell-new");
 
   function compose(refresh) {
-    const form = el("form", "group compose"), words = Object.assign(el("textarea"), { rows: 3, required: true, ariaLabel: "What the spell should do",
-      placeholder: "Summarize my unread mail from today, and list anything that needs a reply" });
-    const name = Object.assign(el("input"), { autocomplete: "off", spellcheck: false, ariaLabel: "Name, for /name", placeholder: "Made from the first words if left blank" });
-    const fail = el("p", "card-note bad"), save = el("button", "primary", "Save spell");
+    const form = el("form", "spell-form");
+    const words = Object.assign(el("textarea"), { rows: 1, required: true, ariaLabel: "What the spell should do", placeholder: "What should it do?" });
+    const name = Object.assign(el("input"), { autocomplete: "off", spellcheck: false, ariaLabel: "Name", placeholder: "name" });
+    const fail = el("p", "card-note bad"), save = el("button", "ghost", "Save");
     fail.hidden = true;
-    const what = el("label", "", "What should it do?"), called = el("label", "", "Name, for /name");
-    what.append(words);
-    called.append(name);
-    form.append(what, called, el("div", "choices"));
-    form.lastElementChild.append(fail, save);
+    form.append(words, el("div", "spell-row"));
+    form.lastElementChild.append(name, fail, save);
     form.onsubmit = async submit => {
       submit.preventDefault();
       const text = words.value.trim(), called = (name.value.trim() || nameFrom(text)).toLowerCase();
@@ -39,13 +35,13 @@ export function spellsView() {
     return form;
   }
 
-  function row(spell, refresh) {
-    const node = el("li", "note spell"), body = el("div"), trash = button("trash", `Delete /${spell.name}`), fail = el("p", "card-note bad");
+  function row(spell, refresh) {  // a card like the suggested connections, with the request and the delete
+    const node = el("div", "saved-card"), words = el("span"), trash = button("trash", `Delete /${spell.name}`), fail = el("p", "card-note bad");
     fail.hidden = true;
-    body.append(el("code", "", `/${spell.name}`), el("span", "spell-words", spell.words));
-    for (const fire of spell.fires) body.append(el("span", "chip", `Signal Fire · ${fire.replaceAll("_", " ")}`));
-    body.append(fail);
-    trash.onclick = () => {  // asked first, in the row itself
+    words.append(el("b", "", `/${spell.name}`), el("small", "", spell.words));
+    for (const fire of spell.fires) words.append(el("small", "", `Signal Fire ${fire.replaceAll("_", " ")}`));
+    words.append(fail);
+    trash.onclick = () => {  // asked first, in the card itself
       const ask = el("div", "confirm"), yes = el("button", "danger", "Delete"), no = el("button", "ghost", "Keep");
       ask.append(yes, no);
       trash.replaceWith(ask);
@@ -59,21 +55,17 @@ export function spellsView() {
       };
       yes.focus();
     };
-    node.append(body, trash);
+    node.append(icon("wand", el("span", "tile")), words, trash);
     return node;
   }
 
   function nothing() {
-    const node = el("div", "nothing"), start = el("button", "primary", "Write one");
-    start.onclick = () => { $("#spell-new textarea").focus(); };
-    node.append(icon("wand"), el("h3", "", "No spells yet"),
-      el("p", "", "A spell is a request you repeat. Say /name in any chat to run it, or light a Signal Fire to run it on a schedule."), start);
-    return node;
+    return el("p", "page-empty", "No spells yet. Ask Gandalf to forge one.");
   }
 
   async function refresh() {
     const spells = (await json("/spells")) || [];
-    list.replaceChildren(...(spells.length ? [el("ul", "group")] : [nothing()]));
+    list.replaceChildren(...(spells.length ? [el("div", "offers")] : [nothing()]));
     list.firstElementChild?.append(...spells.map(spell => row(spell, refresh)));
   }
 

@@ -21,6 +21,7 @@
     <a id="to-threads" class="nav" href="/?view=threads"><span data-icon="link"></span>Mithril threads<span id="threads-count" class="count" hidden></span></a>
     <a id="to-spells" class="nav" href="/?view=spells"><span data-icon="wand"></span>Spells</a>
     <a id="to-strongbox" class="nav" href="/?view=strongbox"><span data-icon="lock"></span>Strong Box</a>
+    <a id="to-horizon" class="nav" href="/?view=horizon"><span data-icon="clock"></span>Horizon<span id="horizon-count" class="count" hidden></span></a>
     <a id="to-chronicle" class="nav" href="/?view=chronicle"><span data-icon="memory"></span>Chronicle</a>
     <div id="chats" class="chats"></div>
     <div class="me">
@@ -66,7 +67,7 @@
           <p>Tasks Gandalf carries out on a schedule while you are away. They can read and remind you, but never change anything.</p></header>
         <div id="fires"></div>
         <h3 class="sub">Light one</h3>
-        <div id="fire-starters" class="chips"></div>
+        <div id="fire-starters" class="starters"></div>
       </div>
     </section>
 
@@ -85,10 +86,8 @@
     <section id="spells-view" class="view page" hidden>
       <div class="page-body">
         <header class="page-head"><h2>Spells</h2>
-          <p>Requests Gandalf keeps by name. Say /name in any chat to run one, or light a Signal Fire to run it on a schedule.</p></header>
-        <h3 class="sub">Write one</h3>
+          <p>Say /name in any chat to run one.</p></header>
         <div id="spell-new"></div>
-        <h3 class="sub">Saved</h3>
         <div id="spell-list"></div>
       </div>
     </section>
@@ -97,6 +96,16 @@
         <header class="page-head"><h2>Strong Box</h2>
           <p>The secrets Gandalf keeps for the apps and sites he uses, by the app each belongs to. Only the names are shown here.</p></header>
         <div id="strongbox-list"></div>
+      </div>
+    </section>
+
+    <section id="horizon-view" class="view page" hidden>
+      <div class="page-body">
+        <header class="page-head"><h2>Horizon</h2>
+          <p>What is coming up, from your Chronicle and your Signal Fires. Tick a note when it is done.</p></header>
+        <div id="horizon"></div>
+        <h3 class="sub">Add one</h3>
+        <div id="horizon-starters" class="starters"></div>
       </div>
     </section>
 

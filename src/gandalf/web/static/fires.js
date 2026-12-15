@@ -24,39 +24,35 @@ export function firesView({ idea }) {
     yes.focus();
   }
 
-  function row(fire, render) {
-    const node = el("article", "item"), body = el("div", "item-body");
-    body.append(el("h3", "", fire.name.replaceAll("_", " ")), el("p", "does", fire.does));
-    const chips = body.appendChild(el("div", "chips"));
-    const next = new Date(fire.next), soon = next - Date.now() < 36e5;
+  function row(fire, render) {  // a card like a spell's: the name, what it does, when it burns next, and what came of it
+    const node = el("article", "saved-card fire"), words = el("span"), next = new Date(fire.next), soon = next - Date.now() < 36e5;
+    words.append(el("b", "", fire.name.replaceAll("_", " ")), el("small", "", fire.does));
+    const chips = words.appendChild(el("div", "chips"));
     for (const [name, text, cls] of [["clock", schedule(fire), ""], ["spark", `Next ${until(next)}`, soon ? "soon" : ""]]) {
       chips.appendChild(el("span", `chip ${cls}`)).append(icon(name), el("span", "", text));
     }
     if (fire.last) {
-      const last = body.appendChild(el("div", "last"));
+      const last = words.appendChild(el("div", "last"));
       last.append(el("b", "", `Last lit ${ago(new Date(fire.last.at))}: `), fire.last.outcome);
       last.title = "Show it all";
       last.onclick = () => last.classList.toggle("full");
     }
     const out = el("button", "ghost danger", "Put out");
     out.onclick = () => confirmOut(node, fire, out, render);
-    node.append(icon("flame", el("span", "tile ember")), body, out);
+    node.append(icon("flame", el("span", "tile ember")), words, out);
     return node;
   }
 
   function nothing() {
-    const node = el("div", "nothing");
-    node.append(icon("flame", el("span", "tile ember")), el("h3", "", "No Signal Fires burning"),
-      el("p", "", "Ask Gandalf for a reminder, or to run something on a schedule, and it appears here."));
-    return node;
+    return el("p", "page-empty", "No Signal Fires burning. Ask Gandalf for a reminder, or to run something on a schedule, and it appears here.");
   }
 
-  starters.replaceChildren(...STARTERS.map(text => Object.assign(el("button", "chip", text), { type: "button", onclick: () => idea(text) })));
+  starters.replaceChildren(...STARTERS.map(text => Object.assign(el("button", "starter", text), { type: "button", onclick: () => idea(text) })));
 
   return {
     async refresh() {
       const fires = (await json("/fires")) || [];
-      const render = () => { list.classList.toggle("group", list.children.length > 0); if (!list.children.length) list.append(nothing()); };
+      const render = () => { list.classList.toggle("offers", list.children.length > 0); if (!list.children.length) list.append(nothing()); };
       list.replaceChildren(...fires.map(fire => row(fire, render)));
       render();
       return fires.length;

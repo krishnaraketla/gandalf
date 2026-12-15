@@ -13,7 +13,9 @@ NEAR = 50   # how much is shown each side of the words a search found
 SAID = {"say", "fire", "error"}  # what Gandalf tells the user, which makes a chat unread until it is looked at
 
 
-class Chats:
+class FileChats:
+    """The files backend: one <id>.jsonl per chat, with a .seen marker beside it. chat_store.py says what every backend does."""
+
     def __init__(self, root: Path):
         self.root = Path(root)
 
@@ -59,6 +61,10 @@ class Chats:
         if not self.has(chat):
             raise KeyError(chat)
         return [json.loads(line) for line in self._file(chat).read_text().splitlines()]
+
+    def messages(self, chat: str) -> list[dict]:
+        """What was said in a chat, oldest first: the user's words and Gandalf's replies, nothing else."""
+        return [event for event in self.read(chat) if event["type"] in ("user", "say")]
 
     def has(self, chat: str) -> bool:
         return bool(re.fullmatch(ID, chat or "")) and self._file(chat).exists()

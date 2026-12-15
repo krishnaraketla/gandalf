@@ -1,3 +1,4 @@
+import fcntl
 from datetime import datetime, timedelta
 
 import pytest
@@ -5,7 +6,7 @@ import pytest
 from gandalf.agent.threads import open_threads
 from gandalf.agent.unattended import lighter
 from gandalf.gate import Doorkeeper, FixedGate
-from gandalf.signal_fire import due, light_due, next_burn
+from gandalf.signal_fire import due, light_due, light_home, next_burn
 from gandalf.spellbook import Fire, Spell
 
 NOON = datetime(2026, 12, 15, 12, 0).astimezone()
@@ -114,3 +115,19 @@ async def test_a_reminder_is_kept_in_the_chat_it_was_set_from_even_with_no_page_
 ])
 def test_a_fire_says_when_it_burns_next(fire, last, expected):
     assert next_burn(fire, last, NOON) == expected
+
+
+async def test_a_home_is_lit_by_one_scheduled_run_at_a_time(home):
+    home.spellbook.save(Fire(name="flowers", when="2026-12-15 17:00", remind="Buy flowers"))
+
+    async def light(fire):
+        return fire.remind
+
+    evening = datetime(2026, 12, 15, 18, 0).astimezone()
+    home.root.mkdir(parents=True, exist_ok=True)
+    with (home.root / "fires.lock").open("w") as held:  # another run is lighting this home right now
+        fcntl.flock(held, fcntl.LOCK_EX)
+        assert await light_home(home.root, home.spellbook, home.record, light, evening) is False
+    assert home.record.entries("fire_out") == []
+    assert await light_home(home.root, home.spellbook, home.record, light, evening) is True
+    assert [entry["outcome"] for entry in home.record.entries("fire_out")] == ["Buy flowers"]

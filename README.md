@@ -56,7 +56,9 @@ title or by what was said in it. ⌘⇧O starts a chat and ⌘B folds the sideba
 `/` lists your spells, ↑ brings back earlier messages, and what you type while Gandalf works is sent
 when he is done. While he works the send button is Stop. Cards show their keys: ↵ approves, esc
 refuses, a number picks a choice. The Chronicle page shows what he remembers, with Forget on each
-note; a chat is deleted from its row in the sidebar. The bell turns on notifications for when he
+note; a chat is deleted from its row in the sidebar. The Horizon page (in the sidebar, above the Chronicle)
+lists what is coming up: the notes Gandalf filed for today, soon and ahead, and the Signal Fires still to burn,
+by the day each falls on. Tick a note when it is done; it leaves the Horizon and stays in the Chronicle, marked done. The bell turns on notifications for when he
 needs you or has answered while the tab is in the background.
 
 Save what you ask often as a spell, and light a Signal Fire to have it done on a schedule:
@@ -73,7 +75,7 @@ Web chats are kept (in the home's `chats/` folder) and pick up where they left o
 le_guin and run it every morning at 07:30", "remind me to buy flowers after work", or "put out
 le_guin_check". Gandalf is told the time, so he can work out "after work" or "tomorrow". Each change to the spellbook
 shows an approval card first. `gandalf spell NAME --forget` and `gandalf fire NAME --out` remove one.
-Fires burn while `gandalf web` is running; what came of each one is written to the Record and shown
+Fires are lit by `gandalf light`, which a scheduler runs every minute, not by the web app: launchd on a Mac, cron on a Linux VM. `deploy/fires/install.sh` sets it up on the machine it runs on, and `deploy/fires/light.sh` runs it by hand. Keys for the model go in `~/.config/gandalf/env`, not in the scheduler's file. A reminder shows on the Signal Fires page as its last lighting, and does not pop into an open chat. What came of each one: what came of each one is written to the Record and shown
 in the chat, or held until you next open it. A one-time fire puts itself out once lit.
 
 Some apps already speak MCP. Find one and connect it, and Gandalf uses its tools beside his runes:
@@ -128,7 +130,9 @@ Gandalf signs in to Google as is yours, typed once (on your own sign-in card, or
 card is a Sign in button, and the tokens that come back are theirs alone.
 
 Everything Gandalf keeps lives under `gandalf-home/` (change it with `GANDALF_HOME`): the Grimoire,
-the Seeing-stone Record (`record.jsonl`), and one browser profile per app.
+the Seeing-stone Record (`record.jsonl`), and one browser profile per app. The chats are kept as files under `chats/`;
+`GANDALF_CHATS` picks how the chats are stored when the app starts. `files` is the only choice today, and every part of
+Gandalf reaches the chats through the same contract (`src/gandalf/chat_store.py`), so another store changes one file.
 
 To try it without touching a real site, run the fixture with `python -m fixture.bookshelf 1 8000`
 (add `locked` to require the sign-in in `fixture/bookshelf/account.py` before any write)
@@ -271,6 +275,6 @@ async def seek(kit: Kit, word: Annotated[str, "one word from the app's name"]) -
     """What the rune does, as Gandalf will read it."""
 ```
 
-Today's threads: `files`, `shell`, `browser`, `web`, `chronicle`, `fires`, `grimoire`, `user`, `record`
+Today's threads: `files`, `shell`, `browser`, `web`, `chronicle`, `chats`, `fires`, `grimoire`, `user`, `record`
 and `mithril`. The name, description and inputs come from the function. Nothing else needs changing: Gandalf finds it
 when he starts.

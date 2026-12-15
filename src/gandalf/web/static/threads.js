@@ -1,5 +1,5 @@
 // The Mithril threads page: every app Gandalf is connected to, and the threads he was born with.
-import { $, ago, el, icon, json } from "./dom.js";
+import { $, ago, button, el, icon, json } from "./dom.js";
 
 // The app's favicon: each address is tried in turn, and the generic icon shows only when none loads. A program has none.
 function logo(sources, tile = el("span", "tile")) {
@@ -31,21 +31,20 @@ function confirmCut(row, thread, button) {
   yes.focus();
 }
 
-function app(thread) {
-  const node = el("article", "item"), body = el("div", "item-body");
-  body.append(el("h3", "", thread.name), el("p", "does", thread.where));
-  const chips = body.appendChild(el("div", "chips"));
+// A connected app is a card like a suggestion: its logo, its name and where it is, and what it does. Cut asks first.
+function connected(thread) {
+  const node = el("article", "offer offer-card thread"), body = el("span");
+  body.append(el("b", "", thread.name), el("small", "", thread.where));
   const asking = thread.tools.filter(tool => !tool.reads).length;
-  for (const text of [...how(thread), `${thread.tools.length} runes · ${asking} ask first`, thread.since && `Connected ${ago(new Date(thread.since))}`]) {
-    if (text) chips.appendChild(el("span", "chip", text));
-  }
+  const facts = [...how(thread), `${thread.tools.length} runes · ${asking} ask first`, thread.since && `Connected ${ago(new Date(thread.since))}`];
+  body.append(el("small", "meta", facts.filter(Boolean).join(" · ")));
   if (thread.tools.length) {
-    const tools = body.appendChild(el("details", "tools"));
-    tools.append(el("summary", "", "Show runes"));
-    const list = tools.appendChild(el("ul"));
+    const runes = body.appendChild(el("details", "runes"));
+    runes.append(el("summary", "", "Show runes"));
+    const list = runes.appendChild(el("ul"));
     for (const tool of thread.tools) list.appendChild(el("li", tool.reads ? "" : "asks", tool.name)).title = tool.reads ? "Reads freely" : "Asks first";
   }
-  const cut = el("button", "ghost danger", "Cut");
+  const cut = button("trash", "Cut");
   cut.onclick = () => confirmCut(node, thread, cut);
   node.append(logo(thread.logo), body, cut);
   return node;
@@ -72,8 +71,8 @@ function nothing() {
 }
 
 function show(list, apps) {
-  list.classList.toggle("group", apps.length > 0);
-  list.replaceChildren(...(apps.length ? apps.map(app) : [nothing()]));
+  list.classList.toggle("offers", apps.length > 0);
+  list.replaceChildren(...(apps.length ? apps.map(connected) : [nothing()]));
 }
 
 // connect(text) opens a new chat with the request ready to send.

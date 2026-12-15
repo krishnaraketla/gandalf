@@ -1,8 +1,10 @@
-"""Signal Fires: light each one when it is due. The last lighting is read from the Seeing-stone Record."""
+"""Signal Fires: light each one when it is due. The last lighting is read from the Seeing-stone Record.
+A scheduler runs `gandalf light` every minute, on any machine, and each run lights what is due and stops."""
 
-import asyncio
+import fcntl
 import re
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from .seeing_stone import Record
 from .spellbook import Fire, Spellbook
@@ -59,8 +61,14 @@ async def light_due(spellbook: Spellbook, record: Record, light, now: datetime |
                 spellbook.forget(Fire, fire.name)  # burnt out
 
 
-async def tend(spellbook: Spellbook, record: Record, light, every: float = 30) -> None:
-    """Keeps watch for as long as the host runs."""
-    while True:
-        await light_due(spellbook, record, light)
-        await asyncio.sleep(every)
+async def light_home(root: Path, spellbook: Spellbook, record: Record, light, now: datetime | None = None) -> bool:
+    """Lights one home's due fires, unless another run is lighting them at this moment (then nothing is done
+    and False is returned). A lock file in the home keeps two scheduled runs from lighting the same fire twice."""
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / "fires.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+        await light_due(spellbook, record, light, now)
+        return True

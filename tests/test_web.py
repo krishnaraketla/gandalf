@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 import json
 import time
 
@@ -63,7 +64,7 @@ def named_as(chat, kept: str, title: str) -> None:
 @pytest.fixture
 def chat(home):
     """Opens the chat as the page would, with a scripted mind behind it."""
-    site = build(home, lambda: ScriptedMind(*map(wire, chat_moves)), tick=0.05, titler=named)
+    site = build(home, lambda: ScriptedMind(*map(wire, chat_moves)), titler=named)
     with TestClient(site, base_url=HERE) as client:
         client.home = home
         client.chat = lambda origin=HERE: client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": origin})
@@ -162,23 +163,12 @@ def test_slash_name_casts_a_saved_spell(chat, monkeypatch):
     assert casting["spell_name"] == "dune_rating" and casting["request"] == "Tell me how Dune is rated."
 
 
-def test_a_signal_fire_burns_while_the_web_app_runs_and_tells_an_open_chat(home, site):
+def test_the_web_app_does_not_light_signal_fires_the_scheduler_does(home, site):
     home.spellbook.save(Spell(name="shelve_dune", words="Put Dune on my read shelf."))
-    with TestClient(build(home, lambda: ScriptedMind(*map(wire, MOVES)), tick=0.05), base_url=HERE) as client:
-        with client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": HERE}) as socket:
-            home.spellbook.save(Fire(name="hourly", when="every 1h", spell="shelve_dune"))  # seen on the next tick
-            assert heard(socket) == {"type": "fire", "name": "hourly", "text": "Finished.", "chat": ""}
-    assert [entry["event"] for entry in home.record.entries()][-2:] == ["casting", "fire_out"]
-    assert home.record.entries("approval")[0]["approved"] is False and writes(site) == []  # nobody was asked
-
-
-def test_a_reminder_lit_while_no_chat_is_open_is_told_when_one_opens(home):
-    with TestClient(build(home, lambda: ScriptedMind(), tick=0.05), base_url=HERE) as client:
-        home.spellbook.save(Fire(name="flowers", when="2026-01-01 17:00", remind="Buy flowers"))
-        while home.spellbook.fires():
-            time.sleep(0.05)
-        with client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": HERE}) as socket:
-            assert heard(socket) == {"type": "fire", "name": "flowers", "text": "Buy flowers", "chat": ""}
+    home.spellbook.save(Fire(name="hourly", when="every 1h", spell="shelve_dune"))
+    with TestClient(build(home, lambda: ScriptedMind(*map(wire, MOVES))), base_url=HERE):
+        time.sleep(0.2)  # long enough for a loop inside the app to have lit it
+    assert home.record.entries("signal_fire") == [] and writes(site) == []
 
 
 def test_the_sign_in_card_takes_the_details_and_comes_back_to_be_edited_when_they_are_wrong(chat, monkeypatch):
@@ -367,13 +357,15 @@ def test_the_page_shows_the_spells_and_the_chronicle_and_a_note_can_be_forgotten
     assert chat.get("/spells").json() == [{"name": "morning", "words": "Summarize my unread mail", "fires": []}]
     chat.home.chronicle.write("Likes tulips")
     chat.home.chronicle.write("Roses go in the south bed", "garden")
-    user, garden = chat.get("/chronicle").json()
-    assert (user["name"], garden["name"]) == ("user", "garden") and user["notes"][0].endswith(": Likes tulips")
+    listed = {scroll["name"]: scroll for scroll in chat.get("/chronicle").json()}
+    user, garden = listed["user"], listed["garden"]
+    assert user["notes"][0].endswith(": Likes tulips") and listed["today"]["notes"] == []  # the standard scrolls are listed too
     own, note = {"origin": HERE}, {"note": user["notes"][0]}
     assert chat.post("/chronicle/user/forget", json=note, headers={"origin": "http://evil.example"}).status_code == 404  # only our page
     assert chat.post("/chronicle/nothing/forget", json=note, headers=own).status_code == 404
     assert chat.post("/chronicle/user/forget", json=note, headers=own).json() == {"ok": True}
-    assert chat.get("/chronicle").json()[0]["notes"] == [] and garden["notes"] == chat.get("/chronicle").json()[1]["notes"]
+    after = {scroll["name"]: scroll["notes"] for scroll in chat.get("/chronicle").json()}
+    assert after["user"] == [] and after["garden"] == garden["notes"]
     assert chat.home.record.entries("forgotten")[-1]["scroll"] == "user"
 
 
@@ -401,7 +393,7 @@ def test_a_spell_can_be_written_on_the_page_and_deleted_once_no_fire_casts_it(ch
 def test_gandalf_has_a_picture_and_animated_states_for_the_top_bar(chat):
     page = chat.get("/").text
     assert 'id="mood"' in page and 'src="/static/gandalf.png"' in page
-    for name in ["gandalf.png", "gandalf-idle.gif", "gandalf-thinking.gif", "gandalf-working.gif", "gandalf-casting.gif", "gandalf-forging.gif"]:
+    for name in ["gandalf.png", "gandalf-idle.gif", "gandalf-thinking.gif", "gandalf-working.gif", "gandalf-casting.gif", "gandalf-forging.gif", "gandalf-signal.gif"]:
         reply = chat.get(f"/static/{name}")
         assert reply.status_code == 200 and reply.headers["content-type"].startswith("image/"), name
 
@@ -412,6 +404,17 @@ def test_the_strongbox_page_lists_names_and_never_a_value(chat):
     assert reply.status_code == 200 and reply.json() == [{"app": "web", "name": "tavily_key"}]
     assert "value-that-must-not-show" not in reply.text
     assert 'id="to-strongbox"' in chat.get("/").text and 'id="strongbox-view"' in chat.get("/").text
+
+
+def test_a_key_is_changed_at_the_strongbox_keyhole_only_from_our_page_and_never_sent_back(chat):
+    chat.home.strongbox.put("web", "tavily_key", "old-value")
+    own = {"origin": HERE}
+    assert chat.post("/strongbox/web/tavily_key", json={"secret": "new-value"}).status_code == 403   # only our page
+    assert chat.post("/strongbox/web/other_key", json={"secret": "new-value"}, headers=own).status_code == 403  # only a key kept
+    reply = chat.post("/strongbox/web/tavily_key", json={"secret": "new-value"}, headers=own)
+    assert reply.json() == {"ok": True} and "new-value" not in reply.text
+    assert chat.home.strongbox.get("web", "tavily_key") == "new-value"
+    assert "new-value" not in chat.get("/strongbox").text
 
 
 def test_a_new_chat_is_named_by_a_model_from_its_first_message_not_its_words(chat):
@@ -426,3 +429,21 @@ def test_a_chat_the_model_cannot_name_stays_new_chat(chat):
         kept = say(socket, "Keep this one unnamed")
     time.sleep(0.2)  # the naming has its chance to fail; the chat keeps its name and the turn is not failed
     assert [c["title"] for c in chat.get("/chats").json() if c["id"] == kept] == ["New chat"]
+
+
+def test_the_horizon_lists_what_is_coming_up_and_a_tick_marks_a_note_done(chat):
+    home, own = chat.home, {"origin": HERE}
+    home.chronicle.write("Dentist at 10 a.m.", "soon", on=str(date.today() + timedelta(days=1)))
+    home.chronicle.write("Idea: a reading list", "today")
+    home.spellbook.save(Fire(name="stretch", when="every 1h", remind="Stretch"))
+    listed = chat.get("/horizon").json()
+    assert any(item["kind"] == "fire" and item["name"] == "stretch" for item in listed)
+    dentist = next(item for item in listed if item.get("text", "").startswith("Dentist"))
+    assert chat.post("/horizon/soon/done", json={"line": dentist["line"]}, headers={"origin": "http://evil.example"}).status_code == 404
+    assert chat.post("/horizon/user/done", json={"line": dentist["line"]}, headers=own).status_code == 404  # only what is coming up
+    assert chat.post("/horizon/soon/done", json={"line": dentist["line"]}, headers=own).json() == {"ok": True}
+    notes = [item["text"] for item in chat.get("/horizon").json() if item["kind"] == "note"]
+    assert notes == ["Idea: a reading list"]  # the done note has left the Horizon
+    assert "Dentist at 10 a.m. (done)" in home.chronicle.read()  # and stays in its scroll
+    mark = home.record.entries("done")[-1]
+    assert mark["scroll"] == "soon" and mark["notes"] == 1 and "Dentist" not in str(mark)  # the Record never has the words
