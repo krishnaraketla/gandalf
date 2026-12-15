@@ -4,6 +4,7 @@ of their own, opened by the key in their personal link."""
 import asyncio
 import secrets
 from contextlib import asynccontextmanager
+from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -15,6 +16,7 @@ from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket
 
+from .. import titles
 from ..agent.gandalf import Gandalf
 from ..home import Home
 from . import listing
@@ -32,8 +34,10 @@ class Fresh(StaticFiles):
         return response
 
 
-def build(house: Home, summon, tick: float = 30) -> Starlette:
+def build(house: Home, summon, tick: float = 30, titler=None) -> Starlette:
     seats = Seats(house, summon, tick)
+    title_of = titler or partial(titles.ask, summon)  # the model that names each new chat
+    titling = set()  # the names still being made
 
     def own_page(request) -> bool:
         """Another site's page may not talk to Gandalf."""
@@ -78,6 +82,11 @@ def build(house: Home, summon, tick: float = 30) -> Starlette:
                     gate.answer("signin", None, by=me)  # the user closed the sign-in card
                 elif "signing" in message:
                     gate.answer("signing", "edit" if message["signing"] == "edit" else None, by=me)
+                elif "stop" in message:
+                    if turn and not turn.done():  # the user stopped the turn: nothing more is cast
+                        turn.cancel()
+                        await asyncio.wait([turn])
+                        await me({"type": "stopped"})
                 elif not turn or turn.done():
                     turn = asyncio.create_task(relay(seat, mind, message, socket))
         finally:
@@ -86,6 +95,16 @@ def build(house: Home, summon, tick: float = 30) -> Starlette:
                 gate.show = None
             if turn:
                 turn.cancel()
+
+    async def retitle(chats, chat: str, said: str, socket: WebSocket) -> None:
+        """A model names a new chat from its first message, and the page is told the name. If no name is made,
+        the chat stays New chat: that is not a failed turn."""
+        try:
+            if name := await title_of(said):
+                chats.rename(chat, name)
+                await socket.send_json({"type": "retitled", "chat": chat, "title": name})
+        except Exception:
+            pass
 
     async def relay(seat: Seat, mind, message: dict, socket: WebSocket) -> None:
         """Send the browser everything that happens in one turn, including a failure, and keep it in
@@ -99,8 +118,11 @@ def build(house: Home, summon, tick: float = 30) -> Starlette:
 
         try:
             if not chat:
-                chat = (made := chats.new(said))["id"]
+                chat = (made := chats.new())["id"]
                 await socket.send_json({"type": "chat", **made})
+                task = asyncio.create_task(retitle(chats, chat, said, socket))  # named while Gandalf works
+                titling.add(task)
+                task.add_done_callback(titling.discard)
             gandalf = Gandalf(mind, seat.threads, seat.home, seat.door, chats.read(chat))
             await tell({"type": "user", "text": said, "id": about})
             await tell({"type": "read", "of": about})  # Gandalf has taken the message in, even if it then fails
@@ -109,6 +131,10 @@ def build(house: Home, summon, tick: float = 30) -> Starlette:
                 seat.gate.show = socket.send_json  # the page that asked is the page that is asked
                 async for event in gandalf.hear(words, spell, about):
                     await tell(event)
+        except asyncio.CancelledError:  # stopped by the user, or the chat was closed: the chat says so when shown again
+            if chats.has(chat):
+                chats.add(chat, {"type": "stopped"})
+            raise
         except Exception as problem:  # a turn must never die silently
             failed = {"type": "error", "text": f"{type(problem).__name__}: {problem}"}
             await (tell(failed) if chats.has(chat) else socket.send_json(failed))

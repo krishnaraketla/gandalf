@@ -17,12 +17,12 @@ def named(step: Step, rune: Rune) -> set[str]:
 
 
 async def unlock(rune: Rune, session: Session) -> dict[str, str]:
-    """Each secret the rune needs: from the Strongbox, or failing that from the user at the Keyhole."""
+    """Each secret the rune needs: from the Strong Box, or failing that from the user at the Keyhole."""
     found = {}
     for name, what in rune.secrets.items():
         found[name] = session.strongbox.get(rune.app, name) or await session.keyhole.ask(rune.app, name, what)
         if not found[name]:
-            raise RuneFailed(f"the Strongbox has no {name} for {rune.app}, and none was entered at the Keyhole")
+            raise RuneFailed(f"the Strong Box has no {name} for {rune.app}, and none was entered at the Keyhole")
     return found
 
 

@@ -97,7 +97,7 @@ async def test_a_one_time_reminder_is_told_once_then_goes_out(home):
 
 
 async def test_a_reminder_is_kept_in_the_chat_it_was_set_from_even_with_no_page_open(home):
-    chat = home.chats.new("Remind me to buy flowers")["id"]
+    chat = home.chats.new()["id"]
     home.spellbook.save(FLOWERS.model_copy(update={"chat": chat}))
     light = lighter(home, Doorkeeper(FixedGate(True)), None, {}, {})  # no page open
     await light_due(home.spellbook, home.record, light, FLOWERS.at)

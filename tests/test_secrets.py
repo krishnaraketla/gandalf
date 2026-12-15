@@ -52,7 +52,7 @@ async def test_a_secret_that_does_not_work_is_not_kept(door):
 
 
 async def test_with_no_secret_and_no_one_to_ask_the_rune_fails_before_touching_the_site(door, locked):
-    with pytest.raises(RuneFailed, match="the Strongbox has no password for bookshelf"):
+    with pytest.raises(RuneFailed, match="the Strong Box has no password for bookshelf"):
         await cast(SIGN_IN, door, username="reader")
     assert "sign-in" not in door.page.url and writes(locked) == []
 

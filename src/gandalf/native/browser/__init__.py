@@ -1,7 +1,7 @@
 """browser: Gandalf's own browser, for sites with no runes yet. Reads are free; clicking and typing
 ask first. The live view shows its page, and every screenshot is kept and noted in the Record.
 Signing in is not a rune: to type a password, Gandalf names the secret and the harness types it from
-the Strongbox, so he only ever learns whether it worked."""
+the Strong Box, so he only ever learns whether it worked."""
 
 from datetime import datetime
 from types import SimpleNamespace

@@ -1,5 +1,5 @@
 """Signing in to a hosted MCP server with OAuth. The user signs in in their own browser; Gandalf
-sees no password, and the tokens that come back go to the Strongbox and nowhere else."""
+sees no password, and the tokens that come back go to the Strong Box and nowhere else."""
 
 import asyncio
 import base64

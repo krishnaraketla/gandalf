@@ -1,4 +1,4 @@
-"""Open the connection an outside thread's card describes. Secrets go from the Strongbox straight
+"""Open the connection an outside thread's card describes. Secrets go from the Strong Box straight
 into the connection; nothing else on this machine is handed over."""
 
 from mcp import Client

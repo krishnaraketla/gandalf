@@ -8,7 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ID = r"[0-9a-f]{12}"
-TITLE = 60  # the most characters of the first message a title keeps
+TITLE = 60  # the most characters a title keeps
+NEAR = 50   # how much is shown each side of the words a search found
 SAID = {"say", "fire", "error"}  # what Gandalf tells the user, which makes a chat unread until it is looked at
 
 
@@ -16,9 +17,9 @@ class Chats:
     def __init__(self, root: Path):
         self.root = Path(root)
 
-    def new(self, first: str) -> dict:
-        """Starts a chat titled after its first message."""
-        chat = {"id": secrets.token_hex(6), "title": " ".join(first.split())[:TITLE] or "New chat"}
+    def new(self) -> dict:
+        """Starts a chat called New chat, until a model names it from its first message."""
+        chat = {"id": secrets.token_hex(6), "title": "New chat"}
         self.add(chat["id"], {"type": "title", "text": chat["title"]})
         self.seen(chat["id"])  # the user is looking at a chat they have just started
         return chat
@@ -31,6 +32,22 @@ class Chats:
     def rename(self, chat: str, title: str) -> None:
         if self.has(chat) and (title := " ".join(title.split())[:TITLE]):
             self.add(chat, {"type": "title", "text": title})
+
+    def delete(self, chat: str) -> None:
+        """Forgets a chat, and when it was last looked at."""
+        if self.has(chat):
+            self._file(chat).unlink()
+            self._seen_file(chat).unlink(missing_ok=True)
+
+    def search(self, words: str) -> list[dict]:
+        """The chats where the user or Gandalf said the words, newest first, each with the place it was said."""
+        found, low = [], words.lower()
+        for chat in self.all():
+            said = (str(event.get("text", "")) for event in self.read(chat["id"]) if event["type"] in ("user", "say"))
+            if text := next((text for text in said if low in text.lower()), ""):
+                at = text.lower().index(low)
+                found.append({**chat, "said": " ".join(text[max(0, at - NEAR):at + len(words) + NEAR].split())})
+        return found
 
     def seen(self, chat: str) -> None:
         """The user has looked at the chat: everything in it so far is read. Kept beside the chat, not in it."""

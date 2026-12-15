@@ -2,19 +2,19 @@
 import { $, ago, el, icon, json } from "./dom.js";
 
 // The app's favicon: each address is tried in turn, and the generic icon shows only when none loads. A program has none.
-function logo(sources, badge = el("span", "badge")) {
+function logo(sources, tile = el("span", "tile")) {
   const [src, ...rest] = sources;
-  if (!src) return icon("link", badge);
-  const picture = badge.appendChild(el("img", "logo"));
+  if (!src) return icon("link", tile);
+  const picture = tile.appendChild(el("img", "logo"));
   picture.alt = "";
-  picture.onerror = () => { picture.remove(); logo(rest, badge); };
+  picture.onerror = () => { picture.remove(); logo(rest, tile); };
   picture.src = src;
-  return badge;
+  return tile;
 }
 
 function how({ api, program, sign_in, keys }) {
   const kind = api ? "API" : program ? "Program on this Mac" : "Hosted MCP";
-  return [kind, sign_in && "Signed in", keys && `${keys} key${keys > 1 ? "s" : ""} in the Strongbox`].filter(Boolean);
+  return [kind, sign_in && "Signed in", keys && `${keys} key${keys > 1 ? "s" : ""} in the Strong Box`].filter(Boolean);
 }
 
 function confirmCut(row, thread, button) {
@@ -26,15 +26,14 @@ function confirmCut(row, thread, button) {
     yes.disabled = true;
     if (!(await json(`/threads/${encodeURIComponent(thread.name)}/cut`, {}))) return ask.replaceWith(button);
     row.remove();
-    if (!$("#threads").children.length) $("#threads").replaceChildren(nothing());
+    if (!$("#threads").children.length) show($("#threads"), []);
   };
   yes.focus();
 }
 
 function app(thread) {
-  const node = el("article", "fire thread");
-  const body = el("div");
-  body.append(el("h3", "", thread.name), el("div", "does", thread.where));
+  const node = el("article", "item"), body = el("div", "item-body");
+  body.append(el("h3", "", thread.name), el("p", "does", thread.where));
   const chips = body.appendChild(el("div", "chips"));
   const asking = thread.tools.filter(tool => !tool.reads).length;
   for (const text of [...how(thread), `${thread.tools.length} runes · ${asking} ask first`, thread.since && `Connected ${ago(new Date(thread.since))}`]) {
@@ -59,27 +58,30 @@ function born({ name, runes }) {
 }
 
 function suggestion(item, connect) {
-  const node = el("article", "fire thread");
-  const body = el("div");
-  body.append(el("h3", "", item.name), el("div", "does", item.about));
-  const start = el("button", "", "Connect");
-  start.onclick = () => connect(`Connect my ${item.name}.`);
-  node.append(logo(item.logo), body, start);
+  const node = Object.assign(el("button", "offer"), { type: "button", onclick: () => connect(`Connect my ${item.name}.`) }), words = el("span");
+  words.append(el("b", "", item.name), el("small", "", item.about));
+  node.append(logo(item.logo), words, icon("plus"));
   return node;
 }
 
 function nothing() {
   const node = el("div", "nothing");
-  node.append(icon("link"), el("h3", "", "No apps connected"),
+  node.append(icon("link", el("span", "tile")), el("h3", "", "No apps connected"),
     el("p", "", "Ask Gandalf to connect an app, such as \"connect my Gmail\", and it appears here."));
   return node;
 }
 
+function show(list, apps) {
+  list.classList.toggle("group", apps.length > 0);
+  list.replaceChildren(...(apps.length ? apps.map(app) : [nothing()]));
+}
+
+// connect(text) opens a new chat with the request ready to send.
 export function threadsView(connect) {
   return {
     async refresh() {
       const { apps = [], suggested = [], native = [] } = (await json("/threads")) || {};
-      $("#threads").replaceChildren(...(apps.length ? apps.map(app) : [nothing()]));
+      show($("#threads"), apps);
       $("#suggested").replaceChildren(...suggested.map(item => suggestion(item, connect)));
       $("#suggested").previousElementSibling.hidden = !suggested.length;
       $("#suggested").hidden = !suggested.length;

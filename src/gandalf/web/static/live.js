@@ -23,11 +23,12 @@ export function liveView() {
       if (wanted !== app) closed = false;
       app = wanted;
       name.textContent = `Live · ${app}`;
+      frame.classList.add("on");
       refresh();
       clearInterval(timer);
       timer = setInterval(refresh, 900);
     },
-    stop() { clearInterval(timer); refresh(); },  // the last picture stays until the next turn
+    stop() { clearInterval(timer); frame.classList.remove("on"); refresh(); },  // the last picture stays until the next turn
     hide() { clearInterval(timer); app = ""; eye.hidden = true; show(false); },
   };
 }

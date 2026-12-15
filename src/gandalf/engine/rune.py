@@ -37,7 +37,7 @@ class Rune(BaseModel):
     kind: Literal["read", "write"]
     status: Literal["candidate", "proven", "broken"] = "candidate"
     inputs: dict[str, str] = {}      # name -> what it means
-    secrets: dict[str, str] = {}     # name -> what it is; the harness supplies these from the Strongbox
+    secrets: dict[str, str] = {}     # name -> what it is; the harness supplies these from the Strong Box
     targets: dict[str, list[str]]    # name -> Playwright selectors, most trusted first
     steps: list[Step]
     checks: list[Check] = []

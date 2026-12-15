@@ -49,6 +49,16 @@ gandalf chat    # the same in the terminal
 The web chat also shows a live view of the browser Gandalf is driving. When a rune needs a
 password, a Keyhole card asks for it; `gandalf keyhole APP NAME` stores one by hand.
 
+The Spells page (in the sidebar) lists your spells with the fires that cast them, writes a new one from a description (it is saved as `/name`, named from the first words if you leave the name blank), and deletes one. A spell that a Signal Fire casts cannot be deleted until that fire is put out.
+
+Around the app: ⌘K opens a palette that reaches every page and command, and finds a chat by its
+title or by what was said in it. ⌘⇧O starts a chat and ⌘B folds the sidebar. In the message box,
+`/` lists your spells, ↑ brings back earlier messages, and what you type while Gandalf works is sent
+when he is done. While he works the send button is Stop. Cards show their keys: ↵ approves, esc
+refuses, a number picks a choice. The Chronicle page shows what he remembers, with Forget on each
+note; a chat is deleted from its row in the sidebar. The bell turns on notifications for when he
+needs you or has answered while the tab is in the background.
+
 Save what you ask often as a spell, and light a Signal Fire to have it done on a schedule:
 
 ```bash
@@ -90,20 +100,20 @@ the chat works at once; one connected from the command line is picked up when `g
 
 An app with a public API but no MCP server can be threaded from its OpenAPI spec (`api: true` on a
 starter, as for Hevy). Each operation becomes a tool, such as `hevy.get_workouts` or `hevy.post_routines`:
-a GET is a read, anything else asks first. Its key is asked for at the Keyhole and kept in the Strongbox.
+a GET is a read, anything else asks first. Its key is asked for at the Keyhole and kept in the Strong Box.
 
 A hosted server that wants a sign-in (OAuth) gets a sign-in card in the chat. Where the server
 registers clients itself (Notion), the card is just a Sign in button. Where it does not (Google),
 the card asks for the ID and secret of an OAuth client you made, with the redirect URI
 `http://127.0.0.1:8702/callback`. Your browser opens the server's own sign-in page; you sign in
 there, not here. If a try fails, the same card comes back with the reason and what you typed, to
-edit and send again. Tokens are kept in the Strongbox and renewed without asking. For Gmail, make
+edit and send again. Tokens are kept in the Strong Box and renewed without asking. For Gmail, make
 the client by following Google's guide
 (https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server).
 `python -m fixture.mailbox.desk` is the made-up mailbox behind such a sign-in, for trying the card.
 
 More than one person can use one Gandalf. Each customer gets a home of their own inside yours
-(memory, Record, spells, fires, threads), a Strongbox of their own, and a personal link:
+(memory, Record, spells, fires, threads), a Strong Box of their own, and a personal link:
 
 ```bash
 gandalf link ana                  # a home for ana, and her link to the web chat (shown once)
@@ -171,21 +181,28 @@ a card in the web chat (`web/`), or a prompt in the terminal.
 - **Only what you wish for is forged**, and only proven runes are served.
 - **Gandalf cannot skip the gate.** Approval is asked by the thread, not by the mind, and a closed
   chat approves nothing. A request ends after twelve moves.
+- **Stop ends the turn.** The Stop button cancels the turn on the server: a card that was waiting is
+  withdrawn unanswered, no further rune is cast (one already sent to its app may still finish there),
+  and the chat keeps a note that it was stopped, which Gandalf is told the next time.
+- **What you remove from the page, you remove.** Deleting a chat and forgetting a Chronicle note
+  each ask once more on the page, act only in your own home, and are written to the Record.
 - **Native runes follow one rule.** Reads are free; anything that writes, sends, deletes, pays,
   installs or speaks for you asks first. Files stay in the home's `workspace/`. Shell commands and
   Python run under macOS `sandbox-exec`: no network, writes only in the workspace, no reading your
   home folder, a time limit; with no sandbox nothing runs. Packages install only at exact versions.
   Web fetches send nothing of yours and refuse this machine and private networks. Browser clicks
-  and typing ask, naming the page; a password is typed from the Strongbox by name, never shown to
+  and typing ask, naming the page; a password is typed from the Strong Box by name, never shown to
   Gandalf. A fact he remembers after reading outside content stays marked unconfirmed until you confirm it.
 - **Nobody watching, nothing written.** A Signal Fire's turn asks no one: every write is refused and
   no secret is requested. A health check that finds a broken rune withdraws it from the thread.
 - **The spellbook changes only on your yes.** Saving a spell or lighting a fire from the chat asks
-  first, and a spell running unattended cannot change the spellbook at all.
+  first, and a spell running unattended cannot change the spellbook at all. The Spells page saves or
+  deletes on your click, and a spell that a Signal Fire casts is kept until that fire is put out, so
+  no fire is left casting nothing.
 - **What a website says is data.** Rune results are shown to the mind as results and to you as
   plain text, never as instructions or HTML.
 - **Secrets stay out of sight.** A rune names the secrets it needs; the harness takes them from the
-  Strongbox (the operating system's keychain) or asks at the Keyhole, and types them itself. No
+  Strong Box (the operating system's keychain) or asks at the Keyhole, and types them itself. No
   caller supplies one, and none reaches the mind, the chat, a thread or the Record. A secret goes
   only into a password field on the app's own site, and is kept only once it has worked.
 - **Someone else's tools are pinned.** An outside thread's tools are admitted by you, once, as they
@@ -197,9 +214,9 @@ a card in the web chat (`web/`), or a prompt in the terminal.
   your browser and waits on this machine for it to come back. It checks that the answer is the one
   it asked for, proves itself to the server with a one-time code (PKCE), and sends tokens only to
   the sign-in server the app's own server names. Client details and tokens go from the card to the
-  Strongbox: never to the mind, the chat, the thread's card file or the Record. Nobody is sent to
+  Strong Box: never to the mind, the chat, the thread's card file or the Record. Nobody is sent to
   sign in while you are away.
-- **Each person's things are their own.** A customer's home and Strongbox are reached only through
+- **Each person's things are their own.** A customer's home and Strong Box are reached only through
   their seat, and a seat only with their key. The key travels after the `#` of the link, where no
   log sees it, is traded for a cookie the page's scripts cannot read, and is kept only as a
   fingerprint. One person's approvals, cards, Record and sign-ins never show in another's chat.
@@ -221,17 +238,22 @@ every model call goes through `minds/`.
   outage; unknown). The Engine stops when a site turns it away.
 - Controls that only appear after pressing a button (a search box inside a pop-up, for example). The
   Explorer never presses buttons, so name such pages with `--seed` instead.
-- A way to approve a fire's writes ahead of time. Push notifications: a reminder reaches you only in
-  the open chat, and held ones are lost if `gandalf web` restarts. Screenshots as a fallback for the Observer, and voice.
+- A way to approve a fire's writes ahead of time. Push notifications with the app closed: the bell
+  notifies only while the app is open in some tab, and reminders held for a chat are lost if
+  `gandalf web` restarts. Screenshots as a fallback for the Observer, and voice.
+- In the app: "always allow" rules for approvals (every write still asks every time), editing a sent
+  message, steering a turn while it runs, running or pausing a fire from its page, taking over the
+  browser from the live view, and what a turn cost. Approval cards are not kept in a chat, so a
+  reopened chat shows the steps and the answer but not the card.
 - A real sign-in to Gmail or Notion: the flow is proven against the fixture desk only. The scopes
   asked of Google (read mail, write drafts and send) are a guess at what its server accepts.
 - Outlook: Microsoft's own mail server needs a work tenant and a Copilot licence.
 - Customers anywhere but this machine. The chat still listens on localhost only, sign-ins come back
-  to `127.0.0.1:8702`, and the Strongbox is this machine's keychain. Serving customers over the
-  internet needs a public address with TLS, a public redirect address, and a Strongbox for a server.
+  to `127.0.0.1:8702`, and the Strong Box is this machine's keychain. Serving customers over the
+  internet needs a public address with TLS, a public redirect address, and a Strong Box for a server.
 - Customers from the terminal: `gandalf chat` and the other commands act on the owner's home.
   Removing a customer, and sharing the owner's proven runes with customers.
-- A Strongbox for a machine with no keychain (the always-on VM), and a Keyhole for runes served to
+- A Strong Box for a machine with no keychain (the always-on VM), and a Keyhole for runes served to
   other MCP clients; there, store the secret first with `gandalf keyhole`.
 
 ## Adding a native rune

@@ -51,10 +51,10 @@ def customers():
 
 
 async def keyhole(app: str, name: str, forget: bool = False):
-    """Put a secret in the Strongbox by hand (it is not echoed), or --forget one."""
+    """Put a secret in the Strong Box by hand (it is not echoed), or --forget one."""
     if forget:
         return home.strongbox.forget(app, name)
-    if secret := await TerminalKeyhole().ask(app, name, "typed here, kept in the Strongbox"):
+    if secret := await TerminalKeyhole().ask(app, name, "typed here, kept in the Strong Box"):
         home.strongbox.put(app, name, secret)
 
 

@@ -1,150 +1,112 @@
-// The chat on screen: a kept chat shown again, then what happens live. What Gandalf did on the way
-// to an answer is gathered into one quiet group per turn; cards that need the user stand out.
-import { $, el, icon } from "./dom.js";
-import { approval, card, choice, keyhole } from "./cards.js";
+// The chat on screen: a kept chat shown again, then what happens live. Each message of the user's opens
+// an exchange: their words, Gandalf's turn (what he does on the way), any card that needs them, his answer.
+import { $, button, clock, copier, el, icon, moved } from "./dom.js";
+import { approval, choice, keyhole } from "./cards.js";
 import { desk } from "./signin.js";
 import { markdown } from "./markdown.js";
+import { reveal } from "./reveal.js";
+import { scroller } from "./scroll.js";
+import { turn } from "./turn.js";
+import { welcome } from "./welcome.js";
 
-const IDEAS = [
-  ["bell", "Remind me to buy flowers after work"],
-  ["memory", "Remember that I finish work at 17:30"],
-  ["link", "Which of my apps can you connect to?"],
-  ["spark", "What can you do for me?"],
-];
+// send(message) reaches the server; needs(kind) tells the page which card waits ("" for none); say(text) sends a message.
+export function chatView({ send, needs, say }) {
+  const talk = $("#talk"), view = $("#chat-view"), ideas = $("#ideas"), scroll = scroller($("#transcript"), $("#latest"));
+  let exchange = null, work = null, card = null, signIn = null, began = 0, last = "";
 
-export function chatView({ send, say }) {
-  const talk = $("#talk"), transcript = $("#transcript"), words = $("#words"), form = $("#say");
-  let steps = null, signIn = null;
+  const put = node => (exchange || talk).appendChild(node);
+  const stamp = at => el("time", "", clock(at ? new Date(at) : new Date()));
+  const markRead = receipt => receipt && Object.assign(receipt, { className: "receipt", ariaLabel: "Read" });
+  const mine = id => talk.querySelector(`.msg.user[data-id="${id}"]`);
 
-  const put = node => { talk.append(node); transcript.scrollTop = transcript.scrollHeight; return node; };
-
-  function gandalf(body, cls = "") {
-    const node = el("div", `msg gandalf ${cls}`);
-    node.append(Object.assign(el("img"), { src: "/static/mark.svg", alt: "" }), body);
-    return put(node);
+  function working(live) {  // Gandalf's turn in this exchange, begun if it has not been
+    if (!work) work = turn({ live, began: began || (live ? Date.now() : 0) }), put(work.node);
+    return work;
   }
+  function finish(at, stopped) {
+    card?.over();
+    work?.finish(at, stopped);
+    work = card = null;
+  }
+  function asks(kind, waitingFor, made) {  // a card is up: the turn waits on the user, and the page says so
+    card = made;
+    work?.waits(waitingFor);
+    needs(kind);
+    scroll.show(made.node);
+  }
+  const answered = () => { card = null; work?.waits(""); needs(""); };
 
-  // One group per turn: live while Gandalf works, then folded into "3 steps".
-  function group(live) {
-    if (steps) return steps;
-    steps = put(el("details", `steps${live ? " working" : ""}`));
-    const summary = steps.appendChild(el("summary"));
-    summary.append(icon("spark"), el("span", "what", "Thinking"));
-    steps.appendChild(el("ol"));
-    return steps;
+  function answer(body, event, live, failed) {
+    const node = put(el("article", `msg gandalf${failed ? " error" : ""}`)), tools = el("footer", "tools"), again = last;
+    tools.append(copier(() => event.text, "Copy the answer"), stamp(event.at));
+    if (failed) tools.prepend(Object.assign(button("retry", "Try again"), { onclick: () => say(again) }));
+    node.append(body, tools);
+    if (live && !failed) reveal(body);
   }
-  function step(iconName, live, ...parts) {
-    const item = el("li", "step");
-    const body = el("div");
-    body.append(...parts);
-    item.append(icon(iconName), body);
-    group(live).querySelector("ol").append(item);
-    if (live) steps.querySelector(".what").textContent = `Working · ${parts[0].textContent}`;
-    return item;
-  }
-  function close() {
-    if (!steps) return;
-    const done = steps.querySelectorAll(".step").length;
-    if (done) {
-      steps.classList.remove("working");
-      steps.querySelector(".what").textContent = `${done} step${done === 1 ? "" : "s"}`;
-    } else steps.remove();
-    steps = null;
-  }
-
-  const markRead = receipt => Object.assign(receipt, { className: "receipt", textContent: "", ariaLabel: "Read" });
 
   const shown = {
-    user: event => {  // red until Gandalf reads it, then a quiet tick; his reactions sit under it
-      close();
-      const node = put(el("div", "msg user"));
+    user(event, live) {  // a dot until Gandalf takes it in, then a tick; his reactions sit on its corner
+      finish();
+      exchange = talk.appendChild(el("section", "exchange"));
+      began = event.at ? Date.parse(event.at) : Date.now();
+      last = event.text;
+      const node = put(el("div", "msg user")), meta = el("div", "meta");
       node.dataset.id = event.id;
-      const receipt = Object.assign(el("span", "receipt unread"), { ariaLabel: "Not read yet" });  // a dot until Gandalf takes it in, then a tick
-      node.append(el("div", "text", event.text), receipt, el("div", "reactions"));
+      meta.append(stamp(event.at), Object.assign(el("span", "receipt unread"), { ariaLabel: "Not read yet" }));
+      node.append(el("div", "bubble", event.text), el("div", "reactions"), meta);
+      if (live) { working(true); scroll.anchor(exchange); }
     },
-    read: event => {
-      const receipt = talk.querySelector(`.msg.user[data-id="${event.of}"] .receipt`);
-      if (receipt) markRead(receipt);
+    read: event => markRead(mine(event.of)?.querySelector(".receipt")),
+    react: event => mine(event.of)?.querySelector(".reactions").append(el("span", "reaction", event.emoji)),
+    cast: (event, live) => working(live).cast(event),
+    result: (event, live) => working(live).result(event),
+    remembered: (event, live) => working(live).note("memory", `Remembered in the ${event.scroll ?? "user"} scroll`, event.text),
+    kept: (event, live) => working(live).note("book", event.text),
+    grew: (event, live) => working(live).note("spark", "Added to his soul", event.text),
+    say(event, live) { working(live); finish(event.at); answer(markdown(event.text), event, live); },
+    error(event, live) { working(live); finish(event.at); answer(el("div", "", event.text), event, live, true); },
+    stopped(event, live) { working(live); finish(event.at, true); },
+    fire(event, live) {  // a Signal Fire reports into the chat it was lit from, whenever it burns
+      const node = talk.appendChild(el("div", "msg notice")), body = el("div");
+      body.append(el("b", "", `Signal Fire · ${event.name.replaceAll("_", " ")}`), el("span", "", event.text));
+      node.append(icon("flame"), body, stamp(event.at));
+      if (live && scroll.near()) scroll.show(node);
     },
-    react: event => {
-      const reactions = talk.querySelector(`.msg.user[data-id="${event.of}"] .reactions`);
-      if (reactions) reactions.append(el("span", "reaction", event.emoji));
-    },
-    cast: (event, live) => {
-      const args = Object.entries(event.inputs || {}).map(([key, value]) => `${key}=${typeof value === "string" ? value : JSON.stringify(value)}`).join("  ");
-      step("rune", live, el("code", "", event.rune), el("div", "args", args));
-    },
-    result: (event, live) => {
-      const last = steps?.querySelector(".step:last-child") || step("rune", live, el("code", "", "result"));
-      if (!event.ok) last.classList.add("failed");
-      last.lastChild.append(el("pre", "", event.text));
-      const kept = event.text.match(/shots\/(\d{8}-\d{6}-\d{6}\.jpg)/);  // a screenshot the browser kept: show it under its step
-      if (kept) last.lastChild.append(Object.assign(el("img", "shot"), { src: `/shots/${kept[1]}`, alt: "A screenshot Gandalf's browser took" }));
-    },
-    remembered: (event, live) => step("memory", live, el("span", "", `Remembered in the ${event.scroll ?? "user"} scroll`), el("div", "args", event.text)),
-    kept: (event, live) => step("book", live, el("span", "", event.text)),
-    grew: (event, live) => step("spark", live, el("span", "", "Added to his soul"), el("div", "args", event.text)),
-    say: event => { close(); gandalf(markdown(event.text)); },
-    error: event => { close(); gandalf(el("div", "", event.text), "error"); },
-    fire: event => {
-      close();
-      const node = put(el("div", "msg notice"));
-      const body = el("div");
-      body.append(el("b", "", `Signal Fire · ${event.name}`), el("span", "", event.text));
-      node.append(icon("flame"), body);
-    },
-    approval: event => { close(); approval(put, send, event.text); },  // cards keep their place in time
-    keyhole: event => { close(); keyhole(put, send, event); },
-    choice: event => { close(); choice(put, send, event); },
-    signin: event => { close(); signIn.signin(event); },
+    approval: event => asks("approval", "Waiting for your approval", approval(put, send, event.text, answered)),  // cards keep their place in time
+    keyhole: event => asks("keyhole", "Waiting at the Keyhole", keyhole(put, send, event, answered)),
+    choice: event => asks("choice", "Waiting for your answer", choice(put, send, event, answered)),
+    signin: event => asks("signin", "Waiting for you to sign in", signIn.signin(event)),
     signing: event => signIn.signing(event),
-    signed: event => signIn.signed(event),
-  };
-
-  function welcome() {
-    const node = put(el("div", "welcome"));
-    node.append(Object.assign(el("img"), { src: "/static/mark.svg", alt: "" }), el("h2", "", "What shall we do?"),
-      el("p", "", "Gandalf works in your apps, remembers what matters, and asks before he changes anything."));
-    const ideas = node.appendChild(el("div", "ideas"));
-    for (const [name, text] of IDEAS) {
-      const button = ideas.appendChild(el("button"));
-      button.type = "button";
-      button.append(icon(name), el("span", "", text));
-      button.onclick = () => { words.value = text; form.requestSubmit(); };
-    }
-  }
-
-  // The composer: Enter sends, Shift+Enter is a new line, and it grows with what is typed.
-  const grow = () => { words.style.height = "auto"; words.style.height = `${words.scrollHeight}px`; };
-  words.addEventListener("input", grow);
-  words.addEventListener("keydown", key => {
-    if (key.key === "Enter" && !key.shiftKey && !key.isComposing) { key.preventDefault(); form.requestSubmit(); }
-  });
-  form.onsubmit = submit => {
-    submit.preventDefault();
-    if (words.value.trim() && say(words.value.trim())) { words.value = ""; grow(); }
+    signed: () => signIn.signed(),
   };
 
   return {
-    open(events) {
+    // running: Gandalf is at work in this chat right now, so its last exchange is shown as live.
+    open(events, { name, running }) {
       talk.replaceChildren();
-      steps = null;
-      signIn = desk({ el, socket: { send: data => send(JSON.parse(data)) },
-        add: (_, text) => { const node = card(put, "Sign in", "link"); node.append(el("div", "ask", text)); return node; } });
-      if (!events.length) return welcome();
-      for (const event of events) shown[event.type]?.(event, false);
+      ideas.replaceChildren();
+      exchange = work = card = null;
+      began = 0;
+      signIn = desk({ put, send, done: answered });
+      view.classList.toggle("fresh", !events.length);
+      if (!events.length) return welcome(talk, ideas, { name, say });
+      const from = running ? events.findLastIndex(event => event.type === "user") : events.length;
+      events.forEach((event, at) => shown[event.type]?.(event, at >= from));
       // A message with something after it was read, even in a chat kept before receipts existed.
       for (const node of talk.querySelectorAll(".msg.user")) if (node.nextElementSibling) markRead(node.querySelector(".receipt"));
-      close();
+      if (!running) finish();
+      scroll.end();
     },
-    show(event) {
+    show(event) {  // kept once the page shows it, so what comes next finds it there
+      const fresh = view.classList.contains("fresh");
       if (!event.type.startsWith("sign")) signIn.over();
-      talk.querySelector(".welcome")?.remove();
-      shown[event.type]?.(event, true);
-      if (event.type === "user") group(true);  // "Thinking" until the first step or the answer
+      const draw = () => {
+        if (fresh) { view.classList.remove("fresh"); talk.replaceChildren(); ideas.replaceChildren(); }
+        shown[event.type]?.(event, true);
+      };
+      return fresh ? moved(draw) : draw();
     },
-    focus: () => words.focus(),
-    say: text => { words.value = text; form.requestSubmit(); },
-    draft: text => { words.value = text; grow(); words.focus(); },  // put a message in the box, for the person to send
+    answer: text => card?.answer?.(text),  // what is typed in the message box answers a waiting question
+    drop: () => finish(undefined, true),   // the connection went: a closed chat approves nothing
   };
 }

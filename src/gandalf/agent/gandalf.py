@@ -136,4 +136,5 @@ def recall(event: dict) -> str:
         "say": f"Gandalf: {text}",
         "fire": f"Signal Fire {event.get('name')}: {text}",
         "react": f"Gandalf reacted {event.get('emoji')} to the user's message",
+        "stopped": "The user stopped Gandalf here, before he finished.",
     }.get(event.get("type"), "")

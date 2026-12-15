@@ -20,7 +20,7 @@ from ..mithril.reach import reach
 @asynccontextmanager
 async def open_threads(home: Home, door: Doorkeeper):
     """Yields ({app: MCP client}, {app: session}). A write's approval question travels the thread to
-    the door. Secrets do not travel at all: the Strongbox and the Keyhole stay on this side.
+    the door. Secrets do not travel at all: the Strong Box and the Keyhole stay on this side.
     A thread connected or cut during the chat joins or leaves the first dict at once; drop(name) cuts it live."""
 
     async def ask_user(context, params) -> ElicitResult:

@@ -28,10 +28,10 @@ class Thread(BaseModel):
     url: str = ""
     command: list[str] = []
     env: dict[str, str] = {}      # plain settings for the program
-    secrets: dict[str, str] = {}  # header (url) or environment variable (command) -> what it is; values stay in the Strongbox
+    secrets: dict[str, str] = {}  # header (url) or environment variable (command) -> what it is; values stay in the Strong Box
     found: str = ""               # its name in the MCP Registry, if it came from there
     api: bool = False             # the url is an OpenAPI spec: its operations are called directly, each a tool
-    sign_in: bool = False         # it asks for an OAuth sign-in; the tokens stay in the Strongbox too
+    sign_in: bool = False         # it asks for an OAuth sign-in; the tokens stay in the Strong Box too
     scopes: list[str] = []        # what to ask for at that sign-in; empty means whatever the server names
     tools: dict[str, Pinned] = {}
 

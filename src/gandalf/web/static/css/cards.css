@@ -1,0 +1,49 @@
+/* Cards that wait for the user. Open, a card stands out with a slow beam round its edge; answered, it folds into one line. */
+.card { position: relative; border-radius: var(--r4); background: var(--raised); box-shadow: var(--shadow2); transition: opacity var(--slow) var(--out), translate var(--slow) var(--out), box-shadow var(--slow), background var(--slow); }
+@starting-style { .card { opacity: 0; translate: 0 8px; } }
+.card:not([data-state])::before { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--turn), transparent 0 58%, var(--ember) 80%, var(--accent-ink) 93%, transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: ring 3.4s linear 8; }
+.card > .fold:first-child { grid-template-rows: 1fr; }
+.card[data-state] { background: transparent; box-shadow: var(--ring); }
+.card[data-state] > .fold:first-child { grid-template-rows: 0fr; }
+.card[data-state] > .receipt { grid-template-rows: 1fr; }
+
+.card-body { display: grid; gap: .8rem; padding: 1rem 1.05rem 1.05rem; }
+.card-head { display: flex; align-items: center; gap: .75rem; }
+.card .tile { background: var(--ember-tint); color: var(--ember-ink); }
+.eyebrow { display: block; font: 550 11.5px/1.4 var(--sans); color: var(--ember-ink); }
+.ask { font: 600 15.5px/1.35 var(--sans); text-wrap: balance; }
+.card .step-rune { justify-self: start; margin-bottom: -.35rem; }
+.card .kv, .exact { margin: 0; padding: .65rem .8rem; border-radius: var(--r2); background: var(--sunk); box-shadow: var(--ring); }
+.exact { font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.choices { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.card-hint { margin-right: auto; font-size: 12px; color: var(--faint); }
+.card-note { font-size: 13.5px; color: var(--soft); }
+.card-note.bad { color: var(--bad); }
+.trust { display: flex; align-items: center; gap: .4rem; font-size: 12px; color: var(--faint); }
+.trust [data-icon] { width: 14px; height: 14px; color: var(--ok); }
+
+/* A question's choices: a number to press, the words, and a tick that shows where a click would land */
+.options { display: grid; gap: 2px; margin: -.15rem -.4rem; }
+.options .option { min-height: 40px; font-size: 14.5px; }
+.options .option:focus-visible { outline-offset: -2px; background: var(--hover); }
+.options [data-icon] { margin-left: auto; color: var(--accent-ink); opacity: 0; scale: .5; transition: opacity var(--fast), scale var(--base) var(--spring); }
+.options .option:is(:hover, :focus-visible) [data-icon] { opacity: 1; scale: 1; }
+
+/* The Keyhole and the sign-in card */
+.secret { display: flex; align-items: center; gap: .4rem; }
+.secret input, .desk input { flex: 1; min-width: 0; height: 34px; padding: 0 .7rem; border: 0; border-radius: var(--r2); background: var(--sunk); box-shadow: var(--ring2); }
+.secret input:focus-visible, .desk input:focus-visible { outline-offset: 0; }
+.secret [aria-pressed="true"] { color: var(--accent-ink); }
+.desk { display: grid; gap: .65rem; }
+.desk label { display: grid; gap: .25rem; font-size: 12.5px; color: var(--soft); }
+.desk input:disabled { opacity: .6; }
+.to-desk { justify-self: start; font-size: 13.5px; color: var(--accent-ink); }
+
+/* Answered: one line that says what was decided */
+.receipt p { display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .5rem .8rem; font-size: 13px; color: var(--soft); }
+.receipt span:not([data-icon]) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.receipt b { max-width: 60%; margin-left: auto; overflow: hidden; font-weight: 550; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.card[data-state="yes"] .receipt [data-icon] { color: var(--ok); }
+.card[data-state="no"] .receipt [data-icon] { color: var(--bad); }

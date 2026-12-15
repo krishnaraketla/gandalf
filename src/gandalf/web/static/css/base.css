@@ -1,0 +1,129 @@
+/* What every part of the page shares: the tokens, then the small pieces built from them.
+   Warm neutral surfaces, Gandalf's indigo, and the ember of a Signal Fire for whatever waits on the user. */
+:root {
+  color-scheme: light dark;
+  /* Surfaces, from the window behind everything up to what floats over it */
+  --app: light-dark(oklch(0.962 0.004 85), oklch(0.155 0.004 85));
+  --pane: light-dark(oklch(0.992 0.002 85), oklch(0.198 0.004 85));
+  --raised: light-dark(oklch(1 0 0), oklch(0.238 0.005 85));
+  --over: light-dark(oklch(1 0 0), oklch(0.268 0.005 85));
+  --sunk: light-dark(oklch(0.972 0.004 85), oklch(0.172 0.004 85));
+  --bubble: light-dark(oklch(0.945 0.006 85), oklch(0.275 0.006 85));
+  --hover: color-mix(in oklab, var(--ink) 5%, transparent);
+  --press: color-mix(in oklab, var(--ink) 9%, transparent);
+  /* Ink in three strengths, and hairlines made of it */
+  --ink: light-dark(oklch(0.21 0.006 85), oklch(0.95 0.004 85));
+  --soft: light-dark(oklch(0.44 0.006 85), oklch(0.74 0.006 85));
+  --faint: light-dark(oklch(0.55 0.006 85), oklch(0.62 0.006 85));
+  --line: light-dark(oklch(0.21 0.006 85 / 0.09), oklch(1 0 0 / 0.08));
+  --line2: light-dark(oklch(0.21 0.006 85 / 0.16), oklch(1 0 0 / 0.15));
+  /* Colour: a fill and an ink of each, and a tint to sit behind the ink */
+  --accent: light-dark(oklch(0.52 0.19 275), oklch(0.56 0.19 275));
+  --accent-ink: light-dark(oklch(0.48 0.19 275), oklch(0.78 0.12 275));
+  --on-accent: oklch(0.99 0 0);
+  --ember: light-dark(oklch(0.7 0.17 55), oklch(0.78 0.15 62));
+  --ember-ink: light-dark(oklch(0.52 0.14 50), oklch(0.82 0.12 68));
+  --ok: light-dark(oklch(0.52 0.14 150), oklch(0.76 0.15 150));
+  --bad: light-dark(oklch(0.53 0.19 25), oklch(0.72 0.17 25));
+  --tint: color-mix(in oklab, var(--accent-ink) 11%, transparent);
+  --ember-tint: color-mix(in oklab, var(--ember) 14%, transparent);
+  --bad-tint: color-mix(in oklab, var(--bad) 10%, transparent);
+  /* Depth: a hairline ring, then shadows that grow with height */
+  --shade: light-dark(oklch(0.25 0.02 85 / 0.07), oklch(0 0 0 / 0.36));
+  --ring: 0 0 0 1px var(--line);
+  --ring2: 0 0 0 1px var(--line2);
+  --shadow1: var(--ring), 0 1px 2px -1px var(--shade), 0 2px 4px var(--shade);
+  --shadow2: var(--ring), 0 2px 4px -1px var(--shade), 0 6px 14px -4px var(--shade), 0 14px 28px -8px var(--shade);
+  --shadow3: var(--ring), 0 4px 8px -2px var(--shade), 0 16px 32px -8px var(--shade), 0 32px 64px -16px var(--shade);
+  --r1: 6px; --r2: 8px; --r3: 12px; --r4: 16px;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, ui-serif, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  /* Motion: quick for a hover, a little longer for what opens, a spring for what moves */
+  --fast: 120ms; --base: 180ms; --slow: 260ms; --long: 500ms;
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.3, 1.25, 0.4, 1);
+  --column: min(46rem, 100% - 2rem);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --spring: linear(0, 0.0064 1.4%, 0.0248 2.8%, 0.0553 4.3%, 0.1001 5.9%, 0.1984 9%, 0.4314 15.4%, 0.5359 18.5%, 0.6349 21.7%, 0.7185 24.8%, 0.7882 27.9%, 0.8467 30.9%, 0.8951 34.2%, 0.9346 37.5%, 0.9656 41.2%, 0.9883 45.1%, 1.0036 49.5%, 1.0123 54.5%, 1.0147 63.6%, 1); }
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; overflow: hidden; background: var(--app); color: var(--ink); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, figure { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+::selection { background: color-mix(in oklab, var(--accent-ink) 24%, transparent); }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+time { font-variant-numeric: tabular-nums; }
+small:empty, kbd:empty, p:empty, time:empty { display: none; }
+
+button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 30px; padding: 0 .7rem; flex: none; border: 0; border-radius: var(--r2);
+  background: var(--raised); box-shadow: var(--ring2), 0 1px 1px var(--shade); font: 500 13px/1 var(--sans); white-space: nowrap; cursor: pointer;
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast), scale var(--fast), opacity var(--fast), translate var(--base) var(--out); }
+button:hover { background: color-mix(in oklab, var(--ink) 4%, var(--raised)); }
+button:active { scale: .97; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 1px 0 oklch(1 0 0 / .16), 0 1px 2px var(--shade); }
+button.primary:hover { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
+button.ghost { background: transparent; box-shadow: none; color: var(--soft); }
+button.ghost:hover { background: var(--hover); color: var(--ink); }
+button.danger { color: var(--bad); }
+button.danger:hover { background: var(--bad-tint); color: var(--bad); }
+.icon-only { width: 30px; padding: 0; }
+
+[data-icon] { display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; }
+[data-icon] svg { width: 100%; height: 100%; }
+kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font: 500 11px/1 var(--sans); color: var(--faint); background: var(--hover); }
+button.primary kbd { color: inherit; background: oklch(1 0 0 / .18); }
+
+/* A tile holds an icon or a logo at the head of a card or a row */
+.tile { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--tint); color: var(--accent-ink); }
+.tile svg { width: 18px; height: 18px; }
+.tile.ember { background: var(--ember-tint); color: var(--ember-ink); }
+.tile:has(.logo) { background: var(--sunk); box-shadow: var(--ring); }
+.logo { display: block; width: 20px; height: 20px; border-radius: 4px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; height: 22px; padding: 0 .55rem; border-radius: 99px; font: 500 12px/1 var(--sans); color: var(--soft); background: var(--hover); box-shadow: none; }
+.chip [data-icon] { width: 12px; height: 12px; }
+.chip.soon { color: var(--accent-ink); background: var(--tint); }
+.chip.ok { color: var(--ok); background: color-mix(in oklab, var(--ok) 12%, transparent); }
+.chip.bad { color: var(--bad); background: var(--bad-tint); }
+.chip.warn { color: var(--ember-ink); background: var(--ember-tint); }
+button.chip { height: 26px; }
+button.chip:hover { background: var(--press); color: var(--ink); }
+button.chip[aria-pressed="true"] { background: var(--ink); color: var(--pane); }
+
+/* Names and values, shown whole */
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .9rem; margin: 0; font: 12px/1.55 var(--mono); }
+.kv dt { color: var(--faint); }
+.kv dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 10rem; overflow-y: auto; }
+.kv:empty { display: none; }
+
+/* A row to pick: in a question, the spell menu and the palette */
+.option { display: flex; justify-content: flex-start; gap: .65rem; width: 100%; height: auto; min-height: 36px; padding: .4rem .6rem; text-align: left; white-space: normal;
+  background: transparent; box-shadow: none; font: 14px/1.4 var(--sans); }
+.option:hover, .option[aria-selected="true"] { background: var(--hover); }
+.option:active { scale: .995; }
+.empty { padding: .6rem; color: var(--faint); font-size: 13px; }
+
+/* A part that folds away: its height runs between nothing and its own content's */
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--slow) var(--out); }
+.fold > * { min-height: 0; overflow: hidden; }
+
+@keyframes breathe { 50% { opacity: .35; scale: .8; } }
+@keyframes ring { to { --turn: 360deg; } }
+@keyframes shimmer { to { background-position: 0% 50%, 0 0; } }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: 120ms var(--out) both leave; }
+::view-transition-new(root) { animation: 220ms var(--out) 40ms both arrive; }
+::view-transition-group(composer) { animation-duration: 380ms; animation-timing-function: var(--out); }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

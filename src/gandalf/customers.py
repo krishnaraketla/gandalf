@@ -1,4 +1,4 @@
-"""Customers: each has a home of their own inside the owner's, a Strongbox of their own, and a key
+"""Customers: each has a home of their own inside the owner's, a Strong Box of their own, and a key
 that opens their chat. Only the key's fingerprint is kept."""
 
 import hashlib

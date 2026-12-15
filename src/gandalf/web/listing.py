@@ -2,18 +2,18 @@
 
 import re
 from datetime import datetime
+from urllib.parse import urlsplit
 
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
 from .. import native
 from ..mithril.admit import cut as cut_thread
-from urllib.parse import urlsplit
-
 from ..mithril.registry import STARTERS
 from ..native.outlook import SUGGESTION as OUTLOOK
 from ..signal_fire import lit, next_burn
 from ..spellbook import Fire
+from . import library
 
 STARTER = {s["name"]: s for s in [*STARTERS, OUTLOOK]}
 
@@ -56,6 +56,20 @@ def routes(seats, own_page) -> list[Route]:
             return JSONResponse({"ok": False}, 404)
         home.chats.rename(chat, str((await request.json()).get("title", "")))
         return JSONResponse({"ok": True})
+
+    async def delete(request):
+        """The page asks the user before it calls this, so the click is their yes."""
+        home, chat = await seated(request), request.path_params["chat"]
+        if not home or not home.chats.has(chat):
+            return JSONResponse({"ok": False}, 404)
+        home.chats.delete(chat)
+        home.record.note("chat_deleted", chat=chat, by="chat list")
+        return JSONResponse({"ok": True})
+
+    async def search(request):
+        """The words come in the request's body, so no server log keeps what was looked for."""
+        home, words = await seated(request), str((await request.json()).get("words", "")).strip()
+        return JSONResponse(home.chats.search(words) if home and len(words) > 1 else [], 200 if home else 403)
 
     async def shot(request):
         """A screenshot Gandalf's browser kept, for the step that took it. Only the names it makes are served."""
@@ -111,9 +125,12 @@ def routes(seats, own_page) -> list[Route]:
         Route("/chats/{chat}", chat),
         Route("/chats/{chat}/title", rename, methods=["POST"]),
         Route("/chats/{chat}/seen", seen, methods=["POST"]),
+        Route("/chats/{chat}/delete", delete, methods=["POST"]),
+        Route("/search", search, methods=["POST"]),
         Route("/shots/{name}", shot),
         Route("/fires", fires),
         Route("/fires/{name}/out", put_out, methods=["POST"]),
         Route("/threads", threads),
         Route("/threads/{name}/cut", cut, methods=["POST"]),
+        *library.routes(seated),
     ]

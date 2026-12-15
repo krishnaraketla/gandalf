@@ -2,78 +2,132 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f4f2ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0c0a" media="(prefers-color-scheme: dark)">
   <title>Gandalf</title>
   <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
-  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";</script>
+  <script>Object.assign(document.documentElement.dataset, { theme: localStorage.getItem("theme") || "auto", side: localStorage.getItem("side") || "open" });</script>
 </head>
 <body>
   <div id="scrim" hidden></div>
-  <nav id="sidebar" aria-label="Chats and Signal Fires">
-    <div class="brand"><img src="/static/mark.svg" alt=""><span>Gandalf</span></div>
-    <button id="new" class="new" type="button"><span data-icon="plus"></span>New chat<kbd>⌘K</kbd></button>
-    <a id="to-fires" class="nav" href="/?view=fires"><span data-icon="flame"></span>Signal Fires<span id="fire-count" class="count" hidden></span></a>
-    <a id="to-threads" class="nav thread-nav" href="/?view=threads"><span data-icon="link"></span>Mithril threads<span id="thread-count" class="count" hidden></span></a>
+  <nav id="sidebar" aria-label="Chats and pages">
+    <div class="brand"><img src="/static/gandalf.png" alt=""><span>Gandalf</span>
+      <button id="fold-side" class="ghost icon-only" type="button" aria-label="Hide the sidebar" title="Hide the sidebar (⌘B)"><span data-icon="sidebar"></span></button></div>
+    <button id="new" class="nav" type="button"><span data-icon="plus"></span>New chat<kbd>⌘⇧O</kbd></button>
+    <button id="find" class="nav" type="button"><span data-icon="search"></span>Search<kbd>⌘K</kbd></button>
+    <a id="to-fires" class="nav" href="/?view=fires"><span data-icon="flame"></span>Signal Fires<span id="fires-count" class="count" hidden></span></a>
+    <a id="to-threads" class="nav" href="/?view=threads"><span data-icon="link"></span>Mithril threads<span id="threads-count" class="count" hidden></span></a>
+    <a id="to-spells" class="nav" href="/?view=spells"><span data-icon="wand"></span>Spells</a>
+    <a id="to-strongbox" class="nav" href="/?view=strongbox"><span data-icon="lock"></span>Strong Box</a>
+    <a id="to-chronicle" class="nav" href="/?view=chronicle"><span data-icon="memory"></span>Chronicle</a>
     <div id="chats" class="chats"></div>
     <div class="me">
       <span id="avatar" class="avatar">G</span><span id="me-name">You</span>
-      <button id="theme" class="ghost icon-only" type="button" aria-label="Change theme"><span data-icon="theme"></span></button>
+      <button id="theme" class="ghost icon-only" type="button" aria-label="Change the theme"><span data-icon="auto"></span></button>
     </div>
   </nav>
 
   <main id="main">
     <header class="bar">
-      <button id="menu" class="ghost icon-only" type="button" aria-label="Open the sidebar"><span data-icon="menu"></span></button>
+      <button id="menu" class="ghost icon-only" type="button" aria-label="Show the sidebar" title="Show the sidebar (⌘B)"><span data-icon="sidebar"></span></button>
+      <img id="mood" class="mood" alt="" src="/static/gandalf.png" width="30" height="30" hidden>
       <h1 id="title">New chat</h1>
       <span id="status" class="status" data-state="connecting">Connecting</span>
+      <button id="notify" class="ghost icon-only" type="button" aria-label="Notify me when Gandalf needs me" aria-pressed="false"><span data-icon="bell"></span></button>
       <button id="open-live" class="ghost icon-only" type="button" aria-label="Live view" title="Live view" hidden><span data-icon="eye"></span></button>
       <button id="open-record" class="ghost icon-only" type="button" aria-label="Seeing-stone Record" title="Seeing-stone Record"><span data-icon="scroll"></span></button>
     </header>
 
     <section id="chat-view" class="view">
-      <div id="transcript" class="transcript" aria-live="polite">
+      <div id="transcript" class="transcript" role="log" aria-live="polite">
         <div id="talk" class="talk"></div>
       </div>
-      <form id="say" class="composer">
-        <textarea id="words" rows="1" placeholder="Ask Gandalf to do something" aria-label="Message" autofocus></textarea>
-        <button id="send" type="submit" aria-label="Send"><span data-icon="send"></span></button>
-      </form>
-      <p class="hint">Gandalf asks before he changes anything. <kbd>Enter</kbd> sends, <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line.</p>
-    </section>
-
-    <section id="fires-view" class="view" hidden>
-      <div class="page">
-        <p class="lede">Tasks Gandalf carries out on a schedule while you are away. They can read and remind you, but never change anything.</p>
-        <div id="fires" class="fires"></div>
+      <div class="dock">
+        <button id="latest" class="latest" type="button" aria-label="Jump to the latest" title="Jump to the latest" hidden><span data-icon="down"></span></button>
+        <div id="slash" class="menu" role="listbox" aria-label="Saved spells" hidden></div>
+        <div id="queued" class="queued" hidden></div>
+        <form id="say" class="composer">
+          <textarea id="words" rows="1" placeholder="Ask Gandalf to do something" aria-label="Message" autofocus></textarea>
+          <div class="composer-row">
+            <button id="spells" class="ghost" type="button" title="Cast a saved spell"><span data-icon="wand"></span>Spells<kbd>/</kbd></button>
+            <span class="hint">Gandalf asks before he changes anything</span>
+            <button id="send" type="submit" aria-label="Send" title="Send"><span data-icon="send"></span></button>
+          </div>
+        </form>
+        <div id="ideas" class="ideas"></div>
       </div>
     </section>
 
-    <section id="threads-view" class="view" hidden>
-      <div class="page">
-        <p class="lede">The apps Gandalf is connected to. Runes that read run freely; runes that change anything ask you first.</p>
-        <div id="threads" class="fires"></div>
-        <h2 class="sub">Suggested connections</h2>
-        <div id="suggested" class="fires"></div>
-        <h2 class="sub">Built in</h2>
-        <div id="native" class="natives"></div>
+    <section id="fires-view" class="view page" hidden>
+      <div class="page-body">
+        <header class="page-head"><h2>Signal Fires</h2>
+          <p>Tasks Gandalf carries out on a schedule while you are away. They can read and remind you, but never change anything.</p></header>
+        <div id="fires"></div>
+        <h3 class="sub">Light one</h3>
+        <div id="fire-starters" class="chips"></div>
       </div>
     </section>
 
-    <figure id="live" class="live" hidden>
-      <figcaption><span data-icon="eye"></span><span id="live-app">Live view</span>
+    <section id="threads-view" class="view page" hidden>
+      <div class="page-body">
+        <header class="page-head"><h2>Mithril threads</h2>
+          <p>The apps Gandalf is connected to. Runes that read run freely; runes that change anything ask you first.</p></header>
+        <div id="threads"></div>
+        <h3 class="sub">Suggested connections</h3>
+        <div id="suggested" class="offers"></div>
+        <h3 class="sub">Built in</h3>
+        <div id="native" class="group"></div>
+      </div>
+    </section>
+
+    <section id="spells-view" class="view page" hidden>
+      <div class="page-body">
+        <header class="page-head"><h2>Spells</h2>
+          <p>Requests Gandalf keeps by name. Say /name in any chat to run one, or light a Signal Fire to run it on a schedule.</p></header>
+        <h3 class="sub">Write one</h3>
+        <div id="spell-new"></div>
+        <h3 class="sub">Saved</h3>
+        <div id="spell-list"></div>
+      </div>
+    </section>
+    <section id="strongbox-view" class="view page" hidden>
+      <div class="page-body">
+        <header class="page-head"><h2>Strong Box</h2>
+          <p>The secrets Gandalf keeps for the apps and sites he uses, by the app each belongs to. Only the names are shown here.</p></header>
+        <div id="strongbox-list"></div>
+      </div>
+    </section>
+
+    <section id="chronicle-view" class="view page" hidden>
+      <div class="page-body">
+        <header class="page-head"><h2>Chronicle</h2>
+          <p>What Gandalf remembers, scroll by scroll. He reads every note in every chat, and forgets one when you say so.</p></header>
+        <div id="chronicle"></div>
+      </div>
+    </section>
+
+    <figure id="live" class="live panel" hidden>
+      <figcaption class="bar"><span class="pulse"></span><span id="live-app">Live view</span>
         <button id="live-close" class="ghost icon-only" type="button" aria-label="Hide the live view"><span data-icon="x"></span></button></figcaption>
       <img id="view" alt="The browser Gandalf is driving">
     </figure>
+
+    <aside id="record-drawer" class="panel" hidden aria-label="Seeing-stone Record">
+      <header class="bar"><h2>Seeing-stone Record</h2>
+        <button id="close-record" class="ghost icon-only" type="button" aria-label="Close"><span data-icon="x"></span></button></header>
+      <div id="record-kinds" class="chips"></div>
+      <ol id="record"></ol>
+    </aside>
   </main>
 
-  <aside id="record-drawer" class="drawer" hidden aria-label="Seeing-stone Record">
-    <header class="bar"><h2>Seeing-stone Record</h2>
-      <button id="close-record" class="ghost icon-only" type="button" aria-label="Close"><span data-icon="x"></span></button></header>
-    <ol id="record"></ol>
-  </aside>
+  <dialog id="palette" class="palette" aria-label="Search and commands">
+    <label class="palette-box"><span data-icon="search"></span>
+      <input id="palette-box" placeholder="Search chats, pages and commands" aria-label="Search chats, pages and commands" autocomplete="off" spellcheck="false"></label>
+    <div id="palette-list" class="palette-list" role="listbox"></div>
+    <footer><span><kbd>↑</kbd><kbd>↓</kbd>move</span><span><kbd>↵</kbd>open</span><span><kbd>esc</kbd>close</span></footer>
+  </dialog>
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <script src="/static/app.js" type="module"></script>
 </body>

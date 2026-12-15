@@ -1,26 +1,6 @@
 // Small helpers every view shares. Text from Gandalf, websites or the user is only ever set as
-// textContent, never as HTML: the icons below are the page's own fixed markup.
-const ICONS = {
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  flame: '<path d="M12 3c.5 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.5-1-3 .5-6 .5-8z"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
-  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  scroll: '<path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M9 9h6M9 13h6"/>',
-  theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
-  rune: '<path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 8v8M9 10l3-2 3 2"/>',
-  memory: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/>',
-  book: '<path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 1h12"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
-  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2"/>',
-  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
-  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
-  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-};
+// textContent, never as HTML: the only markup written here is the page's own icons.
+import { ICONS } from "./icons.js";
 
 export const $ = selector => document.querySelector(selector);
 
@@ -39,9 +19,47 @@ export function icon(name, node = el("span")) {
 
 export const icons = (root = document) => root.querySelectorAll("[data-icon]").forEach(node => icon(node.dataset.icon, node));
 
+// A button that is only an icon, named for those who cannot see it.
+export function button(name, label, cls = "ghost icon-only") {
+  const node = Object.assign(el("button", cls), { type: "button", ariaLabel: label, title: label });
+  node.append(icon(name));
+  return node;
+}
+
+// Whether the text reached the clipboard: a browser may keep it shut.
+export const copied = text => navigator.clipboard.writeText(text).then(() => true, () => false);
+
+// A copy button: for two seconds it shows a tick once the text is on the clipboard, or a cross if it could not go.
+export function copier(text, label = "Copy") {
+  const node = button("copy", label);
+  node.onclick = async () => {
+    icon((await copied(text())) ? "check" : "x", node.firstChild);
+    setTimeout(() => icon("copy", node.firstChild), 2000);
+  };
+  return node;
+}
+
+// Names and values, shown whole: a cast's inputs, or exactly what an approval would do.
+export function pairs(values) {
+  const list = el("dl", "kv");
+  for (const [name, value] of Object.entries(values || {})) {
+    list.append(el("dt", "", name), el("dd", "", typeof value === "string" ? value : JSON.stringify(value)));
+  }
+  return list;
+}
+
 export async function json(url, body) {
   const reply = await fetch(url, body === undefined ? {} : { method: "POST", body: JSON.stringify(body) });
   return reply.ok ? reply.json() : null;
+}
+
+// Changes the page inside a view transition where the browser has them, so what moves is seen to move.
+// The promise is kept once the change is made, so whatever comes next finds the page as it now is.
+export function moved(change) {
+  if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve(change());
+  const moving = document.startViewTransition(change);
+  moving.ready.catch(() => {});  // skipped (the tab was hidden, or another began): the change is still made
+  return moving.updateCallbackDone;
 }
 
 // Times, said the way a person would.

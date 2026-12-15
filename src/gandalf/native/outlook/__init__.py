@@ -1,5 +1,5 @@
 """Outlook for your own Microsoft account (Outlook.com, Hotmail, Live), through Microsoft Graph.
-Each person signs in as themselves (delegated OAuth 2 with PKCE); the tokens stay in the Strongbox.
+Each person signs in as themselves (delegated OAuth 2 with PKCE); the tokens stay in the Strong Box.
 Reads are free. A draft or a sent message asks the user first, showing the exact message."""
 
 import httpx2

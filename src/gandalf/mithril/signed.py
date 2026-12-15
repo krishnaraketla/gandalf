@@ -1,4 +1,4 @@
-"""A kept sign-in: the tokens in the Strongbox, and the hand that puts them on each request."""
+"""A kept sign-in: the tokens in the Strong Box, and the hand that puts them on each request."""
 
 import asyncio
 import json
@@ -6,7 +6,7 @@ import time
 
 import httpx2
 
-KEPT = "sign_in"  # where a thread's tokens are kept in the Strongbox
+KEPT = "sign_in"  # where a thread's tokens are kept in the Strong Box
 CLIENT = ("client_id", "client_secret")
 
 

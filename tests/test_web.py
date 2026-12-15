@@ -25,22 +25,45 @@ SIGN_IN = [{"cast": "bookshelf.sign_in", "inputs": {"username": "reader"}}, {"sa
 chat_moves = MOVES
 
 
+def heard(socket) -> dict:
+    """The next event. A chat's new name comes on its own, once its first turn is over, so it is skipped here."""
+    while (event := socket.receive_json())["type"] == "retitled":
+        pass
+    return event
+
+
 def say(socket, text: str, chat: str = "") -> str:
     """Says something as the page would; a new chat is started when none is given. Returns its id."""
     socket.send_json({"text": text, "chat": chat})
     if not chat:
-        made = socket.receive_json()
-        assert made["type"] == "chat" and made["title"] == text
+        made = heard(socket)
+        assert made["type"] == "chat" and made["title"] == "New chat"  # a model names it after the first answer
         chat = made["id"]
-    sent = socket.receive_json()
-    assert sent["type"] == "user" and socket.receive_json() == {"type": "read", "of": sent["id"]}  # Gandalf took it in
+    sent = heard(socket)
+    assert sent["type"] == "user" and heard(socket) == {"type": "read", "of": sent["id"]}  # Gandalf took it in
     return chat
+
+
+async def named(first: str) -> str:
+    """Stands in for the model that names a chat. A first message that says 'unnamed' gets no name."""
+    if "unnamed" in first:
+        raise RuntimeError("the model gave no name")
+    return "Named by the model"
+
+
+def named_as(chat, kept: str, title: str) -> None:
+    """The model names a new chat a moment after its first message, so a test waits for the name to land."""
+    for _ in range(100):
+        if next(c["title"] for c in chat.get("/chats").json() if c["id"] == kept) == title:
+            return
+        time.sleep(0.02)
+    raise AssertionError(f"the chat was not named {title!r}")
 
 
 @pytest.fixture
 def chat(home):
     """Opens the chat as the page would, with a scripted mind behind it."""
-    site = build(home, lambda: ScriptedMind(*map(wire, chat_moves)), tick=0.05)
+    site = build(home, lambda: ScriptedMind(*map(wire, chat_moves)), tick=0.05, titler=named)
     with TestClient(site, base_url=HERE) as client:
         client.home = home
         client.chat = lambda origin=HERE: client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": origin})
@@ -51,13 +74,13 @@ def chat(home):
 def test_a_write_shows_an_approval_card_and_waits_for_the_click(chat, site, approved, outcome):
     with chat.chat() as socket:
         say(socket, "Mark Dune as read")
-        assert socket.receive_json()["type"] == "cast"
-        card = socket.receive_json()
+        assert heard(socket)["type"] == "cast"
+        card = heard(socket)
         assert card["type"] == "approval" and "add_to_shelf" in card["text"] and "shelf: read" in card["text"]
         assert writes(site) == []  # nothing happens until the user answers
         socket.send_json({"approved": approved})
-        assert socket.receive_json()["ok"] is approved
-        assert socket.receive_json() == {"type": "say", "text": "Finished."}
+        assert heard(socket)["ok"] is approved
+        assert heard(socket) == {"type": "say", "text": "Finished."}
     assert writes(site) == outcome
     assert [entry["event"] for entry in chat.get("/record").json()][-2:] == ["rune_cast", "casting"]
 
@@ -65,7 +88,20 @@ def test_a_write_shows_an_approval_card_and_waits_for_the_click(chat, site, appr
 def test_closing_the_chat_refuses_a_waiting_write(chat, site):
     with chat.chat() as socket:
         say(socket, "Mark Dune as read")
-        assert [socket.receive_json()["type"] for _ in range(2)] == ["cast", "approval"]
+        assert [heard(socket)["type"] for _ in range(2)] == ["cast", "approval"]
+    assert writes(site) == []
+
+
+def test_the_user_can_stop_a_turn_and_nothing_more_is_cast(chat, site):
+    with chat.chat() as socket:
+        kept = say(socket, "Mark Dune as read")
+        assert [heard(socket)["type"] for _ in range(2)] == ["cast", "approval"]
+        socket.send_json({"stop": True})
+        assert heard(socket) == {"type": "stopped"}
+        assert [e["type"] for e in chat.home.chats.read(kept) if e["type"] != "title"][-1] == "stopped"  # kept, so the chat says so when shown again
+        socket.send_json({"approved": True})  # an answer to a stopped turn's card changes nothing
+        say(socket, "Never mind", kept)
+        assert heard(socket) == {"type": "say", "text": "Finished."}
     assert writes(site) == []
 
 
@@ -92,19 +128,19 @@ def test_a_secret_is_typed_at_the_keyhole_and_never_passes_through_the_chat(chat
     monkeypatch.setitem(globals(), "chat_moves", SIGN_IN)
     with chat.chat() as socket:
         say(socket, "Sign me in as reader")
-        assert socket.receive_json()["type"] == "cast"
-        assert socket.receive_json()["type"] == "approval"  # signing in is a write, so it asks first
+        assert heard(socket)["type"] == "cast"
+        assert heard(socket)["type"] == "approval"  # signing in is a write, so it asks first
         socket.send_json({"approved": True})
-        card = socket.receive_json()
+        card = heard(socket)
         assert card == {"type": "keyhole", "app": "bookshelf", "name": "password", "text": "The reader's bookshelf password"}
         own = {"origin": HERE}
         wrong = {"app": "bank", "name": "pin", "secret": "x"}
         assert chat.post("/keyhole", json=wrong, headers=own).status_code == 403          # only the secret asked for
         assert chat.post("/keyhole", json={**card, "secret": READER["password"]}).status_code == 403  # only our page
         assert chat.post("/keyhole", json={**card, "secret": READER["password"]}, headers=own).json() == {"ok": True}
-        result = socket.receive_json()
+        result = heard(socket)
         assert result["ok"] and READER["password"] not in json.dumps(result)
-        assert socket.receive_json() == {"type": "say", "text": "Signed in."}
+        assert heard(socket) == {"type": "say", "text": "Signed in."}
     assert READER["password"] not in json.dumps(chat.get("/record").json())
 
 
@@ -119,9 +155,9 @@ def test_slash_name_casts_a_saved_spell(chat, monkeypatch):
     chat.home.spellbook.save(Spell(name="dune_rating", words="Tell me how Dune is rated."))
     with chat.chat() as socket:
         say(socket, "/dune_rating")
-        assert socket.receive_json() == {"type": "say", "text": "Dune is rated 4.3."}
+        assert heard(socket) == {"type": "say", "text": "Dune is rated 4.3."}
         say(socket, "/no_such_spell")
-        assert socket.receive_json()["type"] == "error"
+        assert heard(socket)["type"] == "error"
     casting = chat.home.record.entries("casting")[0]
     assert casting["spell_name"] == "dune_rating" and casting["request"] == "Tell me how Dune is rated."
 
@@ -131,7 +167,7 @@ def test_a_signal_fire_burns_while_the_web_app_runs_and_tells_an_open_chat(home,
     with TestClient(build(home, lambda: ScriptedMind(*map(wire, MOVES)), tick=0.05), base_url=HERE) as client:
         with client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": HERE}) as socket:
             home.spellbook.save(Fire(name="hourly", when="every 1h", spell="shelve_dune"))  # seen on the next tick
-            assert socket.receive_json() == {"type": "fire", "name": "hourly", "text": "Finished.", "chat": ""}
+            assert heard(socket) == {"type": "fire", "name": "hourly", "text": "Finished.", "chat": ""}
     assert [entry["event"] for entry in home.record.entries()][-2:] == ["casting", "fire_out"]
     assert home.record.entries("approval")[0]["approved"] is False and writes(site) == []  # nobody was asked
 
@@ -142,7 +178,7 @@ def test_a_reminder_lit_while_no_chat_is_open_is_told_when_one_opens(home):
         while home.spellbook.fires():
             time.sleep(0.05)
         with client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": HERE}) as socket:
-            assert socket.receive_json() == {"type": "fire", "name": "flowers", "text": "Buy flowers", "chat": ""}
+            assert heard(socket) == {"type": "fire", "name": "flowers", "text": "Buy flowers", "chat": ""}
 
 
 def test_the_sign_in_card_takes_the_details_and_comes_back_to_be_edited_when_they_are_wrong(chat, monkeypatch):
@@ -152,20 +188,20 @@ def test_the_sign_in_card_takes_the_details_and_comes_back_to_be_edited_when_the
         own, wrong = {"origin": HERE}, {**CLIENT, "client_secret": "mistyped"}
         with chat.chat() as socket:
             say(socket, "Connect my mail")
-            assert [socket.receive_json()["type"] for _ in range(2)] == ["cast", "approval"]
+            assert [heard(socket)["type"] for _ in range(2)] == ["cast", "approval"]
             socket.send_json({"approved": True})
-            card = socket.receive_json()
+            card = heard(socket)
             assert (card["type"], card["app"], list(card["fields"]), card["problem"]) == ("signin", "mail", ["client_id", "client_secret"], "")
             assert chat.post("/signin", json={"app": "mail", "values": CLIENT}).status_code == 403  # only our page
             chat.post("/signin", json={"app": "mail", "values": wrong}, headers=own)
-            assert "Signed in" in httpx.get(socket.receive_json()["url"], follow_redirects=True).text  # the user's browser
-            again = socket.receive_json()
+            assert "Signed in" in httpx.get(heard(socket)["url"], follow_redirects=True).text  # the user's browser
+            again = heard(socket)
             assert again["type"] == "signin" and "Check the client secret" in again["problem"]
             chat.post("/signin", json={"app": "mail", "values": CLIENT}, headers=own)  # edited, and sent again
-            httpx.get(socket.receive_json()["url"], follow_redirects=True)
-            assert [socket.receive_json()["type"] for _ in range(2)] == ["signed", "approval"]
+            httpx.get(heard(socket)["url"], follow_redirects=True)
+            assert [heard(socket)["type"] for _ in range(2)] == ["signed", "approval"]
             socket.send_json({"approved": True})
-            assert socket.receive_json() == {"type": "result", "ok": True, "text": "Done. mail is connected with 5 tools."}
+            assert heard(socket) == {"type": "result", "ok": True, "text": "Done. mail is connected with 5 tools."}
         assert CLIENT["client_secret"] not in json.dumps(chat.get("/record").json())
         assert "mistyped" not in json.dumps(chat.get("/record").json())
 
@@ -190,11 +226,11 @@ def test_each_customer_has_a_seat_of_their_own_and_the_door_is_shut_without_a_ke
     assert enter(keys["ben"]) == "ben"
     with chat.chat() as socket:
         say(socket, "/hers")
-        assert socket.receive_json()["type"] == "error"  # Ben has no such spell
+        assert heard(socket)["type"] == "error"  # Ben has no such spell
     assert enter(keys["ana"]) == "ana"
     with chat.chat() as socket:
         say(socket, "/hers")
-        assert socket.receive_json() == {"type": "say", "text": "Hello."}
+        assert heard(socket) == {"type": "say", "text": "Hello."}
     assert [entry["spell_name"] for entry in chat.get("/record").json()] == ["hers"]
     assert enter(keys["ben"]) == "ben" and chat.get("/record").json() == []
     assert chat.home.record.entries() == []  # nor did it reach the owner's Record
@@ -205,12 +241,15 @@ async def test_a_chat_is_kept_and_gandalf_remembers_it_after_a_restart(chat, mon
     monkeypatch.setitem(globals(), "chat_moves", [{"say": "Noted."}])
     with chat.chat() as socket:
         kept = say(socket, "My cat is called Mog")
-        assert socket.receive_json() == {"type": "say", "text": "Noted."}
+        assert heard(socket) == {"type": "say", "text": "Noted."}
         other = say(socket, "Something else")
-        socket.receive_json()
+        heard(socket)
     assert [c["id"] for c in chat.get("/chats").json()] == [other, kept]  # newest first
-    assert [(e["type"], e["text"]) for e in chat.get(f"/chats/{kept}").json() if e["type"] != "read"] == [
-        ("title", "My cat is called Mog"), ("user", "My cat is called Mog"), ("say", "Noted.")]
+    named_as(chat, kept, "Named by the model")
+    events = chat.get(f"/chats/{kept}").json()
+    assert [(e["type"], e["text"]) for e in events if e["type"] not in ("read", "title")] == [
+        ("user", "My cat is called Mog"), ("say", "Noted.")]
+    assert [e["text"] for e in events if e["type"] == "title"] == ["New chat", "Named by the model"]
     assert chat.get("/chats/000000000000").status_code == 404 and chat.get("/chats/..%2Fx").status_code == 404
     mind = ScriptedMind(wire({"say": "Mog."}))  # as after a restart: a new mind, the chat read back
     gandalf = Gandalf(mind, {}, chat.home, Doorkeeper(FixedGate(False)), chat.home.chats.read(kept))
@@ -258,8 +297,9 @@ def test_a_chat_can_be_renamed(chat, monkeypatch):
     monkeypatch.setitem(globals(), "chat_moves", [{"say": "Noted."}])
     with chat.chat() as socket:
         kept = say(socket, "First words")
-        socket.receive_json()
+        heard(socket)
     own = {"origin": HERE}
+    named_as(chat, kept, "Named by the model")  # the model's name lands first, so the rename is the last word
     assert chat.post(f"/chats/{kept}/title", json={"title": "  Garden   plans "}, headers=own).json() == {"ok": True}
     assert chat.post("/chats/000000000000/title", json={"title": "x"}, headers=own).status_code == 404
     assert chat.get("/chats").json()[0]["title"] == "Garden plans"
@@ -275,7 +315,7 @@ def test_a_thread_can_be_cut_from_the_page(chat):
 
 def test_a_chat_is_unread_until_the_user_looks_at_it(chat):
     chats = chat.home.chats
-    made = chats.new("Hi")
+    made = chats.new()
     chats.add(made["id"], {"type": "user", "text": "Hi"})
     assert [c["unread"] for c in chats.all() if c["id"] == made["id"]] == [False]  # the user's own words are not unread
     chats.add(made["id"], {"type": "say", "text": "Hello"})
@@ -306,3 +346,83 @@ def test_a_browser_screenshot_is_served_only_by_its_name(chat):
     assert chat.get("/shots/20261215-120611-760133.jpg").content == b"\xff\xd8jpeg"
     assert chat.get("/shots/..%2F..%2Fsecret.jpg").status_code == 404
     assert chat.get("/shots/20261215-120611-760134.jpg").status_code == 404
+
+
+def test_a_chat_can_be_found_by_what_was_said_and_deleted(chat):
+    chats = chat.home.chats
+    made, other = chats.new(), chats.new()
+    chats.add(made["id"], {"type": "say", "text": "Plant the tulips in March, the roses in May."})
+    own = {"origin": HERE}
+    [found] = chat.post("/search", json={"words": "TULIPS"}, headers=own).json()
+    assert found["id"] == made["id"] and "tulips in March" in found["said"]
+    assert chat.post("/search", json={"words": "t"}, headers=own).json() == []  # one letter finds nothing
+    assert chat.post(f"/chats/{made['id']}/delete", headers={"origin": "http://evil.example"}).status_code == 404  # only our page
+    assert chat.post(f"/chats/{made['id']}/delete", headers=own).json() == {"ok": True}
+    assert [c["id"] for c in chat.get("/chats").json()] == [other["id"]]
+    assert chat.home.record.entries("chat_deleted")[-1]["chat"] == made["id"]
+
+
+def test_the_page_shows_the_spells_and_the_chronicle_and_a_note_can_be_forgotten(chat):
+    chat.home.spellbook.save(Spell(name="morning", words="Summarize my unread mail"))
+    assert chat.get("/spells").json() == [{"name": "morning", "words": "Summarize my unread mail", "fires": []}]
+    chat.home.chronicle.write("Likes tulips")
+    chat.home.chronicle.write("Roses go in the south bed", "garden")
+    user, garden = chat.get("/chronicle").json()
+    assert (user["name"], garden["name"]) == ("user", "garden") and user["notes"][0].endswith(": Likes tulips")
+    own, note = {"origin": HERE}, {"note": user["notes"][0]}
+    assert chat.post("/chronicle/user/forget", json=note, headers={"origin": "http://evil.example"}).status_code == 404  # only our page
+    assert chat.post("/chronicle/nothing/forget", json=note, headers=own).status_code == 404
+    assert chat.post("/chronicle/user/forget", json=note, headers=own).json() == {"ok": True}
+    assert chat.get("/chronicle").json()[0]["notes"] == [] and garden["notes"] == chat.get("/chronicle").json()[1]["notes"]
+    assert chat.home.record.entries("forgotten")[-1]["scroll"] == "user"
+
+
+def test_a_spell_can_be_written_on_the_page_and_deleted_once_no_fire_casts_it(chat):
+    own, theirs = {"origin": HERE}, {"origin": "http://evil.example"}
+    assert chat.post("/spells", json={"name": "morning", "words": "Summarize my mail"}, headers=theirs).status_code == 403
+    assert chat.post("/spells", json={"name": "Bad Name", "words": "x"}, headers=own).status_code == 422
+    assert chat.post("/spells", json={"name": "morning", "words": "  "}, headers=own).status_code == 422
+    assert chat.post("/spells", json={"name": "morning", "words": "Summarize my mail"}, headers=own).json() == {"ok": True}
+    assert chat.home.spellbook.spells()["morning"].words == "Summarize my mail"
+    assert chat.post("/spells", json={"name": "morning", "words": "Something else"}, headers=own).status_code == 409
+    chat.home.spellbook.save(Fire(name="morning_mail", when="08:00", spell="morning"))
+    assert chat.get("/spells").json() == [{"name": "morning", "words": "Summarize my mail", "fires": ["morning_mail"]}]
+    refused = chat.post("/spells/morning/delete", headers=own)
+    assert refused.status_code == 409 and "morning_mail" in refused.json()["error"]  # a fire would find nothing to cast
+    chat.home.spellbook.forget(Fire, "morning_mail")
+    assert chat.post("/spells/morning/delete", headers=theirs).status_code == 403
+    assert chat.post("/spells/nothing/delete", headers=own).status_code == 404
+    assert chat.post("/spells/morning/delete", headers=own).json() == {"ok": True}
+    assert chat.home.spellbook.spells() == {}
+    assert chat.home.record.entries("spellbook")[-1]["asked"] == "Delete this spell?\n  /morning"
+    assert chat.home.record.entries("spellbook")[-2]["asked"] == "Save this spell?\n  /morning: Summarize my mail"
+
+
+def test_gandalf_has_a_picture_and_animated_states_for_the_top_bar(chat):
+    page = chat.get("/").text
+    assert 'id="mood"' in page and 'src="/static/gandalf.png"' in page
+    for name in ["gandalf.png", "gandalf-idle.gif", "gandalf-thinking.gif", "gandalf-working.gif", "gandalf-casting.gif", "gandalf-forging.gif"]:
+        reply = chat.get(f"/static/{name}")
+        assert reply.status_code == 200 and reply.headers["content-type"].startswith("image/"), name
+
+
+def test_the_strongbox_page_lists_names_and_never_a_value(chat):
+    chat.home.strongbox.put("web", "tavily_key", "value-that-must-not-show")
+    reply = chat.get("/strongbox")
+    assert reply.status_code == 200 and reply.json() == [{"app": "web", "name": "tavily_key"}]
+    assert "value-that-must-not-show" not in reply.text
+    assert 'id="to-strongbox"' in chat.get("/").text and 'id="strongbox-view"' in chat.get("/").text
+
+
+def test_a_new_chat_is_named_by_a_model_from_its_first_message_not_its_words(chat):
+    with chat.chat() as socket:
+        kept = say(socket, "Plan my garden for March")
+    named_as(chat, kept, "Named by the model")
+    assert [e["text"] for e in chat.get(f"/chats/{kept}").json() if e["type"] == "title"] == ["New chat", "Named by the model"]
+
+
+def test_a_chat_the_model_cannot_name_stays_new_chat(chat):
+    with chat.chat() as socket:
+        kept = say(socket, "Keep this one unnamed")
+    time.sleep(0.2)  # the naming has its chance to fail; the chat keeps its name and the turn is not failed
+    assert [c["title"] for c in chat.get("/chats").json() if c["id"] == kept] == ["New chat"]

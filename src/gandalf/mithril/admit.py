@@ -45,7 +45,7 @@ async def connect(home: Home, door: Doorkeeper, card: Thread) -> str:
 
 
 def cut(home: Home, card: Thread) -> None:
-    """Forgets a thread, and everything the Strongbox held for it."""
+    """Forgets a thread, and everything the Strong Box held for it."""
     home.threads.cut(card.name)
     for secret in [*card.secrets, KEPT]:
         home.strongbox.forget(card.name, secret)
@@ -66,7 +66,7 @@ def opening(card: Thread) -> str:
     how = (f"It calls the API this spec describes: {card.url}" if card.api else
            f"It connects to: {card.url}\n  If it asks for a sign-in, your browser opens for you to do it."
            if card.url else f"It runs this program on this machine: {card.where}")
-    given = f"\n  It is given from the Strongbox: {', '.join(card.secrets)}" if card.secrets else ""
+    given = f"\n  It is given from the Strong Box: {', '.join(card.secrets)}" if card.secrets else ""
     source = f"\n  Listed in the MCP Registry as {card.found}." if card.found else ""
     return f"Open a mithril thread to {card.name}?\n  {how}{given}{source}\n  Its tools were written by someone else."
 

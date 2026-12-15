@@ -1,0 +1,82 @@
+"""What the page shows of Gandalf's own keeping: his saved spells, the scrolls of his Chronicle, and the names in his Strong Box."""
+
+from pydantic import ValidationError
+from starlette.responses import JSONResponse
+from starlette.routing import Route
+
+from ..spellbook import Spell
+
+WRONG_SPELL = "Give it a name (lowercase letters, digits and underscores, starting with a letter) and say what it should do."
+
+
+def routes(seated) -> list[Route]:
+    async def spells(request):
+        home = await seated(request)
+        if not home:
+            return JSONResponse([], 403)
+        fires = home.spellbook.fires()
+        return JSONResponse([{"name": spell.name, "words": spell.words,
+                              "fires": [fire.name for fire in fires if fire.spell == spell.name]}
+                             for spell in home.spellbook.spells().values()])
+
+    async def write(request):
+        """The page asks the user to press Save, so that press is their yes."""
+        home = await seated(request)
+        if not home:
+            return JSONResponse({"error": "This page is not yours."}, 403)
+        body = await request.json()
+        try:
+            spell = Spell(name=str(body.get("name", "")).strip(), words=str(body.get("words", "")).strip())
+        except ValidationError:
+            return JSONResponse({"error": WRONG_SPELL}, 422)
+        if spell.name in home.spellbook.spells():
+            return JSONResponse({"error": f"There is already a spell /{spell.name}. Give this one another name."}, 409)
+        home.spellbook.save(spell)
+        home.record.note("spellbook", asked=f"Save this spell?\n  /{spell.name}: {spell.words}", approved=True, by="spells page")
+        return JSONResponse({"ok": True})
+
+    async def delete(request):
+        """The page asks the user before it calls this, so the click is their yes."""
+        home, name = await seated(request), request.path_params["name"]
+        if not home:
+            return JSONResponse({"error": "This page is not yours."}, 403)
+        if name not in home.spellbook.spells():
+            return JSONResponse({"error": "There is no such spell."}, 404)
+        lit = [fire.name for fire in home.spellbook.fires() if fire.spell == name]
+        if lit:  # a fire that burns this spell would find nothing to cast
+            return JSONResponse({"error": f"Signal Fire {', '.join(lit)} casts /{name}. Put it out first, then delete the spell."}, 409)
+        home.spellbook.forget(Spell, name)
+        home.record.note("spellbook", asked=f"Delete this spell?\n  /{name}", approved=True, by="spells page")
+        return JSONResponse({"ok": True})
+
+    async def chronicle(request):
+        """Every scroll, the user's first, as the notes written in it."""
+        home = await seated(request)
+        return JSONResponse([{"name": name, "notes": [line.removeprefix("- ") for line in text.splitlines() if line.strip()]}
+                             for name, text in home.chronicle.scrolls().items()] if home else [], 200 if home else 403)
+
+    async def forget(request):
+        """The page asks the user before it calls this, so the click is their yes."""
+        home, scroll = await seated(request), request.path_params["scroll"]
+        note = str((await request.json()).get("note", "")).strip()
+        if not home or not note or scroll not in home.chronicle.scrolls():
+            return JSONResponse({"ok": False}, 404)
+        gone = home.chronicle.forget(scroll, note)
+        home.record.note("forgotten", scroll=scroll, notes=gone, by="chronicle page")
+        return JSONResponse({"ok": bool(gone)})
+
+    async def strongbox(request):
+        """The names of the secrets in the box, by the app each belongs to. Never a value."""
+        home = await seated(request)
+        if not home:
+            return JSONResponse([], 403)
+        return JSONResponse([{"app": app, "name": name} for app, name in home.strongbox.names()])
+
+    return [
+        Route("/spells", spells),
+        Route("/spells", write, methods=["POST"]),
+        Route("/spells/{name}/delete", delete, methods=["POST"]),
+        Route("/chronicle", chronicle),
+        Route("/chronicle/{scroll}/forget", forget, methods=["POST"]),
+        Route("/strongbox", strongbox),
+    ]

@@ -1,6 +1,6 @@
-// Gandalf's replies are Markdown: paragraphs, headings, lists, quotes, code, bold, italic and links.
+// Gandalf's replies are Markdown: paragraphs, headings, lists, quotes, tables, code, bold, italic and links.
 // Built as DOM nodes, never as HTML, so text from a model or a website cannot run as markup.
-import { el } from "./dom.js";
+import { copier, el } from "./dom.js";
 
 const INLINE = /(`[^`\n]+`|\*\*.+?\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\([^)\s]+\))/;
 const SAFE_LINK = /^(https?:\/\/|mailto:)/;
@@ -47,9 +47,10 @@ export function markdown(source) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (line.startsWith("```")) {
-      const code = [];
+      const code = [], block = root.appendChild(el("figure", "code"));
       while (++i < lines.length && !lines[i].startsWith("```")) code.push(lines[i]);
-      root.appendChild(el("pre")).append(el("code", "", code.join("\n")));
+      block.appendChild(el("figcaption")).append(el("span", "", line.slice(3).trim() || "code"), copier(() => code.join("\n"), "Copy the code"));
+      block.appendChild(el("pre")).append(el("code", "", code.join("\n")));
       kind = "";
       continue;
     }
