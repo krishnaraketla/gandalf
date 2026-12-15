@@ -1,0 +1,24 @@
+# Apps that already speak MCP, checked by hand on 2026-12-15. Each is published by the app's own maker.
+# A logo is tried in order: `icon` if given, then the favicon of `site`, else the generic icon.
+# `found` is a server's name in the official MCP Registry, where its address is read when you connect;
+# `url` is given instead for a server its maker runs but has not listed there.
+- name: gmail
+  icon: https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico  # Gmail's own icon; its favicon.ico is not an image
+  site: https://mail.google.com
+  url: https://gmailmcp.googleapis.com/mcp/v1
+  about: Google's own Gmail server. You sign in with Google, through an OAuth client you make in Google Cloud first.
+  scopes:  # read mail, write drafts and send; not delete, not settings
+    - https://www.googleapis.com/auth/gmail.readonly
+    - https://www.googleapis.com/auth/gmail.compose
+- name: notion
+  icon: https://www.notion.so/images/favicon.ico  # Notion's own favicon; the site's /favicon.ico does not load
+  site: https://www.notion.so
+  found: com.notion/mcp
+  about: Notion's own server for your workspace. You sign in with Notion in your browser.
+- name: hevy
+  site: https://hevy.com
+  url: https://developers.hevy.com/openapi.json
+  api: true
+  secrets:
+    api-key: Your Hevy API key, from developers.hevy.com/api-key (it comes with Hevy Pro)
+  about: Hevy's own public API, for your workouts, routines, exercises and body measurements (checked on developers.hevy.com, 2026-12-15). It needs your Hevy API key, which comes with Hevy Pro. Hevy also runs an MCP server (mcp.hevy.com), but signing in to it needs an OAuth client Hevy approves, so this API is the way in.

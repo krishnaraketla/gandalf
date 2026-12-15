@@ -1,0 +1,91 @@
+"""The commands for talking to Gandalf, and for what he keeps: secrets, spells and Signal Fires."""
+
+import asyncio
+
+import typer
+import uvicorn
+from pydantic import ValidationError
+
+from ..customers import Customers
+from ..gate import Doorkeeper, TerminalGate
+from ..home import home
+from ..keyhole import TerminalKeyhole
+from ..minds import summon
+from .. import native
+from ..spellbook import Fire, Spell
+from ..web.app import build
+from .gandalf import Gandalf
+from .threads import open_threads
+
+SHOW = {"cast": "  cast {rune} {inputs}", "result": "  {text:.300}", "remembered": "  remembered in the {scroll} scroll: {text}",
+        "grew": "  added to his soul: {text}", "kept": "  {text}", "say": "gandalf> {text}"}
+
+
+async def chat():
+    """Talk to Gandalf in the terminal. /name casts a saved spell; an empty line ends the chat."""
+    door = Doorkeeper(TerminalGate(), TerminalKeyhole())
+    async with open_threads(home, door) as (threads, _, _):
+        gandalf = Gandalf(summon(), threads, home, door)
+        while said := (await asyncio.to_thread(input, "\nyou> ")).strip():
+            async for event in gandalf.hear(*home.spellbook.words_for(said)):
+                typer.echo(SHOW[event["type"]].format(**event))
+
+
+def web(port: int = 8700):
+    """Talk to Gandalf in the browser, at http://127.0.0.1:8700. Signal Fires burn while this runs."""
+    uvicorn.run(build(home, summon), host="127.0.0.1", port=port)
+
+
+def link(name: str = typer.Argument(""), port: int = 8700):
+    """A fresh personal link to the web chat: for customer NAME (given a home of their own if new),
+    or for yourself with no name. Their earlier link stops working. Shown once; only its fingerprint is kept."""
+    try:
+        typer.echo(f"http://localhost:{port}/#{Customers(home).key(name)}")
+    except ValueError as problem:
+        raise typer.BadParameter(str(problem))
+
+
+def customers():
+    """Who has a home here besides you."""
+    typer.echo("\n".join(Customers(home).names()))
+
+
+async def keyhole(app: str, name: str, forget: bool = False):
+    """Put a secret in the Strongbox by hand (it is not echoed), or --forget one."""
+    if forget:
+        return home.strongbox.forget(app, name)
+    if secret := await TerminalKeyhole().ask(app, name, "typed here, kept in the Strongbox"):
+        home.strongbox.put(app, name, secret)
+
+
+def runes():
+    """List every rune Gandalf has: native (src/gandalf/native), forged from apps, and outside tools."""
+    for thread, found in native.found().items():
+        for name, work in found.items():
+            typer.echo(f"native  {thread}.{name} ({work.kind}): {native.tool(work).description[:90]}")
+    for app in home.grimoire.apps():
+        for rune in home.grimoire.runes(app.name):
+            typer.echo(f"forged  {app.name}.{rune.name} ({rune.kind}, {rune.status}): {rune.description[:80]}")
+    for card in home.threads.all():
+        for name, pin in card.tools.items():
+            typer.echo(f"outside {card.name}.{name} ({'read' if pin.reads else 'write'})")
+
+
+def spell(name: str, words: str = typer.Argument(""), forget: bool = False):
+    """Save a spell: words Gandalf follows whenever you say /name. Or --forget one."""
+    home.spellbook.forget(Spell, name) if forget else save(Spell, name=name, words=words)
+
+
+def fire(name: str, when: str = typer.Argument(""), spell: str = "", health: str = "", remind: str = "", out: bool = False):
+    """Light a Signal Fire: cast --spell NAME, re-prove --health APP, or --remind you of something, at WHEN
+    ("07:30", "every 6h", or once at "2026-12-15 17:00"). Or put one --out."""
+    if spell and spell not in home.spellbook.spells():
+        raise typer.BadParameter(f"there is no spell named {spell}")
+    home.spellbook.forget(Fire, name) if out else save(Fire, name=name, when=when, spell=spell, health=health, remind=remind)
+
+
+def save(kind, **page):
+    try:
+        home.spellbook.save(kind(**page))
+    except ValidationError as problem:
+        raise typer.BadParameter(problem.errors()[0]["msg"]) from None

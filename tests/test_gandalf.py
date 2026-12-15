@@ -1,0 +1,135 @@
+from datetime import date
+import json
+
+import pytest
+
+from conftest import runes, wire, writes
+from gandalf.agent.gandalf import Gandalf
+from gandalf.agent.threads import open_threads
+from gandalf.errors import MindFailed
+from gandalf.gate import Doorkeeper, FixedGate
+from gandalf.minds.scripted import ScriptedMind
+
+SEARCH = {"cast": "bookshelf.search_books", "inputs": {"query": "Dune"}}
+SHELVE = {"cast": "bookshelf.add_to_shelf", "inputs": {"book": "/book/1", "shelf": "read"}}
+
+
+@pytest.fixture
+def summon(home):
+    """Gandalf with a scripted mind, on real threads to the fixture site."""
+
+    def gandalf(threads, *moves):
+        mind = ScriptedMind(*(move if isinstance(move, str) else wire(move) for move in moves))
+        return Gandalf(mind, threads, home, gandalf.door)
+
+    def threads(approve=True):
+        gandalf.door = Doorkeeper(FixedGate(approve))
+        return open_threads(home, gandalf.door)
+
+    gandalf.threads, gandalf.home = threads, home
+    return gandalf
+
+
+async def heard(gandalf, said):
+    return [event async for event in gandalf.hear(said)]
+
+
+async def test_gandalf_weaves_runes_into_an_answer(summon):
+    async with summon.threads() as (threads, _, _):
+        gandalf = summon(threads, SEARCH, {"cast": "bookshelf.get_rating", "inputs": {"book": "/book/1"}}, {"say": "Dune is rated 4.3."})
+        events = await heard(gandalf, "How is Dune rated?")
+    assert [event["type"] for event in events] == ["cast", "result", "cast", "result", "say"]
+    assert json.loads(events[3]["text"]) == {"rating": "4.3"} and events[-1]["text"] == "Dune is rated 4.3."
+    asked = gandalf.mind.asked
+    assert "- bookshelf.search_books(query): " in asked[0] and "User: How is Dune rated?" in asked[0]
+    assert '"url": "/book/1"' in asked[1]  # the mind sees each result before its next move
+    casting = gandalf.home.record.entries("casting")[0]
+    assert casting["wove"] == ["bookshelf.search_books", "bookshelf.get_rating"] and casting["request"] == "How is Dune rated?"
+    assert casting["spell_name"] == ""
+
+
+async def test_a_write_waits_for_the_users_yes(summon, site):
+    async with summon.threads(approve=True) as (threads, _, _):
+        events = await heard(summon(threads, SHELVE, {"say": "Done."}), "Mark Dune as read")
+    assert events[1]["ok"] and writes(site) == ["shelf 1"]
+
+
+async def test_a_refused_write_does_not_happen_and_gandalf_is_told(summon, site):
+    async with summon.threads(approve=False) as (threads, _, _):
+        gandalf = summon(threads, SHELVE, {"say": "Not done."})
+        events = await heard(gandalf, "Mark Dune as read")
+    assert not events[1]["ok"] and "did not approve" in events[1]["text"] and writes(site) == []
+    assert "Failed: add_to_shelf: the user did not approve this write" in gandalf.mind.asked[1]
+
+
+async def test_a_rune_that_does_not_exist_is_not_cast(summon):
+    async with summon.threads() as (threads, _, _):
+        events = await heard(summon(threads, {"cast": "bank.send_money", "inputs": {}}, {"say": "I cannot."}), "Pay Bob")
+    assert events[1] == {"type": "result", "ok": False, "text": "there is no rune named bank.send_money"}
+
+
+def remember(fact, scroll="user"):
+    return {"cast": "chronicle.remember", "inputs": {"fact": fact, "scroll": scroll}}
+
+
+async def test_gandalf_remembers_across_conversations(summon):
+    async with summon.threads() as (threads, _, _):
+        await heard(summon(threads, remember("Prefers paperbacks"), {"say": "Noted."}), "I prefer paperbacks")
+        later = summon(threads, {"say": "Paperbacks."})
+        await heard(later, "What do I prefer?")
+    assert f"- {date.today()}: Prefers paperbacks" in later.mind.asked[0]  # not marked unconfirmed
+
+
+async def test_facts_go_in_scrolls_and_every_scroll_is_read_user_first(summon, home):
+    moves = [remember("Grows tomatoes", "garden"), remember("Work ends at 18:00"), remember("x", "../escape"), {"say": "Noted."}]
+    async with summon.threads() as (threads, _, _):
+        events = await heard(gandalf := summon(threads, *moves), "I grow tomatoes and finish work at six")
+        later = summon(threads, {"say": "18:00."})
+        await heard(later, "When does my work end?")
+    assert [e["ok"] for e in events if e["type"] == "result"] == [True, True, False]
+    assert "a scroll's name is a plain word" in gandalf.mind.asked[3]
+    assert set(home.chronicle.scrolls()) == {"user", "garden"}
+    seen = later.mind.asked[0]
+    assert seen.index("Scroll user:") < seen.index("Work ends at 18:00") < seen.index("Scroll garden:") < seen.index("Grows tomatoes")
+
+
+async def test_a_fact_remembered_after_outside_content_stays_unconfirmed_until_the_user_says_so(summon, home):
+    read = {"cast": "bookshelf.search_books", "inputs": {"query": "Dune"}}
+    confirm = {"cast": "chronicle.confirm", "inputs": {"scroll": "user", "words": "Dune"}}
+    async with summon.threads() as (threads, _, _):
+        await heard(summon(threads, read, remember("Loves Dune"), {"say": "Noted."}), "Find Dune")
+        assert "(unconfirmed: came after outside content): Loves Dune" in home.chronicle.read()
+        await heard(summon(threads, confirm, {"say": "Confirmed."}), "Yes, I love Dune")
+    assert "unconfirmed" not in home.chronicle.read() and "Loves Dune" in home.chronicle.read()
+    assert summon.door.gate.asked[-1].startswith("Approve this write?\nchronicle.confirm")
+
+
+async def test_a_muddled_reply_is_asked_again_then_given_up_on(summon):
+    async with summon.threads() as (threads, _, _):
+        events = await heard(summon(threads, "Let me think.", {"say": "Hello."}), "Hi")
+        assert events == [{"type": "say", "text": "Hello."}]
+        with pytest.raises(MindFailed, match="no usable move"):
+            await heard(summon(threads, "Hmm.", '{"cast": "a.b", "say": "both"}'), "Hi")
+
+
+async def test_a_request_cannot_run_forever(summon):
+    async with summon.threads() as (threads, _, _):
+        events = await heard(summon(threads, *[SEARCH] * 12), "Loop")
+    assert events[-1]["text"].startswith("I stopped after 12 moves without finishing. The last steps were: ")
+    assert "worked" in events[-1]["text"]  # what he tried is said, not just that he stopped
+
+
+async def test_gandalf_reads_his_soul_first_and_grows_it_only_with_the_user_there(summon, home):
+    grow = {"grow": "I keep reminders short; Krishna likes them that way."}
+    async with summon.threads() as (threads, _, _):
+        first = summon(threads, grow, {"say": "I am Gandalf."})
+        events = await heard(first, "Who are you?")
+        assert first.mind.systems[0].startswith("# My soul") and first.mind.systems[0].index("I am Gandalf.") < first.mind.systems[0].index("these rules win")
+        assert events[0] == {"type": "grew", "text": grow["grow"]}
+        assert "## Who I am becoming" in home.soul.read() and grow["grow"] in home.soul.read()
+        alone = summon(threads, {"grow": "I act alone now."}, {"say": "Done."})
+        async with alone.door.turn(away=True):
+            await heard(alone, "a Signal Fire's spell")
+        assert "Not grown: your soul changes only while the user is here." in alone.mind.asked[1]
+    assert "I act alone now." not in home.soul.read()
+    assert home.record.entries("soul")[0]["grew"] == grow["grow"]

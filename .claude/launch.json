@@ -1,0 +1,40 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bookshelf-fixture",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "fixture.bookshelf",
+        "1",
+        "8765",
+        "locked"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "gandalf-web",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "GANDALF_HOME=demo/home",
+        ".venv/bin/gandalf",
+        "web",
+        "--port",
+        "8701"
+      ],
+      "port": 8701
+    },
+    {
+      "name": "mailbox-desk",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "fixture.mailbox.desk",
+        "8766",
+        "own"
+      ],
+      "port": 8766
+    }
+  ]
+}

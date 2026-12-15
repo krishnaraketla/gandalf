@@ -1,0 +1,417 @@
+{
+  "runes": [
+    {
+      "name": "search_books",
+      "description": "Search the catalogue by title or author and list the matching books.",
+      "kind": "read",
+      "inputs": [
+        {
+          "name": "query",
+          "value": "Title or author to search for"
+        }
+      ],
+      "secrets": [],
+      "targets": [
+        {
+          "name": "box",
+          "selectors": [
+            "[data-testid=search-box]",
+            "role=searchbox[name=\"Search books\"]",
+            "input[name=q]"
+          ]
+        },
+        {
+          "name": "rows",
+          "selectors": [
+            "[data-testid=result]",
+            "li.result"
+          ]
+        },
+        {
+          "name": "title",
+          "selectors": [
+            "a.title",
+            "a"
+          ]
+        },
+        {
+          "name": "author",
+          "selectors": [
+            ".author"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "do": "goto",
+          "target": "",
+          "value": "/"
+        },
+        {
+          "do": "fill",
+          "target": "box",
+          "value": "{query}"
+        },
+        {
+          "do": "press",
+          "target": "box",
+          "value": "Enter"
+        }
+      ],
+      "checks": [
+        {
+          "that": "url_contains",
+          "target": "",
+          "value": "q={query}"
+        },
+        {
+          "that": "min_count",
+          "target": "rows",
+          "value": "1"
+        },
+        {
+          "that": "text_contains",
+          "target": "rows",
+          "value": "{query}"
+        }
+      ],
+      "output": {
+        "rows": "rows",
+        "fields": [
+          {
+            "name": "title",
+            "target": "title",
+            "attr": ""
+          },
+          {
+            "name": "author",
+            "target": "author",
+            "attr": ""
+          },
+          {
+            "name": "url",
+            "target": "title",
+            "attr": "href"
+          }
+        ]
+      },
+      "trials": [
+        [
+          {
+            "name": "query",
+            "value": "Dune"
+          }
+        ],
+        [
+          {
+            "name": "query",
+            "value": "Le Guin"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "open_book",
+      "description": "Open a book's page and read its title, author and description.",
+      "kind": "read",
+      "inputs": [
+        {
+          "name": "book",
+          "value": "Path of the book page, as returned by search_books"
+        }
+      ],
+      "secrets": [],
+      "targets": [
+        {
+          "name": "title",
+          "selectors": [
+            "[data-testid=book-title]",
+            "main h1"
+          ]
+        },
+        {
+          "name": "author",
+          "selectors": [
+            "main .author"
+          ]
+        },
+        {
+          "name": "about",
+          "selectors": [
+            "main .about"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "do": "goto",
+          "target": "",
+          "value": "{book}"
+        }
+      ],
+      "checks": [
+        {
+          "that": "visible",
+          "target": "title",
+          "value": ""
+        }
+      ],
+      "output": {
+        "rows": "",
+        "fields": [
+          {
+            "name": "title",
+            "target": "title",
+            "attr": ""
+          },
+          {
+            "name": "author",
+            "target": "author",
+            "attr": ""
+          },
+          {
+            "name": "about",
+            "target": "about",
+            "attr": ""
+          }
+        ]
+      },
+      "trials": [
+        [
+          {
+            "name": "book",
+            "value": "/book/1"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "get_rating",
+      "description": "Read a book's average rating.",
+      "kind": "read",
+      "inputs": [
+        {
+          "name": "book",
+          "value": "Path of the book page, as returned by search_books"
+        }
+      ],
+      "secrets": [],
+      "targets": [
+        {
+          "name": "rating",
+          "selectors": [
+            "[data-testid=rating]"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "do": "goto",
+          "target": "",
+          "value": "{book}"
+        }
+      ],
+      "checks": [
+        {
+          "that": "visible",
+          "target": "rating",
+          "value": ""
+        }
+      ],
+      "output": {
+        "rows": "",
+        "fields": [
+          {
+            "name": "rating",
+            "target": "rating",
+            "attr": ""
+          }
+        ]
+      },
+      "trials": [
+        [
+          {
+            "name": "book",
+            "value": "/book/2"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "add_to_shelf",
+      "description": "Put a book on one of the user's shelves.",
+      "kind": "write",
+      "inputs": [
+        {
+          "name": "book",
+          "value": "Path of the book page, as returned by search_books"
+        },
+        {
+          "name": "shelf",
+          "value": "One of: to-read, reading, read"
+        }
+      ],
+      "secrets": [],
+      "targets": [
+        {
+          "name": "picker",
+          "selectors": [
+            "role=combobox[name=\"Shelf\"]",
+            "select[name=shelf]"
+          ]
+        },
+        {
+          "name": "add",
+          "selectors": [
+            "role=button[name=\"Add to shelf\"]"
+          ]
+        },
+        {
+          "name": "mine",
+          "selectors": [
+            "[data-testid=my-shelf]"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "do": "goto",
+          "target": "",
+          "value": "{book}"
+        },
+        {
+          "do": "select",
+          "target": "picker",
+          "value": "{shelf}"
+        },
+        {
+          "do": "click",
+          "target": "add",
+          "value": ""
+        },
+        {
+          "do": "reload",
+          "target": "",
+          "value": ""
+        }
+      ],
+      "checks": [
+        {
+          "that": "text_contains",
+          "target": "mine",
+          "value": "{shelf}"
+        }
+      ],
+      "output": {
+        "rows": "",
+        "fields": [
+          {
+            "name": "shelf",
+            "target": "mine",
+            "attr": ""
+          }
+        ]
+      },
+      "trials": [
+        [
+          {
+            "name": "book",
+            "value": "/book/1"
+          },
+          {
+            "name": "shelf",
+            "value": "reading"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "rate_book",
+      "description": "Give a book a rating from 1 to 5 stars.",
+      "kind": "write",
+      "inputs": [
+        {
+          "name": "book",
+          "value": "Path of the book page, as returned by search_books"
+        },
+        {
+          "name": "stars",
+          "value": "A whole number from 1 to 5"
+        }
+      ],
+      "secrets": [],
+      "targets": [
+        {
+          "name": "picker",
+          "selectors": [
+            "role=combobox[name=\"Your rating\"]",
+            "select[name=stars]"
+          ]
+        },
+        {
+          "name": "save",
+          "selectors": [
+            "role=button[name=\"Rate\"]"
+          ]
+        },
+        {
+          "name": "mine",
+          "selectors": [
+            "[data-testid=my-rating]"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "do": "goto",
+          "target": "",
+          "value": "{book}"
+        },
+        {
+          "do": "select",
+          "target": "picker",
+          "value": "{stars}"
+        },
+        {
+          "do": "click",
+          "target": "save",
+          "value": ""
+        },
+        {
+          "do": "reload",
+          "target": "",
+          "value": ""
+        }
+      ],
+      "checks": [
+        {
+          "that": "text_contains",
+          "target": "mine",
+          "value": "{stars}"
+        }
+      ],
+      "output": {
+        "rows": "",
+        "fields": [
+          {
+            "name": "rating",
+            "target": "mine",
+            "attr": ""
+          }
+        ]
+      },
+      "trials": [
+        [
+          {
+            "name": "book",
+            "value": "/book/1"
+          },
+          {
+            "name": "stars",
+            "value": "4"
+          }
+        ]
+      ]
+    }
+  ]
+}

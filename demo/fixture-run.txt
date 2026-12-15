@@ -1,0 +1,71 @@
+Incantation Engine demo on the fixture bookshelf site, 2026-12-15T06:44Z. Runes forged by a live model (gpt-6.2-sol).
+
+$ gandalf add bookshelf http://127.0.0.1:8765 --pace 0 --probe dune
+
+$ gandalf explore bookshelf
+/
+/shelf
+/book/:id
+/search?q
+
+$ gandalf forge bookshelf --wish search_books: search by title or author and list matching books with their page paths --wish open_book: open a book page and read its title, author and description --wish get_rating: read a book's average rating --wish add_to_shelf: put a book on one of the user's shelves --wish rate_book: give a book a rating from 1 to 5 stars
+forged search_books (read)
+forged open_book (read)
+forged get_rating (read)
+forged add_to_shelf (write)
+forged rate_book (write)
+
+$ yes y | gandalf prove bookshelf
+proven  add_to_shelf  
+proven  get_rating  
+proven  open_book  
+proven  rate_book  
+proven  search_books  
+
+$ gandalf cast bookshelf search_books query=Le Guin
+[
+  {
+    "title": "The Left Hand of Darkness",
+    "author": "Ursula K. Le Guin",
+    "path": "/book/2"
+  },
+  {
+    "title": "A Wizard of Earthsea",
+    "author": "Ursula K. Le Guin",
+    "path": "/book/3"
+  }
+]
+
+# The site is redesigned (layout two): new markup, new ids, new labels.
+
+$ yes y | gandalf health bookshelf --writes
+BROKEN  add_to_shelf  add_to_shelf: check failed: text_contains shelf_status to-read
+BROKEN  get_rating  get_rating: check failed: visible rating
+BROKEN  open_book  open_book: check failed: visible title
+BROKEN  rate_book  rate_book: check failed: text_contains rating_status 5
+BROKEN  search_books  search_books: check failed: text_contains heading Results for dune
+
+$ yes y | gandalf repair bookshelf
+proven  add_to_shelf  
+proven  get_rating  
+proven  open_book  
+proven  rate_book  
+proven  search_books  
+
+$ gandalf cast bookshelf search_books query=Le Guin
+[
+  {
+    "title": "The Left Hand of Darkness",
+    "author": "Ursula K. Le Guin",
+    "path": "/book/2"
+  },
+  {
+    "title": "A Wizard of Earthsea",
+    "author": "Ursula K. Le Guin",
+    "path": "/book/3"
+  }
+]
+
+# Writes the site received after the redesign: ["shelf 1","rate 1","shelf 1","rate 1"]
+
+# Seeing-stone Record: 86 entries.

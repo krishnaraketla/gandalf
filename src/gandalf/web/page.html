@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <title>Gandalf</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";</script>
+</head>
+<body>
+  <div id="scrim" hidden></div>
+  <nav id="sidebar" aria-label="Chats and Signal Fires">
+    <div class="brand"><img src="/static/mark.svg" alt=""><span>Gandalf</span></div>
+    <button id="new" class="new" type="button"><span data-icon="plus"></span>New chat<kbd>⌘K</kbd></button>
+    <a id="to-fires" class="nav" href="/?view=fires"><span data-icon="flame"></span>Signal Fires<span id="fire-count" class="count" hidden></span></a>
+    <a id="to-threads" class="nav thread-nav" href="/?view=threads"><span data-icon="link"></span>Mithril threads<span id="thread-count" class="count" hidden></span></a>
+    <div id="chats" class="chats"></div>
+    <div class="me">
+      <span id="avatar" class="avatar">G</span><span id="me-name">You</span>
+      <button id="theme" class="ghost icon-only" type="button" aria-label="Change theme"><span data-icon="theme"></span></button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="bar">
+      <button id="menu" class="ghost icon-only" type="button" aria-label="Open the sidebar"><span data-icon="menu"></span></button>
+      <h1 id="title">New chat</h1>
+      <span id="status" class="status" data-state="connecting">Connecting</span>
+      <button id="open-live" class="ghost icon-only" type="button" aria-label="Live view" title="Live view" hidden><span data-icon="eye"></span></button>
+      <button id="open-record" class="ghost icon-only" type="button" aria-label="Seeing-stone Record" title="Seeing-stone Record"><span data-icon="scroll"></span></button>
+    </header>
+
+    <section id="chat-view" class="view">
+      <div id="transcript" class="transcript" aria-live="polite">
+        <div id="talk" class="talk"></div>
+      </div>
+      <form id="say" class="composer">
+        <textarea id="words" rows="1" placeholder="Ask Gandalf to do something" aria-label="Message" autofocus></textarea>
+        <button id="send" type="submit" aria-label="Send"><span data-icon="send"></span></button>
+      </form>
+      <p class="hint">Gandalf asks before he changes anything. <kbd>Enter</kbd> sends, <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line.</p>
+    </section>
+
+    <section id="fires-view" class="view" hidden>
+      <div class="page">
+        <p class="lede">Tasks Gandalf carries out on a schedule while you are away. They can read and remind you, but never change anything.</p>
+        <div id="fires" class="fires"></div>
+      </div>
+    </section>
+
+    <section id="threads-view" class="view" hidden>
+      <div class="page">
+        <p class="lede">The apps Gandalf is connected to. Runes that read run freely; runes that change anything ask you first.</p>
+        <div id="threads" class="fires"></div>
+        <h2 class="sub">Suggested connections</h2>
+        <div id="suggested" class="fires"></div>
+        <h2 class="sub">Built in</h2>
+        <div id="native" class="natives"></div>
+      </div>
+    </section>
+
+    <figure id="live" class="live" hidden>
+      <figcaption><span data-icon="eye"></span><span id="live-app">Live view</span>
+        <button id="live-close" class="ghost icon-only" type="button" aria-label="Hide the live view"><span data-icon="x"></span></button></figcaption>
+      <img id="view" alt="The browser Gandalf is driving">
+    </figure>
+  </main>
+
+  <aside id="record-drawer" class="drawer" hidden aria-label="Seeing-stone Record">
+    <header class="bar"><h2>Seeing-stone Record</h2>
+      <button id="close-record" class="ghost icon-only" type="button" aria-label="Close"><span data-icon="x"></span></button></header>
+    <ol id="record"></ol>
+  </aside>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>

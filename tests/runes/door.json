@@ -1,0 +1,96 @@
+{
+  "runes": [
+    {
+      "name": "sign_in",
+      "description": "Sign in to the bookshelf as a reader.",
+      "kind": "write",
+      "inputs": [
+        {
+          "name": "username",
+          "value": "The reader's user name"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "password",
+          "value": "The reader's bookshelf password"
+        }
+      ],
+      "targets": [
+        {
+          "name": "username",
+          "selectors": [
+            "[data-testid=username]",
+            "input[name=username]"
+          ]
+        },
+        {
+          "name": "password",
+          "selectors": [
+            "[data-testid=password]",
+            "input[name=password]"
+          ]
+        },
+        {
+          "name": "submit",
+          "selectors": [
+            "role=button[name=\"Sign in\"]"
+          ]
+        },
+        {
+          "name": "greeting",
+          "selectors": [
+            "[data-testid=greeting]"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "do": "goto",
+          "target": "",
+          "value": "/sign-in"
+        },
+        {
+          "do": "fill",
+          "target": "username",
+          "value": "{username}"
+        },
+        {
+          "do": "fill",
+          "target": "password",
+          "value": "{password}"
+        },
+        {
+          "do": "click",
+          "target": "submit",
+          "value": ""
+        }
+      ],
+      "checks": [
+        {
+          "that": "text_contains",
+          "target": "greeting",
+          "value": "Signed in as {username}"
+        }
+      ],
+      "output": {
+        "rows": "",
+        "fields": [
+          {
+            "name": "greeting",
+            "target": "greeting",
+            "attr": ""
+          }
+        ]
+      },
+      "trials": [
+        [
+          {
+            "name": "username",
+            "value": "reader"
+          }
+        ]
+      ]
+    }
+  ]
+}
