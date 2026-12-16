@@ -43,5 +43,6 @@ export const ICONS = {
   file: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/>',
   terminal: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 10l3 2.5-3 2.5M13 15h3.5"/>',
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
+  thumb: '<rect x="3.5" y="10.5" width="4" height="9" rx="1"/><path d="M7.5 10.5l3.1-5.9a1.9 1.9 0 0 1 3.5 1.3l-.7 3.6h4.8a2 2 0 0 1 1.9 2.6l-1.8 6A2 2 0 0 1 16.4 19.5H7.5"/>',
   user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 4-5 7-5s5.8 1.7 7 5"/>',
 };

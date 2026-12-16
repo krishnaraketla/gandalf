@@ -23,6 +23,7 @@
     <a id="to-strongbox" class="nav" href="/?view=strongbox"><span data-icon="lock"></span>Strong Box</a>
     <a id="to-horizon" class="nav" href="/?view=horizon"><span data-icon="clock"></span>Horizon<span id="horizon-count" class="count" hidden></span></a>
     <a id="to-chronicle" class="nav" href="/?view=chronicle"><span data-icon="memory"></span>Chronicle</a>
+    <a id="to-watch" class="nav" href="/?view=watch"><span data-icon="eye"></span>Watch<span id="watch-count" class="count" hidden></span></a>
     <div id="chats" class="chats"></div>
     <div class="me">
       <span id="avatar" class="avatar">G</span><span id="me-name">You</span>
@@ -35,6 +36,7 @@
       <button id="menu" class="ghost icon-only" type="button" aria-label="Show the sidebar" title="Show the sidebar (⌘B)"><span data-icon="sidebar"></span></button>
       <img id="mood" class="mood" alt="" src="/static/gandalf.png" width="30" height="30" hidden>
       <h1 id="title">New chat</h1>
+      <span id="gauge" class="gauge" hidden></span>
       <span id="status" class="status" data-state="connecting">Connecting</span>
       <button id="notify" class="ghost icon-only" type="button" aria-label="Notify me when Gandalf needs me" aria-pressed="false"><span data-icon="bell"></span></button>
       <button id="open-live" class="ghost icon-only" type="button" aria-label="Live view" title="Live view" hidden><span data-icon="eye"></span></button>
@@ -114,6 +116,14 @@
         <header class="page-head"><h2>Chronicle</h2>
           <p>What Gandalf remembers, scroll by scroll. He reads every note in every chat, and forgets one when you say so.</p></header>
         <div id="chronicle"></div>
+      </div>
+    </section>
+
+    <section id="watch-view" class="view page" hidden>
+      <div class="page-body">
+        <header class="page-head"><h2>Watch</h2>
+          <p>What Gandalf spends, how full his mind is, and how long each piece of work takes. Counts and timings only: no words are kept.</p></header>
+        <div id="watch"></div>
       </div>
     </section>
 

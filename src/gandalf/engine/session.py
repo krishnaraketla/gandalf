@@ -7,6 +7,7 @@ from pathlib import Path
 from playwright.async_api import Page, async_playwright, expect
 
 from ..app import App
+from ..bare import bare
 from ..gate import Gate
 from ..keyhole import ClosedKeyhole, Keyhole
 from ..seeing_stone import Record
@@ -30,7 +31,7 @@ async def open_session(app: App, gate: Gate, record: Record, profile: Path, head
     async with async_playwright() as playwright:
         # Service workers are blocked so a site's offline page can never stand in for the real one.
         context = await playwright.chromium.launch_persistent_context(
-            profile, headless=headless, service_workers="block")
+            profile, headless=headless, service_workers="block", env=bare())
         context.set_default_timeout(app.patience * 1000)
         context.set_default_navigation_timeout(30_000)
         expect.set_options(timeout=app.patience * 1000)

@@ -6,7 +6,7 @@
       "runtimeExecutable": ".venv/bin/python",
       "runtimeArgs": [
         "-m",
-        "fixture.bookshelf",
+        "tests.fixture.bookshelf",
         "1",
         "8765",
         "locked"
@@ -30,11 +30,23 @@
       "runtimeExecutable": ".venv/bin/python",
       "runtimeArgs": [
         "-m",
-        "fixture.mailbox.desk",
+        "tests.fixture.mailbox.desk",
         "8766",
         "own"
       ],
       "port": 8766
+    },
+    {
+      "name": "gandalf-watch-demo",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "GANDALF_HOME=/private/tmp/claude-501/s/601919163170/scratchpad/watch-home",
+        ".venv/bin/gandalf",
+        "web",
+        "--port",
+        "8792"
+      ],
+      "port": 8792
     }
   ]
 }

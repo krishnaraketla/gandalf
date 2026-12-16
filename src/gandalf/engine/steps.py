@@ -7,6 +7,7 @@ from urllib.parse import quote_plus, urljoin
 from playwright.async_api import Page
 from playwright.async_api import TimeoutError as BrowserTimeout
 
+from .. import watch
 from ..errors import RuneFailed
 from .locator import find
 from .observer import describe
@@ -18,13 +19,22 @@ from .secrets import named, type_secret
 
 async def perform(step: Step, rune: Rune, page: Page, base_url: str, inputs: dict[str, str],
                   secrets: dict[str, str] = {}) -> None:
+    """Measured as its own span: the action, whether its target was found, and how long it took."""
+    with watch.span(f"step {step.do}", **{"gandalf.engine.step.action": step.do}) as span:
+        await act(step, rune, page, base_url, inputs, secrets, span)
+
+
+async def act(step: Step, rune: Rune, page: Page, base_url: str, inputs: dict[str, str],
+              secrets: dict[str, str], span) -> None:
     if step.do == "goto":
         heed(await page.goto(address(base_url, step.value, inputs)))
         return
     if step.do == "reload":
         heed(await page.reload())
         return
+    span.set_attribute("gandalf.engine.step.found", False)  # until find returns; it raises on a miss
     target = (await find(page, rune.targets[step.target])).first
+    span.set_attribute("gandalf.engine.step.found", True)
     if named(step, rune):
         return await type_secret(target, page, base_url, step, step.value.format(**inputs, **secrets))
     value = step.value.format(**inputs)

@@ -29,7 +29,7 @@ def registry(monkeypatch):
 
     monkeypatch.setattr(registry_, "seek", seek)
     monkeypatch.setattr(registry_, "entry", entry)
-    monkeypatch.setitem(registry_.RUNNERS, "pypi", [sys.executable, "-m", "fixture.mailbox"])
+    monkeypatch.setitem(registry_.RUNNERS, "pypi", [sys.executable, "-m", "tests.fixture.mailbox"])
     monkeypatch.setenv("PYTHONPATH", ROOT)
 
 
@@ -44,7 +44,7 @@ async def test_seeking_is_a_rune_that_lists_what_can_be_reached(home, registry):
         found = await cast(threads["mithril"], "seek", word="example")
     assert found.splitlines() == [
         "third-party registry com.example/docs:  [hosted at https://docs.example.com/mcp]",
-        "third-party registry com.example/mailbox: A made-up mailbox. [runs " + f"{sys.executable} -m fixture.mailbox]",
+        "third-party registry com.example/mailbox: A made-up mailbox. [runs " + f"{sys.executable} -m tests.fixture.mailbox]",
     ]
     assert home.record.entries("seek")[0] == {**home.record.entries("seek")[0], "word": "example", "found": 2, "official": False}
 

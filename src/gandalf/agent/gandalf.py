@@ -4,6 +4,9 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from opentelemetry import trace
+
+from .. import watch
 from ..errors import MindFailed
 from ..gate import Doorkeeper
 from ..home import Home
@@ -45,58 +48,75 @@ class Gandalf:
         """Yields what happens as it happens: each cast and its result, then the answer.
         A casting runs a saved spell when spell_name is given; an ad-hoc weave leaves it empty.
         about is the id of the user's message, which a reaction is attached to."""
-        self.talk.append(f"User: {said}")
-        wove, tried, answer = [], [], ""
-        for _ in range(MOVES):
-            move = await self.decide()
-            if rune := move.get("cast"):
-                inputs = move.get("inputs") or {}
-                yield {"type": "cast", "rune": rune, "inputs": inputs}
-                ok, result = await self.cast(rune, inputs)
-                wove.append(rune)
-                tried.append(f"{rune} {'worked' if ok else 'failed'}: {result[:TRIED]}")
-                self.talk += [f"Gandalf cast {rune} {json.dumps(inputs)}", f"{'Result' if ok else 'Failed'}: {result[:SHOWN]}"]
-                yield {"type": "result", "ok": ok, "text": result}
-            elif emoji := move.get("react"):
-                if not about:  # a Signal Fire's turn has no message to react to
-                    self.talk.append("Not reacted: there is no message here to react to.")
-                    continue
-                yield {"type": "react", "of": about, "emoji": emoji}
-                self.talk.append(f"Gandalf reacted {emoji} to the user's message.")
-            elif growth := move.get("grow"):
-                if self.door.away:  # a soul changes in a conversation with the user, never alone
-                    self.talk.append("Not grown: your soul changes only while the user is here.")
-                    continue
-                self.home.soul.grow(growth)
-                self.home.record.note("soul", grew=growth)
-                self.talk.append(f"Gandalf added to his soul: {growth}")
-                yield {"type": "grew", "text": growth}
-            else:
-                answer = str(move["say"])
-                break
-        if not answer:  # out of moves: say what was tried and what got in the way, so the user can say carry on
-            answer = f"I stopped after {MOVES} moves without finishing."
-            if tried:
-                answer += " The last steps were: " + "; ".join(tried[-4:])
-        self.talk.append(f"Gandalf: {answer}")
-        self.home.record.note("casting", spell_name=spell_name, request=said, wove=wove, answer=answer)
-        yield {"type": "say", "text": answer}
+        watch.here.set(self.home.root)  # this turn's model calls are measured into this home
+        with watch.span("invoke_agent gandalf", **{
+            "gen_ai.operation.name": "invoke_agent", "gen_ai.conversation.id": self.door.chat or "",
+            "gandalf.spell": spell_name, "gandalf.turn.unattended": self.door.away,
+        }) as turn:
+            self.talk.append(f"User: {said}")
+            self.rejected = 0
+            wove, tried, answer, seen, repeats, moves = [], [], "", set(), 0, 0
+            for moves in range(1, MOVES + 1):
+                move = await self.decide()
+                if rune := move.get("cast"):
+                    inputs = move.get("inputs") or {}
+                    repeats += (rune, json.dumps(inputs, sort_keys=True)) in seen  # the same cast again: a loop starting
+                    seen.add((rune, json.dumps(inputs, sort_keys=True)))
+                    yield {"type": "cast", "rune": rune, "inputs": inputs}
+                    ok, result = await self.cast(rune, inputs)
+                    wove.append(rune)
+                    tried.append(f"{rune} {'worked' if ok else 'failed'}: {result[:TRIED]}")
+                    self.talk += [f"Gandalf cast {rune} {json.dumps(inputs)}", f"{'Result' if ok else 'Failed'}: {result[:SHOWN]}"]
+                    yield {"type": "result", "ok": ok, "text": result}
+                elif emoji := move.get("react"):
+                    if not about:  # a Signal Fire's turn has no message to react to
+                        self.talk.append("Not reacted: there is no message here to react to.")
+                        continue
+                    yield {"type": "react", "of": about, "emoji": emoji}
+                    self.talk.append(f"Gandalf reacted {emoji} to the user's message.")
+                elif growth := move.get("grow"):
+                    if self.door.away:  # a soul changes in a conversation with the user, never alone
+                        self.talk.append("Not grown: your soul changes only while the user is here.")
+                        continue
+                    self.home.soul.grow(growth)
+                    self.home.record.note("soul", grew=growth)
+                    self.talk.append(f"Gandalf added to his soul: {growth}")
+                    yield {"type": "grew", "text": growth}
+                else:
+                    answer = str(move["say"])
+                    break
+            turn.set_attributes({"gandalf.turn.moves": moves, "gandalf.turn.casts": len(wove), "gandalf.turn.repeats": repeats,
+                                 "gandalf.turn.rejected": self.rejected,
+                                 "gandalf.turn.outcome": "answered" if answer else "out_of_moves"})
+            if not answer:  # out of moves: say what was tried and what got in the way, so the user can say carry on
+                answer = f"I stopped after {MOVES} moves without finishing."
+                if tried:
+                    answer += " The last steps were: " + "; ".join(tried[-4:])
+            self.talk.append(f"Gandalf: {answer}")
+            self.home.record.note("casting", spell_name=spell_name, request=said, wove=wove, answer=answer)
+            yield {"type": "say", "text": answer, **watch.marks()}
 
     async def decide(self) -> dict:
         book = self.home.spellbook
-        ask = ASK.format(
-            now=datetime.now().astimezone().strftime("%A %Y-%m-%d %H:%M %Z"),
-            runes=await self.runes(), talk="\n".join(self.talk), chronicle=self.home.chronicle.read() or "(empty)",
-            spells="\n".join(f"- /{spell.name}: {spell.words}" for spell in book.spells().values()) or "(none)",
-            fires="\n".join(f"- {f.name}: {f.when}, {f.does()}" for f in book.fires()) or "(none)",
-        )
-        problem = ""
-        for _ in range(2):
-            try:
-                reply = await self.mind.ask(f"{self.home.soul.read()}\n---\n\n{PROMPT}", ask + problem, Reply)
-                return as_dict(reply.move)
-            except ValueError as rejected:
-                problem = f"\n\nYour last reply was rejected: {rejected}"
+        filled = {
+            "runes": await self.runes(), "talk": "\n".join(self.talk), "chronicle": self.home.chronicle.read() or "(empty)",
+            "spells": "\n".join(f"- /{spell.name}: {spell.words}" for spell in book.spells().values()) or "(none)",
+            "fires": "\n".join(f"- {f.name}: {f.when}, {f.does()}" for f in book.fires()) or "(none)",
+        }
+        ask = ASK.format(now=datetime.now().astimezone().strftime("%A %Y-%m-%d %H:%M %Z"), **filled)
+        sizes = {name: len(text) for name, text in filled.items()}
+        soul, problem = self.home.soul.read(), ""
+        measured = watch.parts.set({"soul": len(soul), "rules": len(PROMPT), **sizes, "rest": len(ask) - sum(sizes.values())})
+        try:
+            for _ in range(2):
+                try:
+                    reply = await self.mind.ask(f"{soul}\n---\n\n{PROMPT}", ask + problem, Reply)
+                    return as_dict(reply.move)
+                except ValueError as rejected:
+                    problem = f"\n\nYour last reply was rejected: {rejected}"
+                    self.rejected += 1  # an unusable move: counted on the turn
+        finally:
+            watch.parts.reset(measured)
         raise MindFailed(f"the mind gave no usable move.{problem}")
 
     async def runes(self) -> str:
@@ -106,10 +126,21 @@ class Gandalf:
         ])
 
     async def cast(self, rune: str, inputs: dict) -> tuple[bool, str]:
+        app = rune.partition(".")[0]
+        with watch.span(f"execute_tool {rune}", **{"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": rune,
+                                                   "gandalf.rune.app": app, "gandalf.rune.outside": app not in TRUSTED}) as span:
+            ok, text = await self.reach(rune, inputs)
+            span.set_attributes({"gandalf.rune.ok": ok, "gandalf.rune.chars": len(text), "gandalf.rune.clipped": len(text) > SHOWN})
+            if not ok:
+                watch.fail(span)
+            return ok, text
+
+    async def reach(self, rune: str, inputs: dict) -> tuple[bool, str]:
         app, _, name = rune.partition(".")
         if app not in TRUSTED:
             self.door.heard = True  # what comes back is outside content; memories written after it stay unconfirmed
         if app not in self.threads:
+            trace.get_current_span().set_attribute("gandalf.rune.unknown", True)
             return False, f"there is no rune named {rune}"
         tools = (await self.threads[app].list_tools()).tools
         schema = next((tool.input_schema for tool in tools if tool.name == name), {})

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from .. import watch
 from ..minds import Mind
 from .atlas import Atlas
 from .draft import Forged, to_runes
@@ -14,12 +15,16 @@ async def forge(atlas: Atlas, mind: Mind, wishes: dict[str, str]) -> list[Rune]:
     """wishes maps a rune name to what it should do. Nothing is forged that was not wished for by name."""
     wanted = "\n".join(f"- {name}: {what}" for name, what in wishes.items())
     ask = f"App: {atlas.app}\nBase URL: {atlas.base_url}\n\nRunes wanted:\n{wanted}\n\n{render(atlas)}"
-    try:
-        runes = to_runes(await mind.ask(PROMPT, ask, Forged), atlas.app)
-    except ValueError as problem:
-        retry = f"{ask}\n\nYour last answer was rejected:\n{problem}\nAnswer again in full."
-        runes = to_runes(await mind.ask(PROMPT, retry, Forged), atlas.app)
-    return [rune for rune in runes if rune.name in wishes]
+    with watch.span(f"forge {atlas.app}", **{"gandalf.engine.app": atlas.app, "gandalf.engine.retries": 0}) as span:
+        try:
+            runes = to_runes(await mind.ask(PROMPT, ask, Forged), atlas.app)
+        except ValueError as problem:
+            span.set_attribute("gandalf.engine.retries", 1)
+            retry = f"{ask}\n\nYour last answer was rejected:\n{problem}\nAnswer again in full."
+            runes = to_runes(await mind.ask(PROMPT, retry, Forged), atlas.app)
+        forged = [rune for rune in runes if rune.name in wishes]
+        span.set_attribute("gandalf.engine.runes", len(forged))
+    return forged
 
 
 def render(atlas: Atlas) -> str:

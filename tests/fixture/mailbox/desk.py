@@ -1,7 +1,7 @@
 """The mailbox behind an OAuth sign-in, the way hosted MCP servers are: it says where its users
 sign in, and turns away every call that carries no token from there.
 
-python -m fixture.mailbox.desk [port] [own]   (own: registers nobody, so you bring the client below)"""
+python -m tests.fixture.mailbox.desk [port] [own]   (own: registers nobody, so you bring the client below)"""
 
 import base64
 import hashlib

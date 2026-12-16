@@ -1,0 +1,26 @@
+/* Thumbs up or down on an answer, and the context gauge in the top bar. */
+.thumbs { display: contents; }
+.thumbs [data-score="-1"] [data-icon] { rotate: 180deg; }
+.thumbs [aria-pressed="true"] { color: var(--ink); }
+.thumbs [aria-pressed="true"] svg { fill: currentColor; }
+.msg.gandalf .tools:has([aria-pressed="true"]) { opacity: 1; }  /* a rated answer keeps its thumb in sight */
+
+/* A ring filled as far as the window is, and the share beside it; amber past half, red past four fifths */
+.gauge { position: relative; display: inline-flex; align-items: center; gap: .35rem; height: 26px; margin-left: auto; padding: 0 .5rem; border-radius: 99px;
+  font: 500 12px/1 var(--sans); color: var(--faint); font-variant-numeric: tabular-nums; cursor: default; transition: background var(--fast); }
+.gauge:hover, .gauge:focus-visible { background: var(--hover); }
+.gauge::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: conic-gradient(currentColor calc(var(--used) * 360deg), var(--line2) 0);
+  mask: radial-gradient(farthest-side, transparent 58%, #000 62%); }
+.gauge[data-level="filling"] { color: var(--ember-ink); }
+.gauge[data-level="full"] { color: var(--bad); }
+.bar > .gauge:not([hidden]) + #status { margin-left: .25rem; }  /* the gauge takes the status's push to the right */
+
+.gauge-tip { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: grid; gap: .2rem; width: max-content; min-width: 15rem; padding: .7rem .8rem;
+  border-radius: var(--r3); background: var(--over); box-shadow: var(--shadow2); color: var(--ink); cursor: auto;
+  opacity: 0; visibility: hidden; translate: 0 -4px; transition: opacity var(--base), translate var(--base) var(--out), visibility var(--base); }
+.gauge:hover .gauge-tip, .gauge:focus-within .gauge-tip { opacity: 1; visibility: visible; translate: 0; }
+.gauge-tip b { font-weight: 600; font-size: 13px; }
+.gauge-tip small { font-size: 12px; color: var(--faint); }
+.gauge-tip .parts { display: grid; grid-template-columns: 1fr auto auto; gap: .3rem .9rem; margin-top: .45rem; padding-top: .55rem; border-top: 1px solid var(--line); font-size: 12.5px; }
+.gauge-tip .parts:empty { display: none; }
+.gauge-tip .parts span:not(:nth-child(3n + 1)) { text-align: right; color: var(--soft); }

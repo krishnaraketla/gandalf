@@ -4,8 +4,8 @@ import json
 import httpx
 import pytest
 
-from fixture.mailbox.desk import CLIENT, build
-from fixture.serving import serving
+from tests.fixture.mailbox.desk import CLIENT, build
+from tests.fixture.serving import serving
 from gandalf.customers import Customers
 from gandalf.gate import Doorkeeper, FixedGate
 from gandalf.keyhole import ClosedKeyhole

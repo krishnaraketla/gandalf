@@ -1,0 +1,30 @@
+import os
+
+from openai import AsyncOpenAI
+
+from .. import watch
+from ..errors import MindFailed
+
+
+class GeminiMind:
+    """A hosted Gemini model, through Google's OpenAI-compatible API, so no SDK of its own is needed.
+    The key comes from GEMINI_API_KEY. The reply is held to the shape by the API's structured output."""
+
+    BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+    def __init__(self, model: str):
+        self.model = model
+        self.client = AsyncOpenAI(api_key=os.environ.get("GEMINI_API_KEY"), base_url=self.BASE_URL)
+
+    async def ask(self, system: str, prompt: str, shape):
+        with watch.model_call("gcp.gemini", self.model) as answered:
+            reply = await self.client.chat.completions.parse(
+                model=self.model,
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                response_format=shape,  # the reply is constrained to this schema by the API itself
+            )
+            choice = reply.choices[0]
+            answered(reply.usage, reply.model, choice.finish_reason)
+            if choice.message.parsed is None:
+                raise MindFailed(f"{self.model} gave no answer in the shape asked for (finish: {choice.finish_reason})")
+            return choice.message.parsed

@@ -4,6 +4,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import Protocol
 
+from . import watch
 from .keyhole import ClosedKeyhole
 
 
@@ -53,10 +54,18 @@ class Doorkeeper:
         return None if self.away else await self.gate.choose(question, options)
 
     async def approve(self, request: str) -> bool:
-        return not self.away and await self.gate.approve(request)
+        """The span's length is how long the user took to answer."""
+        with watch.span("approval", **{"gandalf.away": self.away}) as span:
+            granted = not self.away and await self.gate.approve(request)
+            span.set_attribute("gandalf.approval.granted", granted)
+            return granted
 
     async def ask(self, app: str, name: str, what: str) -> str | None:
-        return None if self.away or not self.keyhole else await self.keyhole.ask(app, name, what)
+        """Whether a secret was given is kept, never the secret."""
+        with watch.span("keyhole", **{"gandalf.away": self.away, "gandalf.keyhole.app": app}) as span:
+            secret = None if self.away or not self.keyhole else await self.keyhole.ask(app, name, what)
+            span.set_attribute("gandalf.keyhole.given", bool(secret))
+            return secret
 
     @property
     def usher(self):

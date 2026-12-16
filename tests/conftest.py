@@ -5,7 +5,7 @@ from urllib.request import urlopen
 
 import pytest
 
-from fixture.bookshelf.server import serve
+from tests.fixture.bookshelf.server import serve
 from gandalf.app import App
 from gandalf.engine.draft import Forged, to_runes
 from gandalf.engine.rune import Rune

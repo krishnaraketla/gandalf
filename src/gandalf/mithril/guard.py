@@ -6,6 +6,7 @@ from mcp import Client
 from mcp.shared.exceptions import MCPError
 from mcp.types import CallToolResult, ListToolsResult, TextContent, Tool
 
+from .. import watch
 from ..gate import Doorkeeper
 from ..seeing_stone import Record
 from .outside import Thread, brief, mark
@@ -18,9 +19,12 @@ class Guarded:
     async def list_tools(self) -> ListToolsResult:
         """A tool that is new, or no longer matches its pin, is not offered until it is admitted again."""
         pins = self.card.tools
-        offered = (await self.client.list_tools()).tools
-        return ListToolsResult(tools=[shown(tool, pins[tool.name].reads) for tool in offered
-                                      if tool.name in pins and pins[tool.name].mark == mark(tool)])
+        with watch.span(f"thread.list_tools {self.card.name}", **{"gandalf.thread.name": self.card.name}) as span:
+            offered = (await self.client.list_tools()).tools
+            tools = [shown(tool, pins[tool.name].reads) for tool in offered
+                     if tool.name in pins and pins[tool.name].mark == mark(tool)]
+            span.set_attributes({"gandalf.thread.tools": len(tools), "gandalf.thread.withdrawn": len(offered) - len(tools)})
+        return ListToolsResult(tools=tools)
 
     async def call_tool(self, name: str, inputs: dict) -> CallToolResult:
         if name not in {tool.name for tool in (await self.list_tools()).tools}:

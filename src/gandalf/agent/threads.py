@@ -11,7 +11,7 @@ from ..engine.session import open_session
 from ..gate import Doorkeeper, FixedGate
 from ..home import Home
 from ..mithril import thread_for
-from .. import native
+from .. import native, watch
 from ..mithril.guard import Guarded
 from ..mithril.outside import Thread, why
 from ..mithril.reach import reach
@@ -30,7 +30,8 @@ async def open_threads(home: Home, door: Doorkeeper):
         opened = asyncio.get_running_loop().create_future()
         held[card.name] = asyncio.create_task(hold(card, home.strongbox, opened))
         try:
-            threads[card.name] = Guarded(await opened, card, door, home.record)
+            with watch.span(f"thread.connect {card.name}", **{"gandalf.thread.name": card.name}):
+                threads[card.name] = Guarded(await opened, card, door, home.record)
         except Exception as problem:  # one thread that is down must not keep Gandalf from starting
             home.record.note("thread_down", app=card.name, why=why(problem))
 
@@ -70,3 +71,6 @@ async def hold(card: Thread, strongbox, opened: asyncio.Future) -> None:
     except Exception as problem:
         if not opened.done():
             opened.set_exception(problem)
+        else:  # it was up, and went down mid-chat
+            with watch.span(f"thread.down {card.name}", **{"gandalf.thread.name": card.name}) as span:
+                span.set_attribute("error.type", type(problem).__name__)

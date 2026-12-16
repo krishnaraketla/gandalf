@@ -5,6 +5,7 @@ import time
 
 from playwright.async_api import Error as BrowserError
 
+from .. import watch
 from ..errors import RuneFailed
 from .checks import verify
 from .output import read
@@ -18,12 +19,13 @@ async def cast(rune: Rune, session: Session, **inputs) -> dict | list[dict]:
     """Every cast lands in the Record. A failure is always a RuneFailed, never a wrong answer."""
     inputs = {name: str(value) for name, value in inputs.items()}
     started = time.monotonic()
-    try:
-        result = await _cast(rune, session, inputs)
-    except (RuneFailed, BrowserError) as problem:
-        why = str(problem).splitlines()[0]
-        session.record.note("rune_cast", rune=rune.name, app=rune.app, ok=False, why=why, inputs=inputs)
-        raise RuneFailed(f"{rune.name}: {why}") from None
+    with watch.span(f"cast {rune.name}", **{"gandalf.engine.app": rune.app, "gandalf.engine.rune": rune.name}):
+        try:
+            result = await _cast(rune, session, inputs)
+        except (RuneFailed, BrowserError) as problem:
+            why = str(problem).splitlines()[0]
+            session.record.note("rune_cast", rune=rune.name, app=rune.app, ok=False, why=why, inputs=inputs)
+            raise RuneFailed(f"{rune.name}: {why}") from None
     seconds = round(time.monotonic() - started, 2)
     session.record.note("rune_cast", rune=rune.name, app=rune.app, ok=True, seconds=seconds, inputs=inputs)
     return result

@@ -3,26 +3,30 @@ of their own, opened by the key in their personal link."""
 
 import asyncio
 import secrets
+import time
 from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from opentelemetry import trace
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import HTTPConnection
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket
 
-from .. import titles
+from .. import titles, watch
 from ..agent.gandalf import Gandalf
 from ..home import Home
 from . import listing
 from .seats import Seat, Seats
 
 HERE = Path(__file__).parent
+KINDS = ("approved", "chosen", "keyhole", "signin", "signing", "stop")  # what a chat message can be, besides text
 
 
 class Fresh(StaticFiles):
@@ -32,6 +36,39 @@ class Fresh(StaticFiles):
         response = super().file_response(*args, **kwargs)
         response.headers["cache-control"] = "no-cache"
         return response
+
+
+def watched(app, seats: Seats):
+    """One span per request, named by its route's template so a chat or an app is counted, never named.
+    It is kept in the home of the seat that asked."""
+
+    async def measured(scope, receive, send):
+        if scope["type"] != "http" or scope["path"].startswith("/static/"):
+            return await app(scope, receive, send)
+        status = 500  # unless a response starts: an endpoint that raised is answered with 500
+
+        async def sending(message):
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+            await send(message)
+
+        entered = seats.customers.enter(HTTPConnection(scope).cookies.get("gandalf_key", ""))
+        token = watch.here.set(entered[1].root if entered else watch.here.get())
+        try:
+            with watch.span(scope["method"], trace.SpanKind.SERVER) as current:
+                try:
+                    await app(scope, receive, sending)
+                finally:
+                    route = getattr(scope.get("route"), "path", "(no route)")
+                    current.update_name(f"{scope['method']} {route}")
+                    current.set_attributes({"gandalf.web.route": route, "gandalf.web.status": status})
+                if status >= 500:
+                    watch.fail(current)
+        finally:
+            watch.here.reset(token)
+
+    return measured
 
 
 def build(house: Home, summon, titler=None) -> Starlette:
@@ -67,29 +104,34 @@ def build(house: Home, summon, titler=None) -> Starlette:
             return await socket.close(1008)
         await socket.accept()
         home, gate, door = seat.home, seat.gate, seat.door
+        watch.here.set(home.root)  # this chat's turns and titles are measured into its own home
         me = socket.send_json
         await gate.opened(me)
-        mind, turn = summon(), None
+        mind, turn, heard = summon(), None, 0
         try:
             async for message in socket.iter_json():
-                if "approved" in message:
-                    gate.answer("approval", message["approved"] is True, by=me)
-                elif "chosen" in message:
-                    gate.answer("choice", message["chosen"], by=me)
-                elif "keyhole" in message:
-                    gate.answer("keyhole", None, by=me)  # the user closed the Keyhole without typing
-                elif "signin" in message:
-                    gate.answer("signin", None, by=me)  # the user closed the sign-in card
-                elif "signing" in message:
-                    gate.answer("signing", "edit" if message["signing"] == "edit" else None, by=me)
-                elif "stop" in message:
-                    if turn and not turn.done():  # the user stopped the turn: nothing more is cast
-                        turn.cancel()
-                        await asyncio.wait([turn])
-                        await me({"type": "stopped"})
-                elif not turn or turn.done():
-                    turn = asyncio.create_task(relay(seat, mind, message, socket))
+                heard += 1
+                with watch.span(f"ws {next((kind for kind in KINDS if kind in message), 'text')}"):
+                    if "approved" in message:
+                        gate.answer("approval", message["approved"] is True, by=me)
+                    elif "chosen" in message:
+                        gate.answer("choice", message["chosen"], by=me)
+                    elif "keyhole" in message:
+                        gate.answer("keyhole", None, by=me)  # the user closed the Keyhole without typing
+                    elif "signin" in message:
+                        gate.answer("signin", None, by=me)  # the user closed the sign-in card
+                    elif "signing" in message:
+                        gate.answer("signing", "edit" if message["signing"] == "edit" else None, by=me)
+                    elif "stop" in message:
+                        if turn and not turn.done():  # the user stopped the turn: nothing more is cast
+                            turn.cancel()
+                            await asyncio.wait([turn])
+                            await me({"type": "stopped"})
+                    elif not turn or turn.done():
+                        turn = asyncio.create_task(relay(seat, mind, message, socket))
         finally:
+            with watch.span("ws closed", **{"gandalf.web.messages": heard}):  # a disconnect, and how much was said first
+                pass
             gate.answer(None, None, by=me)  # a closed chat approves nothing
             if gate.show == me:
                 gate.show = None
@@ -116,28 +158,34 @@ def build(house: Home, summon, titler=None) -> Starlette:
             chats.add(chat, event)
             await socket.send_json(event)
 
-        try:
-            if not chat:
-                chat = (made := chats.new())["id"]
-                await socket.send_json({"type": "chat", **made})
-                task = asyncio.create_task(retitle(chats, chat, said, socket))  # named while Gandalf works
-                titling.add(task)
-                task.add_done_callback(titling.discard)
-            gandalf = Gandalf(mind, seat.threads, seat.home, seat.door, chats.read(chat))
-            await tell({"type": "user", "text": said, "id": about})
-            await tell({"type": "read", "of": about})  # Gandalf has taken the message in, even if it then fails
-            words, spell = seat.home.spellbook.words_for(said)
-            async with seat.door.turn(chat=chat):
-                seat.gate.show = socket.send_json  # the page that asked is the page that is asked
-                async for event in gandalf.hear(words, spell, about):
-                    await tell(event)
-        except asyncio.CancelledError:  # stopped by the user, or the chat was closed: the chat says so when shown again
-            if chats.has(chat):
-                chats.add(chat, {"type": "stopped"})
-            raise
-        except Exception as problem:  # a turn must never die silently
-            failed = {"type": "error", "text": f"{type(problem).__name__}: {problem}"}
-            await (tell(failed) if chats.has(chat) else socket.send_json(failed))
+        heard_at = time.monotonic()
+        with watch.span("ws turn") as measured:
+            try:
+                if not chat:
+                    chat = (made := chats.new())["id"]
+                    await socket.send_json({"type": "chat", **made})
+                    task = asyncio.create_task(retitle(chats, chat, said, socket))  # named while Gandalf works
+                    titling.add(task)
+                    task.add_done_callback(titling.discard)
+                gandalf = Gandalf(mind, seat.threads, seat.home, seat.door, chats.read(chat))
+                await tell({"type": "user", "text": said, "id": about})
+                await tell({"type": "read", "of": about})  # Gandalf has taken the message in, even if it then fails
+                words, spell = seat.home.spellbook.words_for(said)
+                async with seat.door.turn(chat=chat):
+                    seat.gate.show = socket.send_json  # the page that asked is the page that is asked
+                    async for event in gandalf.hear(words, spell, about):
+                        if heard_at:  # the first thing Gandalf shows: the speed the user feels
+                            measured.set_attribute("gandalf.web.first_event_ms", (time.monotonic() - heard_at) * 1000)
+                            heard_at = None
+                        await tell(event)
+            except asyncio.CancelledError:  # stopped by the user, or the chat was closed: the chat says so when shown again
+                if chats.has(chat):
+                    chats.add(chat, {"type": "stopped"})
+                raise
+            except Exception as problem:  # a turn must never die silently
+                watch.fail(measured)
+                failed = {"type": "error", "text": f"{type(problem).__name__}: {problem}"}
+                await (tell(failed) if chats.has(chat) else socket.send_json(failed))
 
     async def keyhole(request):
         """The secret comes here straight from the Keyhole card, not through the chat or the mind."""
@@ -173,7 +221,8 @@ def build(house: Home, summon, titler=None) -> Starlette:
 
     return Starlette(
         lifespan=lifespan,
-        middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])],
+        middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"]),
+                    Middleware(watched, seats=seats)],
         routes=[
             Route("/", page),
             Route("/enter", enter, methods=["POST"]),

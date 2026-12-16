@@ -1,0 +1,39 @@
+import json
+import os
+
+from pydantic import ValidationError
+
+from .. import watch
+from ..errors import MindFailed
+
+
+class DeepSeekMind:
+    """A hosted DeepSeek model, through its OpenAI-compatible API. The key comes from DEEPSEEK_API_KEY.
+
+    DeepSeek has no schema-enforced output, so the shape's JSON schema goes in the instructions and the
+    reply (JSON mode) is validated against the shape. A reply that does not fit raises MindFailed, never a guess.
+    """
+
+    BASE_URL = "https://api.deepseek.com"
+
+    def __init__(self, model: str):
+        from openai import AsyncOpenAI
+
+        self.model = model
+        self.client = AsyncOpenAI(api_key=os.environ.get("DEEPSEEK_API_KEY"), base_url=self.BASE_URL)
+
+    async def ask(self, system: str, prompt: str, shape):
+        instructions = (f"{system}\n\nReply with one JSON object only, matching this JSON schema:\n"
+                        f"{json.dumps(shape.model_json_schema())}")
+        with watch.model_call("deepseek", self.model) as answered:
+            reply = await self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "system", "content": instructions}, {"role": "user", "content": prompt}],
+                response_format={"type": "json_object"},
+            )
+            answered(reply.usage, reply.model, reply.choices[0].finish_reason)
+            text = reply.choices[0].message.content or ""
+            try:
+                return shape.model_validate_json(text)
+            except ValidationError as error:
+                raise MindFailed(f"{self.model} gave no answer in the shape asked for: {error.errors()[0]['msg']}") from error

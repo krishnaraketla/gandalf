@@ -8,9 +8,9 @@ from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from conftest import runes, wire, writes
-from fixture.bookshelf.account import READER
-from fixture.mailbox.desk import CLIENT, build as desk
-from fixture.serving import serving
+from tests.fixture.bookshelf.account import READER
+from tests.fixture.mailbox.desk import CLIENT, build as desk
+from tests.fixture.serving import serving
 from gandalf.agent.gandalf import Gandalf
 from gandalf.agent.moves import React, Reply
 from gandalf.customers import Customers

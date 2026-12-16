@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 from mcp.types import Tool
 
-from .. import native
+from .. import native, watch
 from ..errors import ThreadDown
 from ..gate import Doorkeeper
 from ..home import Home
@@ -29,7 +29,8 @@ async def connect(home: Home, door: Doorkeeper, card: Thread) -> str:
             home.strongbox.put(card.name, name, secret)
         if not card.secrets and (desk := await desk_of(card)):
             card = card.model_copy(update={"sign_in": True})
-            await sign_in(card, desk, home.strongbox, door.usher)
+            with watch.span(f"thread.sign_in {card.name}", **{"gandalf.thread.name": card.name}):
+                await sign_in(card, desk, home.strongbox, door.usher)
             home.record.note("signed_in", app=card.name, at=urlsplit(desk["token_endpoint"]).netloc)
         if not (tools := await offered(card, home.strongbox)):
             raise ThreadDown(f"{card.name} offers no tools")
@@ -54,8 +55,11 @@ def cut(home: Home, card: Thread) -> None:
 
 async def offered(card: Thread, strongbox) -> list[Tool]:
     try:
-        async with reach(card, strongbox) as client:
-            return (await client.list_tools()).tools
+        with watch.span(f"thread.connect {card.name}", **{"gandalf.thread.name": card.name}) as span:
+            async with reach(card, strongbox) as client:
+                tools = (await client.list_tools()).tools
+            span.set_attribute("gandalf.thread.tools", len(tools))
+            return tools
     except ThreadDown:
         raise
     except Exception as problem:  # whatever the other side did, the thread is simply down

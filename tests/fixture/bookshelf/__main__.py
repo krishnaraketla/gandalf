@@ -1,4 +1,4 @@
-"""python -m fixture.bookshelf [layout] [port] [locked]"""
+"""python -m tests.fixture.bookshelf [layout] [port] [locked]"""
 
 import sys
 import time

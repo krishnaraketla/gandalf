@@ -22,8 +22,10 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/playwrig
 
 Forging and repair need a model, and every model call goes through `minds/`. Set `OPENAI_API_KEY`
 to use OpenAI (`gpt-6.2-sol`), or sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`) to use
-Claude (`claude-opus-5-5`). `GANDALF_MIND=openai|claude` forces a provider and `GANDALF_MODEL` a
-model. `pytest -m live` runs the forge against the real model. Everything else runs without one.
+Claude (`claude-opus-5-5`), or set `DEEPSEEK_API_KEY` to use DeepSeek (`deepseek-chat`), or set `GEMINI_API_KEY` to use Gemini (`gemini-2.5-pro`,
+through Google's OpenAI-compatible API). `GANDALF_MIND=openai|claude|deepseek|gemini`
+forces a provider and `GANDALF_MODEL` a model. DeepSeek and Gemini are picked only when you name them. DeepSeek's replies come in JSON mode and are
+checked against the shape, not enforced by the API as OpenAI's, Claude's and Gemini's are. `pytest -m live` runs the forge against the real model. Everything else runs without one.
 
 ## Using it
 
@@ -86,13 +88,13 @@ gandalf seek outlook              # the starter list, then the official MCP Regi
 gandalf thread learn              # connect a starter by name
 gandalf thread NAME --found io.github.someone/server   # a server from the Registry
 gandalf thread NAME --url https://example.com/mcp      # a hosted server you name yourself
-gandalf thread NAME --run "python -m fixture.mailbox"  # a program on this machine
+gandalf thread NAME --run "python -m tests.fixture.mailbox"  # a program on this machine
 gandalf threads                   # what is connected; `gandalf thread NAME --cut` removes one
 gandalf runes                     # every rune: native, forged from apps, and outside tools
 ```
 
 Connecting asks twice: first to open the thread (you see the exact address or program), then to
-admit its tools (you see each one, marked read or WRITE). `python -m fixture.mailbox` is a made-up
+admit its tools (you see each one, marked read or WRITE). `python -m tests.fixture.mailbox` is a made-up
 mailbox for trying this without a real account.
 
 Or just ask in the chat. Finding and connecting are runes of Gandalf's own (`mithril.seek`,
@@ -112,7 +114,7 @@ there, not here. If a try fails, the same card comes back with the reason and wh
 edit and send again. Tokens are kept in the Strong Box and renewed without asking. For Gmail, make
 the client by following Google's guide
 (https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server).
-`python -m fixture.mailbox.desk` is the made-up mailbox behind such a sign-in, for trying the card.
+`python -m tests.fixture.mailbox.desk` is the made-up mailbox behind such a sign-in, for trying the card.
 
 More than one person can use one Gandalf. Each customer gets a home of their own inside yours
 (memory, Record, spells, fires, threads), a Strong Box of their own, and a personal link:
@@ -134,8 +136,8 @@ the Seeing-stone Record (`record.jsonl`), and one browser profile per app. The c
 `GANDALF_CHATS` picks how the chats are stored when the app starts. `files` is the only choice today, and every part of
 Gandalf reaches the chats through the same contract (`src/gandalf/chat_store.py`), so another store changes one file.
 
-To try it without touching a real site, run the fixture with `python -m fixture.bookshelf 1 8000`
-(add `locked` to require the sign-in in `fixture/bookshelf/account.py` before any write)
+To try it without touching a real site, run the fixture with `python -m tests.fixture.bookshelf 1 8000`
+(add `locked` to require the sign-in in `tests/fixture/bookshelf/account.py` before any write)
 (layout `2` is the same site after a redesign). `demo/fixture-run.txt` is a recorded run with a live
 model: explore, forge, prove, then a redesign that health catches and repair mends.
 

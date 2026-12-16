@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from mcp import Client
 
-from fixture.mailbox.server import KEY, build
+from tests.fixture.mailbox.server import KEY, build
 from gandalf import native
 from gandalf.agent.gandalf import Gandalf
 from gandalf.agent.threads import open_threads
@@ -18,7 +18,7 @@ from gandalf.mithril.guard import Guarded
 from gandalf.mithril.outside import Thread
 
 ROOT = str(Path(__file__).parent.parent)
-MAILBOX = Thread(name="mailbox", command=[sys.executable, "-m", "fixture.mailbox"], env={"PYTHONPATH": ROOT})
+MAILBOX = Thread(name="mailbox", command=[sys.executable, "-m", "tests.fixture.mailbox"], env={"PYTHONPATH": ROOT})
 SEND = {"to": "ada@example.com", "subject": "Tea", "body": "I will bring it."}
 
 
@@ -64,7 +64,7 @@ async def test_the_user_sees_what_is_opened_and_what_it_offers_before_anything_i
     asked = door()
     await connect(home, asked, MAILBOX)
     opening, offering = asked.gate.asked
-    assert "It runs this program on this machine:" in opening and "fixture.mailbox" in opening
+    assert "It runs this program on this machine:" in opening and "tests.fixture.mailbox" in opening
     assert "read  list_messages: List the inbox" in offering and "WRITE send_message: Send an email." in offering
     assert home.record.entries("thread_admitted")[0]["tools"][0] == "list_messages"
 

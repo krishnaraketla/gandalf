@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 
 from playwright.async_api import Error, async_playwright
 
+from ...bare import bare
+
 NAME, SHOWN = "browser", 12_000
 
 
@@ -16,7 +18,7 @@ async def page(kit):
     """The browser's one page, opened on first use and closed with the threads."""
     if NAME not in kit.sessions:
         playwright = await async_playwright().start()
-        context = await playwright.chromium.launch_persistent_context(kit.home.profiles / NAME, headless=True, service_workers="block")
+        context = await playwright.chromium.launch_persistent_context(kit.home.profiles / NAME, headless=True, service_workers="block", env=bare())
         context.set_default_timeout(15_000)
         kit.sessions[NAME] = SimpleNamespace(page=context.pages[0])
 

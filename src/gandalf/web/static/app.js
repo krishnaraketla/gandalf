@@ -9,6 +9,7 @@ import { chronicleView } from "./chronicle.js";
 import { horizonView } from "./horizon.js";
 import { composer } from "./composer.js";
 import { firesView } from "./fires.js";
+import { gauge } from "./gauge.js";
 import { liveView } from "./live.js";
 import { quoting } from "./quote.js";
 import { recordDrawer } from "./record.js";
@@ -17,11 +18,12 @@ import { sidebar } from "./sidebar.js";
 import { spellsView } from "./spells.js";
 import { strongboxView } from "./strongbox.js";
 import { threadsView } from "./threads.js";
+import { watchView } from "./watch.js";
 
 icons();
 // turn: the chat a running turn belongs to. waits: the kind of card that waits on the user there. cards: its events, to show it again.
 const state = { view: "chat", chat: "", turn: "", working: false, waits: "", cards: [], name: "", mood: "", lighting: false };
-const PAGES = { fires: "Signal Fires", threads: "Mithril threads", spells: "Spells", strongbox: "Strong Box", horizon: "Horizon", chronicle: "Chronicle" };
+const PAGES = { fires: "Signal Fires", threads: "Mithril threads", spells: "Spells", strongbox: "Strong Box", horizon: "Horizon", chronicle: "Chronicle", watch: "Watch" };
 const STATUS = { ready: "Ready", working: "Working", needs: "Needs you", offline: "Reconnecting", connecting: "Connecting" };
 // Gandalf's picture in the top bar: still while he is idle or waiting, a small animation while he works.
 const MOODS = { thinking: "gandalf-thinking.gif", working: "gandalf-working.gif", casting: "gandalf-casting.gif", forging: "gandalf-forging.gif", signal: "gandalf-signal.gif", idle: "gandalf-idle.gif" };
@@ -37,8 +39,8 @@ const notice = attention();
 const box = composer({ submit, stop: () => send({ stop: true }) });
 const chat = chatView({ send, say: text => box.say(text), needs: kind => { state.waits = kind; if (!kind) state.cards = []; look(); } });
 const side = sidebar({ go, gone: () => go({ chat: "" }) });
-const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), horizon: horizonView({ idea: startChat, badge: due => count("horizon", due) }), chronicle: chronicleView({ idea: startChat }) };
-const record = recordDrawer(), live = liveView();
+const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), horizon: horizonView({ idea: startChat, badge: due => count("horizon", due) }), chronicle: chronicleView({ idea: startChat }), watch: watchView() };
+const record = recordDrawer(), live = liveView(), meter = gauge();
 const frame = chrome({ chats: side.all, does: {
   go, fresh: () => go({ chat: "" }), focus: box.focus, stop: box.stop, copy, rename: renameHere,
   working: () => state.working, chatting: () => state.view === "chat" && Boolean(state.chat),
@@ -121,6 +123,7 @@ async function go(where, remember = true, shift = moved) {
     side.render(page ? "" : state.chat);
     title(page ? PAGES[state.view] : state.chat ? side.title(state.chat) || "Chat" : "New chat", !page && Boolean(state.chat));
     if (!page) chat.open(events || [], { name: state.name, running: state.working && here() });
+    meter.show(page ? undefined : (events || []).findLast(event => event.type === "say")?.context);
   });
   if (page) return look();
   box.open(state.chat);
@@ -170,6 +173,7 @@ async function receive(event) {
     if (event.ok) casting("signal", 2800);
   }
   if (event.type === "result") await pages.horizon.refresh();  // a rune may have written to the Chronicle or lit a fire
+  if (event.type === "say" && here()) meter.show(event.context);
   if (["say", "error", "stopped"].includes(event.type)) {
     if (here()) seeHere();
     Object.assign(state, { working: false, waits: "", cards: [] });
@@ -222,4 +226,5 @@ await go(fromAddress(), false, change => change());  // the first view just appe
 count("fires", (await json("/fires"))?.length || 0);
 await pages.horizon.refresh();
 count("threads", (await json("/threads"))?.apps?.length || 0);
+count("watch", await pages.watch.refresh());
 connect();

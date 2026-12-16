@@ -2,6 +2,7 @@
 
 import yaml
 
+from .. import watch
 from ..engine.explorer import explore
 from ..engine.forge import forge
 from ..engine.session import Session
@@ -20,14 +21,18 @@ async def repair(grimoire: Grimoire, session: Session, mind: Mind, runs: int = 3
     broken = grimoire.runes(session.app.name, "broken")
     if not broken:
         return []
-    atlas = await explore(session)
-    grimoire.save_atlas(atlas)
-    wishes = {
-        rune.name: ASK.format(description=rune.description, why=why(session, rune),
-                              old=yaml.safe_dump(rune.model_dump(), sort_keys=False))
-        for rune in broken
-    }
-    return [await admit(grimoire, rune, session, runs) for rune in await forge(atlas, mind, wishes)]
+    with watch.span(f"repair {session.app.name}", **{"gandalf.engine.app": session.app.name,
+                                                     "gandalf.engine.tried": len(broken)}) as span:
+        atlas = await explore(session)
+        grimoire.save_atlas(atlas)
+        wishes = {
+            rune.name: ASK.format(description=rune.description, why=why(session, rune),
+                                  old=yaml.safe_dump(rune.model_dump(), sort_keys=False))
+            for rune in broken
+        }
+        verdicts = [await admit(grimoire, rune, session, runs) for rune in await forge(atlas, mind, wishes)]
+        span.set_attribute("gandalf.engine.fixed", sum(verdict.proven for verdict in verdicts))
+    return verdicts
 
 
 def why(session: Session, rune) -> str:

@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import runes, writes
-from fixture.bookshelf.account import READER
+from tests.fixture.bookshelf.account import READER
 from gandalf.engine.caster import cast
 from gandalf.engine.rune import Rune
 from gandalf.errors import RuneFailed

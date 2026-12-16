@@ -1,4 +1,4 @@
-"""python -m fixture.mailbox [locked]   (MCP on stdio; locked: refuses to start without its key)"""
+"""python -m tests.fixture.mailbox [locked]   (MCP on stdio; locked: refuses to start without its key)"""
 
 import os
 import sys

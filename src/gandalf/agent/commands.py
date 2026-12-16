@@ -11,7 +11,7 @@ from ..gate import Doorkeeper, FixedGate, TerminalGate
 from ..home import home
 from ..keyhole import ClosedKeyhole, TerminalKeyhole
 from ..minds import summon
-from .. import native
+from .. import native, watch
 from ..signal_fire import light_home
 from ..spellbook import Fire, Spell
 from ..web.app import build
@@ -43,6 +43,7 @@ async def light():
     door = Doorkeeper(FixedGate(False), ClosedKeyhole())  # nobody is there to ask, so every write is refused
     customers = Customers(home)
     for house in (home, *(customers.home(name) for name in customers.names())):
+        watch.here.set(house.root)  # its threads' connections are measured into its own home
         async with open_threads(house, door) as (threads, sessions, _):
             await light_home(house.root, house.spellbook, house.record, lighter(house, door, summon, threads, sessions))
 

@@ -8,6 +8,7 @@ import typer
 from httpx import HTTPError
 from mcp.server.stdio import stdio_server
 
+from . import watch
 from .agent import commands
 from .app import App
 from .engine.caster import cast as cast_rune
@@ -26,6 +27,12 @@ from .proving.repair import repair as repair_runes
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 grimoire, record = home.grimoire, home.record
+
+
+@app.callback()
+def measure():
+    """Every command's model calls are measured into the home's telemetry.db."""
+    watch.start(home.root)
 
 
 def command(work):

@@ -6,6 +6,7 @@ import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from . import watch
 from .seeing_stone import Record
 from .spellbook import Fire, Spellbook
 
@@ -31,6 +32,17 @@ def next_burn(fire: Fire, last: datetime | None, now: datetime) -> datetime:
     return today if now < today else today + timedelta(days=1)
 
 
+def late(fire: Fire, last: datetime | None, now: datetime) -> float:
+    """How many seconds after it fell due a due fire is lit."""
+    if fire.once:
+        since = fire.at
+    elif gap := every(fire):
+        since = last + gap if last else now
+    else:
+        since = daily(fire, now)
+    return (now - since).total_seconds()
+
+
 def every(fire: Fire) -> timedelta | None:
     if found := re.fullmatch(r"every (\d+)([mh])", fire.when):
         return timedelta(minutes=int(found[1]) * (60 if found[2] == "h" else 1))
@@ -50,12 +62,17 @@ def lit(record: Record, name: str) -> datetime | None:
 async def light_due(spellbook: Spellbook, record: Record, light, now: datetime | None = None) -> None:
     now = now or datetime.now().astimezone()
     for fire in spellbook.fires():
-        if due(fire, lit(record, fire.name), now):
+        if due(fire, last := lit(record, fire.name), now):
             record.note("signal_fire", name=fire.name)  # noted first, so a failing fire is not relit every tick
-            try:
-                outcome = await light(fire)
-            except Exception as problem:  # one bad fire must not put out the others
-                outcome = f"failed: {type(problem).__name__}: {problem}"
+            with watch.span(f"fire {fire.name}", **{"gandalf.fire.name": fire.name, "gandalf.fire.spell": fire.spell,
+                                                     "gandalf.fire.late_s": late(fire, last, now)}) as span:
+                try:
+                    outcome = await light(fire)
+                    span.set_attribute("gandalf.fire.outcome", "lit")
+                except Exception as problem:  # one bad fire must not put out the others
+                    outcome = f"failed: {type(problem).__name__}: {problem}"
+                    span.set_attributes({"gandalf.fire.outcome": "failed", "error.type": type(problem).__name__})
+                    watch.fail(span)
             record.note("fire_out", name=fire.name, outcome=outcome)
             if fire.once:
                 spellbook.forget(Fire, fire.name)  # burnt out
@@ -70,5 +87,9 @@ async def light_home(root: Path, spellbook: Spellbook, record: Record, light, no
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return False
-        await light_due(spellbook, record, light, now)
+        token = watch.here.set(root)  # the firings' spans and model calls are measured into this home
+        try:
+            await light_due(spellbook, record, light, now)
+        finally:
+            watch.here.reset(token)
         return True
