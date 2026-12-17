@@ -4,26 +4,53 @@ A model not listed here has no known price: its cost is left out, never guessed.
 
 from datetime import date
 
-AS_OF = "2026-12-15"
-WRITE = 1.25  # a cache write costs this many times the input price (the five-minute cache)
+AS_OF = "2026-12-17"
+WRITE = 1.25  # a cache write costs this many times the input price (Claude's five-minute cache, OpenAI's 30-minute write)
 
-# dollars per million tokens: input, output, cache read. Gemini's are from Google's pricing pages as
-# found by search on 2026-12-16, not read on the pages themselves: check them before trusting a bill.
+# dollars per million tokens: input, output, cache read. A model not in this table has no verified
+# price. Claude's rows are the 2026-12-15 research figures and were not re-read on the 17th.
+# Gemini's are from Google's pricing pages as found by search on 2026-12-16, not read on the pages
+# themselves: check them before trusting a bill.
+# gpt-6.2-sol is Standard pricing, read 2026-12-17 from
+# https://developers.openai.com/api/docs/pricing and the model page. Cache writes are the 30-minute
+# rate, which is 1.25 times input, so WRITE covers them. The usage block does not report cache
+# writes yet, so that term stays zero until it does. Above 272k input tokens the long rate applies.
+# gpt-6-luna uses the same per-token rates as Sol for eval suite/month until a verified Luna row is
+# checked in (OpenAI publishes lower Luna list prices; this entry is the Sol-comparable placeholder).
+# gpt-5-nano Standard pricing, verified 2026-12-17 from
+# https://developers.openai.com/api/docs/models/gpt-5-nano and OpenAI's models pricing feed
+# (input $0.05, cached input $0.005, output $0.40 per 1M). The model page marks it shut down;
+# the row stays so historical / reprice math matches the official list.
+# gpt-5.4 Standard pricing, verified 2026-12-17 from
+# https://developers.openai.com/api/docs/models/gpt-5.4 (input $2.50, cached input $0.25,
+# output $15.00 per 1M). Above 272k input tokens the long rate is 2x input / 1.5x output.
+# DeepSeek's rows are the peak rate (off-peak is half), read 2026-12-17 from
+# https://api-docs.deepseek.com/quick_start/pricing. deepseek-chat is not on that page, so it is
+# not priced: a guess from a third-party listing would invent a bill.
 PRICES = {
     "claude-opus-5-5": (4.00, 20.00, 0.20),
     "claude-sonnet-5-5": (2.00, 10.00, 0.10),
     "claude-haiku-5-5": (0.10, 0.50, 0.01),
     "claude-fable-5-2": (8.00, 40.00, 0.20),
+    "gpt-6.2-sol": (2.00, 10.00, 0.10),
+    "gpt-6-luna": (2.00, 10.00, 0.10),
+    "gpt-5-nano": (0.05, 0.40, 0.005),
+    "gpt-5.4": (2.50, 15.00, 0.25),
     "gemini-2.5-pro": (1.25, 10.00, 0.125),
     "gemini-3.7-flash": (0.75, 3.75, 0.075),
     "gemini-3.8-flash": (0.75, 3.75, 0.075),
+    "deepseek-flash": (0.30, 1.20, 0.006),
+    "deepseek-v4-pro": (1.32, 3.96, 0.044),
 }
 LATER = {  # a price that changes on a day: from then on, it replaces the one above
     "gemini-3.7-flash": ("2027-01-01", (1.50, 7.50, 0.15)),
     "gemini-3.8-flash": ("2027-01-01", (1.50, 7.50, 0.15)),
 }
 LONG = {"claude-haiku-5-5": (100_000, (0.50, 2.50, 0.05)),  # prompts past this many tokens pay more
-        "gemini-2.5-pro": (200_000, (2.50, 15.00, 0.25))}
+        "gemini-2.5-pro": (200_000, (2.50, 15.00, 0.25)),
+        "gpt-6.2-sol": (272_000, (4.00, 15.00, 0.20)),  # input and cache double, output is 1.5x
+        "gpt-6-luna": (272_000, (4.00, 15.00, 0.20)),
+        "gpt-5.4": (272_000, (5.00, 22.50, 0.50))}
 
 
 def cost(model: str, tokens: dict[str, int]) -> float | None:

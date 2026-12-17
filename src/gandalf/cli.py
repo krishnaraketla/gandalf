@@ -10,6 +10,7 @@ from mcp.server.stdio import stdio_server
 
 from . import watch
 from .agent import commands
+from .eval.command import app as eval_app
 from .app import App
 from .engine.caster import cast as cast_rune
 from .engine.explorer import explore as explore_app
@@ -26,6 +27,7 @@ from .proving.prove import admit
 from .proving.repair import repair as repair_runes
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
+app.add_typer(eval_app, name="eval")
 grimoire, record = home.grimoire, home.record
 
 

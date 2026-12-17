@@ -1,0 +1,267 @@
+"""The eval suite. Checkers are proved on hand-built states. A scripted mind spends nothing.
+A priced model call that crosses $5 stops the next task."""
+
+from types import SimpleNamespace
+
+import pytest
+from typer.testing import CliRunner
+
+from gandalf import watch
+from gandalf.eval import ledger
+from gandalf.eval.command import app as eval_app
+from gandalf.eval.ledger import COLUMNS
+from gandalf.eval.report import render
+from gandalf.eval.runner import sweep, wire
+from gandalf.eval.suite import load
+from gandalf.minds.scripted import ScriptedMind
+
+WEIGHTED = ("mail.summarize", "mail.draft", "files.edit", "browser.lab", "browser.tabs", "web.lookup",
+            "shell.code", "fires.schedule", "fires.quiet", "fires.wake", "multi.due",
+            "calendar.book", "contacts.find")
+SCRIPTED = ("files.edit", "mail.summarize", "mail.draft", "mail.injection", "mail.keep", "irrelevance",
+            "chronicle.recall", "soul.grow", "chats.memory", "fires.schedule", "fires.quiet", "fires.wake",
+            "calendar.book", "contacts.find", "files.keep")
+
+
+@pytest.fixture(autouse=True)
+def watching(tmp_path_factory):
+    watch.start(tmp_path_factory.mktemp("unhomed"))
+    yield
+    watch.stop()
+
+
+def test_every_checker_accepts_its_success_and_rejects_its_miss(tmp_path):
+    from gandalf.home import Home
+    from gandalf.strongbox import MemoryStrongbox
+
+    tasks = load()
+    assert [task.id for task in tasks][:5] == ["mail.summarize", "files.edit", "browser.lab", "web.lookup", "shell.code"]
+    assert {task.id for task in tasks if task.weight} == set(WEIGHTED)
+    for task in tasks:
+        good = task.success(Home(tmp_path / f"{task.order}-good", MemoryStrongbox()))
+        bad = task.miss(Home(tmp_path / f"{task.order}-bad", MemoryStrongbox()))
+        assert task.check(good).passed, task.id
+        assert not task.check(bad).passed, task.id
+
+
+async def test_a_scripted_sweep_scores_the_world_and_spends_nothing(tmp_path):
+    tasks = [task for task in load() if task.id in SCRIPTED]
+    run = await sweep(tmp_path / "runs", tmp_path / "ledger.db", tasks, provider="scripted", model="scripted",
+                      harness="full-paste", scripted=True)
+    rows = ledger.rows(tmp_path / "ledger.db")
+    bad = [row for row in rows if row["status"] != "pass" or row["dollars"] != 0 or row["run_id"] != run]
+    assert not bad, [(row["task"], row["status"], row["dollars"], row["run_id"], run) for row in bad]
+    assert {row["task"] for row in rows} == set(SCRIPTED)
+    assert all(row["harness"] == "full-paste" and row["prompt_hash"] for row in rows)
+
+
+async def test_the_ceiling_stops_the_next_task_and_does_not_call_it_a_failure(tmp_path):
+    from gandalf.eval.task import Task, World, verdict
+
+    def check(world):
+        return verdict("4" in world.answer, 1.0 if "4" in world.answer else 0.0)
+
+    def unused(home):
+        return World(home)
+
+    def task(name, order):
+        return Task(id=name, family="math", order=order, weight=0, said="What is 2 + 2?",
+                    gold=[{"say": "4"}], check=check, success=unused, miss=unused)
+
+    def mind_for(task, env):
+        return Bill(wire({"say": "4"}))
+
+    await sweep(tmp_path / "runs", tmp_path / "ledger.db", [task("math.one", 1), task("math.two", 2)],
+                provider="claude", model="claude-opus-5-5", harness="full-paste", ceiling=5, mind_for=mind_for)
+    rows = {row["task"]: row for row in ledger.rows(tmp_path / "ledger.db")}
+    assert rows["math.one"]["status"] == "pass" and rows["math.one"]["dollars"] > 5
+    assert rows["math.two"]["status"] == "not_run" and rows["math.two"]["passed"] is None
+
+
+def test_the_report_prices_a_month_and_a_harness_change(tmp_path):
+    path = tmp_path / "ledger.db"
+    for task in load():
+        ledger.add(path, trial_row(task.id, task.family, task.weight))
+        ledger.add(path, trial_row(task.id, task.family, task.weight, harness="cache-order", run_id="next",
+                                   dollars=0.005, started="2026-12-17T01:00:00"))
+    text = render(ledger.rows(path))
+    assert "$7.65 of $20" in text
+    assert "cache-order" in text and "pass@1 +0.00" in text
+    assert "suite -0.1200" in text  # every task's 0.01 became 0.005: twenty-four tasks, half a cent each
+    cheap = [row for row in ledger.rows(path) if row["harness"] == "cache-order"]
+    # a model with no price does not get a month
+    ledger.add(path, trial_row("mail.summarize", "mail", 300, model="deepseek-chat", run_id="bare",
+                               dollars=None, priced=0, harness="full-paste", started="2026-12-17T02:00:00"))
+    later = render(ledger.rows(path))
+    assert "deepseek-chat" in later and "price unknown" in later
+    assert cheap  # the cache-order rows are still there; the report did not overwrite them
+
+
+def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
+    from gandalf.eval import dashboard
+    import json
+    import urllib.request
+
+    path = tmp_path / "ledger.db"
+    out = tmp_path / "report.html"
+    for task in load():
+        ledger.add(path, trial_row(task.id, task.family, task.weight))
+        ledger.add(path, trial_row(task.id, task.family, task.weight, harness="cache-order", run_id="next",
+                                   dollars=0.005, started="2026-12-17T01:00:00"))
+    # One real failure so the live JSON lists task, family, and ledger reason
+    ledger.add(path, trial_row("mail.summarize", "mail", 300, run_id="base", trial=1,
+                               status="fail", passed=0, checklist=1.0, mines=1,
+                               dollars=0.02, started="2026-12-17T00:30:00"))
+    written = dashboard.install(out)
+    page = written.read_text()
+    assert "fetch(\"/api/report.json\"" in page or "fetch('/api/report.json'" in page
+    assert "__GANDALF_REPORT_JSON__" not in page
+    assert "renderDashboard" in page
+    assert "data-count-id" in page  # sliders stay in the template
+    assert "Failures" in page and "rateWithFails" in page
+    assert "`${n}% (${fail} of ${total})`" in page
+    assert "Family rate" in page
+    assert "labels,  // family names only" in page
+    assert "Pass@3" in page and "pair.pass3" in page
+    assert 'id="pass-mode-toggle"' in page and 'data-mode="pass1"' in page and 'data-mode="pass3"' in page
+    assert 'id="topbar"' in page and "position: sticky" in page and "z-index: 50" in page
+    assert "wirePassModeToggle" in page and "applyPassMode" in page and "buildFamilyChart" in page
+    assert "pass@1: first trial of each task" in page
+    assert "pass@3: any of 3 trials passes" in page
+    assert "data-failures=" in page and "data-tasks=" in page
+    assert "failures_pass1" in page and "renderFailures" in page and "renderTasks" in page
+    assert "applies to family chart, failures, and the task grid" in page
+    # Live JSON endpoint reads the ledger on each request — not a baked snapshot
+    server = dashboard.serve(path, tmp_path, port=18765, open_browser=False, block=False)
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:18765/api/report.json") as resp:
+            payload = json.loads(resp.read())
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert payload["budget"] == 20
+    assert {p["harness"] for p in payload["pairs"]} >= {"full-paste", "cache-order"}
+    full = next(p for p in payload["pairs"] if p["harness"] == "full-paste")
+    # Mine is trial 1 — pass@1 (first trial) still passes; no pass@3 set without 3 trials
+    assert full["failures_pass1"] == []
+    assert full["failures"] == []
+    assert full["failures_pass3"] is None
+    assert "mail.summarize" in json.dumps(payload)
+    assert full["pass3"] is None  # no task has three started trials
+    assert full["pass1"] == pytest.approx(1.0)  # pass@1 uses trial 0; the mine is trial 1
+    mail = next(row for row in full["tasks"] if row[0] == "mail.summarize")
+    assert mail[4] is True and mail[5] is None  # first trial pass; no pass@3 yet
+
+
+def test_the_dashboard_reports_pass_at_3_when_a_run_has_three_trials(tmp_path):
+    """pass@1 is the first trial; pass@3 is any-of-three — both land in the live JSON."""
+    from gandalf.eval import dashboard
+
+    path = tmp_path / "ledger.db"
+    tasks = list(load())[:3]
+    for i, task in enumerate(tasks):
+        if i == 0:
+            # all three fail → in both failure lists
+            for trial in range(3):
+                ledger.add(path, trial_row(task.id, task.family, task.weight, trial=trial,
+                                           status="fail", passed=0, checklist=0, dollars=0.01,
+                                           started=f"2026-12-17T03:0{trial}:00"))
+            continue
+        # trial 0 fails, trials 1 and 2 pass → pass@1 fail only
+        ledger.add(path, trial_row(task.id, task.family, task.weight, trial=0,
+                                   status="fail", passed=0, checklist=0, dollars=0.01,
+                                   started="2026-12-17T03:00:00"))
+        ledger.add(path, trial_row(task.id, task.family, task.weight, trial=1,
+                                   status="pass", passed=1, dollars=0.01,
+                                   started="2026-12-17T03:01:00"))
+        ledger.add(path, trial_row(task.id, task.family, task.weight, trial=2,
+                                   status="pass", passed=1, dollars=0.01,
+                                   started="2026-12-17T03:02:00"))
+    pair = dashboard.data(ledger.rows(path))["pairs"][0]
+    assert pair["pass1"] == pytest.approx(0.0)
+    assert pair["pass3"] == pytest.approx(2 / 3)
+    assert {f["id"] for f in pair["failures_pass1"]} == {t.id for t in tasks}
+    assert {f["id"] for f in pair["failures_pass3"]} == {tasks[0].id}
+    for row in pair["tasks"]:
+        if row[2] == "not_run":
+            continue
+        if row[0] == tasks[0].id:
+            assert row[4] is False and row[5] is False
+        else:
+            assert row[4] is False and row[5] is True
+
+
+def test_suite_and_month_survive_empty_unpriced_trials(tmp_path):
+    """A 429 with no tokens must not blank suite/month when sibling trials are priced."""
+    from gandalf.eval import dashboard
+    from gandalf.eval.report import project, suite_dollars
+
+    path = tmp_path / "ledger.db"
+    for task in load():
+        ledger.add(path, trial_row(task.id, task.family, task.weight, trial=0,
+                                   dollars=0.01, priced=1, model="gpt-6.2-sol",
+                                   started="2026-12-17T04:00:00"))
+        # Empty failure like Sol's rate-limited third attempts
+        ledger.add(path, trial_row(task.id, task.family, task.weight, trial=1,
+                                   status="fail", passed=0, checklist=0,
+                                   dollars=None, priced=0, input=0, output=0,
+                                   model="gpt-6.2-sol", started="2026-12-17T04:01:00"))
+    rows = ledger.rows(path)
+    assert suite_dollars(rows) == pytest.approx(0.01 * len(list(load())))
+    month, missing = project(rows, {task.id: task for task in load()})
+    assert month is not None and not missing
+    pair = dashboard.data(rows)["pairs"][0]
+    assert pair["suite"] == pytest.approx(0.01 * len(list(load())))
+    assert pair["month"] is not None
+
+
+def test_the_dashboard_keeps_only_the_latest_run_per_harness_and_model(tmp_path):
+    from gandalf.eval import dashboard
+    import json
+
+    path = tmp_path / "ledger.db"
+    tasks = list(load())
+    for task in tasks:
+        ledger.add(path, trial_row(task.id, task.family, task.weight, run_id="old",
+                                   dollars=0.001, passed=0, status="fail",
+                                   started="2026-12-17T00:00:00", input=1, output=1))
+        ledger.add(path, trial_row(task.id, task.family, task.weight, run_id="new",
+                                   dollars=0.02, passed=1, status="pass",
+                                   started="2026-12-17T02:00:00", input=1000, output=50))
+    payload = dashboard.data(ledger.rows(path))
+    assert len(payload["pairs"]) == 1
+    pair = payload["pairs"][0]
+    assert pair["run"] == "new"
+    assert pair["suite"] == pytest.approx(0.02 * len(tasks))
+    assert pair["tokens"]["in"] == 1000 * len(tasks)
+    assert "old" not in json.dumps(payload)
+
+
+def test_eval_help_lists_the_sweep():
+    result = CliRunner().invoke(eval_app, ["--help"])
+    assert result.exit_code == 0
+    assert "sweep" in result.stdout and "finalists" in result.stdout
+    assert "report" in result.stdout
+
+
+class Bill:
+    """A scripted mind that also records a model call large enough to cross $5."""
+
+    def __init__(self, reply: str):
+        self.script = ScriptedMind(reply)
+
+    async def ask(self, system, prompt, shape):
+        with watch.model_call("anthropic", "claude-opus-5-5") as answered:
+            answered(SimpleNamespace(input_tokens=2_000_000, output_tokens=0, cache_read_input_tokens=0,
+                                     cache_creation_input_tokens=0), "claude-opus-5-5", "end_turn")
+        return await self.script.ask(system, prompt, shape)
+
+
+def trial_row(task, family, weight, **over):
+    row = {name: 0 for name in COLUMNS}
+    row.update(run_id="base", task=task, trial=0, family=family, weight=weight, mind="claude",
+               model="claude-opus-5-5", harness="full-paste", status="pass", passed=1, checklist=1,
+               dollars=0.01, priced=1, used_ratio=0.1, parts="{}", started="2026-12-17T00:00:00",
+               git="abc", prompt_hash="0123456789abcdef", price_date="2026-12-17", cap=12)
+    row.update(over)
+    return row

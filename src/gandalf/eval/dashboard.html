@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gandalf eval report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f1eb;
+      --panel: #fffcf6;
+      --ink: #1a1714;
+      --muted: #6e675c;
+      --line: #ddd5c8;
+      --ok: #1f7a4d;
+      --ok-soft: #d8f0e3;
+      --bad: #a33b2c;
+      --bad-soft: #f8ddd8;
+      --accent: #c45c26;
+      --track: #e7e1d6;
+      --shadow: 0 1px 0 rgba(26,23,20,.04), 0 12px 28px rgba(26,23,20,.06);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --c1: #c45c26;
+      --c2: #2f6f8f;
+      --c3: #5a7a3a;
+      --c4: #8a4f7a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12100e; --panel: #1b1815; --ink: #f0ebe3; --muted: #a59b8c; --line: #322c26;
+        --ok: #5dca93; --ok-soft: #1a3328; --bad: #f08a78; --bad-soft: #3a221e;
+        --accent: #e08a4f; --track: #2a251f;
+        --shadow: 0 1px 0 rgba(255,255,255,.03), 0 16px 32px rgba(0,0,0,.35);
+        --c1: #e08a4f; --c2: #6eb0d0; --c3: #9bc46a; --c4: #d08aba;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); font: 15px/1.45 var(--sans);
+      background: radial-gradient(900px 420px at 8% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), var(--bg);
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.2rem 3rem; }
+    .banner {
+      display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      margin-bottom: 1rem; color: var(--muted); font: 13px/1.4 var(--mono);
+    }
+    .banner strong { color: var(--accent); }
+    h1 { margin: 0 0 .2rem; font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.02em; }
+    .sub { margin: 0 0 1.1rem; color: var(--muted); max-width: 44rem; }
+
+    /* Title, pass@k toggle, and harness×model tabs stay pinned while scrolling */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      margin: 0 -1.2rem 1.1rem; padding: .75rem 1.2rem .7rem;
+      background: color-mix(in srgb, var(--bg) 88%, var(--panel));
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 20px rgba(26, 23, 20, .06);
+    }
+    @media (prefers-color-scheme: dark) {
+      .topbar { box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+    }
+    .topbar h1 { margin: 0; }
+    .topbar .panel-head { margin: .55rem 0 .5rem; }
+    .topbar .tabs {
+      margin-bottom: 0; border-bottom: 0; padding-bottom: 0;
+    }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.1rem;
+      border-bottom: 1px solid var(--line); padding-bottom: .55rem;
+    }
+    .tab {
+      appearance: none; border: 1px solid var(--line); background: var(--panel);
+      color: var(--muted); border-radius: 999px; padding: .42rem .85rem;
+      font: 12px/1.2 var(--mono); cursor: pointer;
+    }
+    .tab:hover { color: var(--ink); }
+    .tab.active {
+      color: var(--ink); border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+      background: color-mix(in srgb, var(--accent) 14%, var(--panel)); font-weight: 700;
+    }
+    .tab.compare.active {
+      border-color: color-mix(in srgb, var(--c2) 55%, var(--line));
+      background: color-mix(in srgb, var(--c2) 14%, var(--panel));
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .cards {
+      display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: .85rem; margin-bottom: 1rem;
+    }
+    @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } }
+    .card, .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .card { padding: 1rem 1.05rem; }
+    .card .label {
+      font: 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: .5rem;
+    }
+    .card .value { font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+    .card .hint { margin-top: .4rem; font: 12px/1.35 var(--mono); color: var(--muted); }
+    .card.over .value { color: var(--bad); }
+    .card.under .value { color: var(--ok); }
+
+    .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: .85rem; margin-bottom: .85rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .panel { padding: 1rem 1.05rem 1.1rem; }
+    .panel h2 { margin: 0 0 .8rem; font-size: .95rem; }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      flex-wrap: wrap; margin-bottom: .55rem;
+    }
+    .panel-head h2 { margin: 0; }
+    .seg {
+      display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line);
+      border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, var(--bg));
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted); cursor: pointer;
+      border-radius: 999px; padding: .28rem .7rem; font: 11px/1.2 var(--mono);
+      letter-spacing: .04em;
+    }
+    .seg button:hover:not(:disabled) { color: var(--ink); }
+    .seg button.active {
+      background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+      color: var(--ink); font-weight: 700;
+    }
+    .seg button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .chart-wrap { position: relative; height: 260px; }
+    .chart-wrap.tall { height: 320px; }
+    .chart-wrap.short { height: 210px; }
+    .family-matrix { width: 100%; border-collapse: separate; border-spacing: 0; font: 15px/1.3 var(--mono); }
+    .family-matrix th, .family-matrix td {
+      padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle;
+    }
+    .family-matrix th {
+      color: var(--ink); font-size: 13px; letter-spacing: 0.02em; text-transform: none; font-weight: 700;
+      background: color-mix(in srgb, var(--panel) 80%, var(--bg));
+    }
+    .family-matrix th:first-child, .family-matrix td:first-child {
+      text-align: left; font-weight: 700; color: var(--ink); white-space: nowrap;
+    }
+    .family-matrix tbody tr:last-child td { border-bottom: 0; }
+    .family-matrix .pair-head { font-size: 12px; color: var(--muted); font-weight: 600; display: block; margin-top: 0.2rem; }
+    .family-matrix .cell {
+      display: inline-flex; min-width: 4.2rem; justify-content: center; align-items: center;
+      padding: 0.45rem 0.65rem; border-radius: 8px; font-weight: 700; font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .family-matrix tfoot td {
+      border-top: 2px solid var(--line); font-weight: 700; background: color-mix(in srgb, var(--panel) 70%, var(--bg));
+    }
+    .family-matrix tfoot .cell { font-size: 17px; }
+
+    .budget-row { display: flex; justify-content: space-between; font: 12px/1.2 var(--mono); color: var(--muted); }
+    .track { height: 14px; border-radius: 999px; background: var(--track); overflow: hidden; margin: .65rem 0; }
+    .fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--bad)); }
+    .fill.ok { background: linear-gradient(90deg, #2f8f5b, var(--ok)); }
+
+    table { width: 100%; border-collapse: collapse; font: 13px/1.35 var(--mono); }
+    th, td { text-align: left; padding: .5rem .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .pill {
+      display: inline-flex; align-items: center; gap: .35rem; padding: .16rem .52rem;
+      border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    }
+    .pill.pass { background: var(--ok-soft); color: var(--ok); }
+    .pill.fail { background: var(--bad-soft); color: var(--bad); }
+    .pill.not_run { background: var(--track); color: var(--muted); }
+    .dot { width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; }
+    .family { color: var(--muted); font-size: 12px; }
+    .dollars { text-align: right; font-variant-numeric: tabular-nums; }
+    .note { margin-top: .9rem; color: var(--muted); font: 12px/1.45 var(--mono); }
+
+
+    .count-cell { min-width: 11rem; }
+    .count-row {
+      display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.45rem; align-items: center;
+    }
+    .count-row output {
+      font-weight: 700; font-variant-numeric: tabular-nums; text-align: right;
+    }
+    .count-row input[type=range] {
+      width: 100%; accent-color: var(--accent); height: 1.1rem; cursor: pointer;
+    }
+
+    .winner {
+      display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap;
+      margin-bottom: 1rem; padding: 1rem 1.1rem;
+      border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line));
+      background: color-mix(in srgb, var(--ok) 10%, var(--panel));
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .winner .badge {
+      font: 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+      color: var(--ok); font-weight: 700; margin-bottom: .35rem;
+    }
+    .winner h3 { margin: 0 0 .35rem; font-size: 1.25rem; }
+    .winner p { margin: 0; color: var(--muted); max-width: 40rem; }
+    .pair-cards {
+      display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .75rem; margin-bottom: 1rem;
+    }
+    @media (max-width: 1000px) { .pair-cards { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    .pair-card { padding: .9rem 1rem; border-left: 4px solid var(--accent); }
+    .pair-card .name { font-weight: 700; margin-bottom: .55rem; }
+    .pair-card .row { display: flex; justify-content: space-between; font: 12px/1.6 var(--mono); color: var(--muted); }
+    .pair-card .row b { color: var(--ink); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="banner">
+      <span><strong>Gandalf eval dashboard</strong> — from <code>evals/ledger.db</code></span>
+      <span>tabs = one harness × model · last tab compares them</span>
+    </div>
+    <p class="sub">Each tab is one harness–model pair from the ledger. Counts start at the suite weights; sliders recalculate the projected month.</p>
+    <header class="topbar" id="topbar">
+      <h1>Gandalf eval report</h1>
+      <div class="panel-head">
+        <p class="note" id="pass-mode-hint" style="margin:0">pass@1: first trial of each task — applies to family chart, failures, and the task grid</p>
+        <div class="seg" id="pass-mode-toggle" role="group" aria-label="Page-wide pass@k mode">
+          <button type="button" data-mode="pass1" class="active">pass@1</button>
+          <button type="button" data-mode="pass3">pass@3</button>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Harness and model views"></nav>
+    </header>
+    <div id="views"></div>
+  </main>
+
+  <script>
+    // Live load: fetch ledger-backed JSON on every page open (no baked-in snapshot).
+    async function loadReport() {
+      const res = await fetch("/api/report.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("report.json " + res.status);
+      return res.json();
+    }
+
+    function emptyPage(msg) {
+      document.body.innerHTML = "<main style='padding:2rem;font-family:system-ui'><h1>No eval runs yet</h1><p>" +
+        (msg || "Run <code>gandalf eval sweep</code> or <code>gandalf eval smoke</code>, then <code>gandalf eval report --open</code>.") +
+        "</p></main>";
+    }
+
+    loadReport().then(renderDashboard).catch((err) => {
+      emptyPage("Could not load live ledger data from <code>/api/report.json</code>. Start the dashboard with <code>gandalf eval report --open</code>. (" + err + ")");
+    });
+
+    function renderDashboard(REPORT) {
+    if (!REPORT || !REPORT.pairs || !REPORT.pairs.length) {
+      emptyPage();
+      return;
+    }
+    const BUDGET = REPORT.budget || 20;
+    const WEIGHTS = { ...REPORT.weights };
+    const counts = { ...WEIGHTS };
+    const pairs = REPORT.pairs;
+    let passMode = "pass1";
+    const anyPass3 = pairs.some(p => p.pass3 != null);
+
+    function countMax(id) {
+      const base = WEIGHTS[id] || 20;
+      return Math.max(base * 3, 60);
+    }
+    function countStep(id) {
+      const base = WEIGHTS[id] || 20;
+      return base >= 100 ? 5 : 1;
+    }
+    function projectedMonth(pair) {
+      // Null dollars must not become $0 — that fakes a free month for unpriced / aborted runs.
+      let sum = 0;
+      for (const id of Object.keys(WEIGHTS)) {
+        const dollars = taskDollars(pair, id);
+        if (dollars == null || Number.isNaN(dollars)) return null;
+        sum += counts[id] * dollars;
+      }
+      return sum;
+    }
+    function sliderCell(id) {
+      const max = countMax(id), step = countStep(id), val = counts[id];
+      return `<div class="count-cell count-row">
+        <output data-count-out="${id}">${val}</output>
+        <input type="range" data-count-id="${id}" min="0" max="${max}" step="${step}" value="${val}"
+               aria-label="Monthly count for ${id}">
+      </div>`;
+    }
+
+    function stats(pair) {
+      const started = pair.tasks.filter(t => t[2] !== "not_run");
+      const passed = started.filter(t => t[2] === "pass");
+      // Prefer ledger pass@k from the API; fall back to all-trials-pass task status for older payloads
+      const pass1 = pair.pass1 != null ? pair.pass1 : (started.length ? passed.length / started.length : 0);
+      return { started: started.length, passed: passed.length, pass1, pass3: pair.pass3 ?? null };
+    }
+
+    function taskPassed(row, mode) {
+      // row: [id, family, status, dollars, pass1, pass3]
+      const status = row[2], p1 = row[4], p3 = row[5];
+      if (status === "not_run") return null;
+      if (mode === "pass3") return p3 == null ? null : !!p3;
+      if (p1 != null) return !!p1;
+      return status === "pass"; // older payloads without per-trial flags
+    }
+    function familyStats(pair, mode = "pass1") {
+      const map = {};
+      for (const row of pair.tasks) {
+        const family = row[1];
+        const ok = taskPassed(row, mode);
+        if (ok == null) continue;
+        map[family] ??= { pass: 0, fail: 0, total: 0 };
+        map[family].total += 1;
+        if (ok) map[family].pass += 1;
+        else map[family].fail += 1;
+      }
+      return map;
+    }
+    function familyRates(pair, mode = "pass1") {
+      return Object.fromEntries(Object.entries(familyStats(pair, mode)).map(([k, v]) => [k, v.total ? v.pass / v.total : 0]));
+    }
+    /** Pass % with failure count: "75% (1 of 4)" = 75% pass, 1 fail out of 4 tries. */
+    function rateWithFails(pass, fail, total) {
+      const n = total ? Math.round(100 * pass / total) : 0;
+      return `${n}% (${fail} of ${total})`;
+    }
+
+    const tabs = document.getElementById("tabs");
+    const views = document.getElementById("views");
+    const charts = {};
+
+    function money(n) { return n == null || Number.isNaN(n) ? "—" : "$" + Number(n).toFixed(2); }
+    function fmtDelta(n, digits) {
+      if (n == null || Number.isNaN(n)) return "—";
+      const sign = n >= 0 ? "+" : "";
+      return sign + Number(n).toFixed(digits);
+    }
+    function pct(n) { return Math.round(n * 100) + "%"; }
+    function failuresForMode(pair, mode = "pass1") {
+      if (mode === "pass3") return pair.failures_pass3 || [];
+      return pair.failures_pass1 || pair.failures || [];
+    }
+    function failuresBody(pair, mode = "pass1") {
+      const fails = failuresForMode(pair, mode);
+      const fam = familyStats(pair, mode);
+      const pass = Object.values(fam).reduce((n, v) => n + v.pass, 0);
+      const fail = Object.values(fam).reduce((n, v) => n + v.fail, 0);
+      const total = pass + fail;
+      const headline = rateWithFails(pass, fail, total);
+      const modeLabel = mode === "pass3" ? "pass@3" : "pass@1";
+      if (!fails.length) {
+        return `<h2>Failures · ${headline} <span class="family">(${modeLabel})</span></h2>
+          <p class="note" style="margin:0">None — every started task passed under ${modeLabel}.</p>`;
+      }
+      return `<h2>Failures · ${headline} <span class="family">(${modeLabel})</span></h2>
+        <table>
+          <thead><tr><th>Task</th><th>Family</th><th>Family rate</th><th>Reason</th></tr></thead>
+          <tbody>
+            ${fails.map(f => {
+              const rates = fam[f.family] || { pass: 0, fail: 0, total: 0 };
+              return `<tr>
+                <td>${f.id}</td>
+                <td class="family">${f.family}</td>
+                <td>${rateWithFails(rates.pass, rates.fail, rates.total)}</td>
+                <td>${f.reason}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+    }
+    function failuresPanel(pair) {
+      return `<section class="panel" data-failures="${pair.id}" style="margin-bottom:.85rem">
+        ${failuresBody(pair, "pass1")}
+      </section>`;
+    }
+    function renderFailures(pair, mode = "pass1") {
+      const el = document.querySelector(`[data-failures="${pair.id}"]`);
+      if (el) el.innerHTML = failuresBody(pair, mode);
+    }
+    function taskStatusLabel(row, mode) {
+      if (row[2] === "not_run") return "not_run";
+      const ok = taskPassed(row, mode);
+      if (ok == null) return "not_run";
+      return ok ? "pass" : "fail";
+    }
+    function tasksBody(pair, mode = "pass1") {
+      const modeLabel = mode === "pass3" ? "pass@3" : "pass@1";
+      return `<h2>All ${pair.tasks.length} tasks <span class="family">(${modeLabel})</span></h2>
+        <table>
+          <thead><tr><th>Task</th><th>Family</th><th>Status</th><th class="dollars">Dollars</th></tr></thead>
+          <tbody>
+            ${pair.tasks.map(row => {
+              const [id, family, , dollars] = row;
+              const status = taskStatusLabel(row, mode);
+              return `<tr>
+                <td>${id}</td><td class="family">${family}</td>
+                <td><span class="pill ${status}"><span class="dot"></span>${status}</span></td>
+                <td class="dollars">${dollars == null ? "—" : Number(dollars).toFixed(4)}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+    }
+    function renderTasks(pair, mode = "pass1") {
+      const el = document.querySelector(`[data-tasks="${pair.id}"]`);
+      if (el) el.innerHTML = tasksBody(pair, mode);
+    }
+
+    pairs.forEach((pair, i) => {
+      const s = stats(pair);
+      const btn = document.createElement("button");
+      btn.className = "tab" + (i === 0 ? " active" : "");
+      btn.type = "button";
+      btn.dataset.view = pair.id;
+      btn.textContent = `${pair.harness} · ${pair.model.replace(/-5-5|-2\.5-pro|-6\.2-sol/g, m => m)}`;
+      btn.title = `${pair.harness} / ${pair.model}`;
+      // shorter labels
+      btn.textContent = `${pair.harness} · ${shortModel(pair.model)}`;
+      tabs.appendChild(btn);
+
+      const view = document.createElement("section");
+      view.className = "view" + (i === 0 ? " active" : "");
+      view.id = "view-" + pair.id;
+      const seedMonth = pair.month != null ? pair.month : projectedMonth(pair);
+      const over = seedMonth != null && seedMonth > BUDGET;
+      const monthHint = seedMonth == null
+        ? "Not estimated — some tasks unpriced"
+        : `${over ? "Over" : "Under"} $${BUDGET} budget · ${Math.round(100 * seedMonth / BUDGET)}%`;
+      const monthFill = seedMonth == null ? 0 : Math.min(100, 100 * seedMonth / BUDGET);
+      const monthCard = seedMonth == null ? "" : (over ? "over" : "under");
+      view.innerHTML = `
+        <section class="cards">
+          <article class="card">
+            <div class="label">Pass@1</div>
+            <div class="value">${pct(s.pass1)}</div>
+            <div class="hint">First trial of each started task</div>
+          </article>
+          <article class="card">
+            <div class="label">Pass@3</div>
+            <div class="value">${s.pass3 == null ? "—" : pct(s.pass3)}</div>
+            <div class="hint">${s.pass3 == null ? "Needs 3 trials per task" : "Any of 3 trials passes"}</div>
+          </article>
+          <article class="card">
+            <div class="label">Suite cost</div>
+            <div class="value">${money(pair.suite)}</div>
+            <div class="hint">This sweep only</div>
+          </article>
+          <article class="card ${monthCard}" data-month-card="${pair.id}">
+            <div class="label">Projected month</div>
+            <div class="value" data-month-value="${pair.id}">${money(seedMonth)}</div>
+            <div class="hint" data-month-hint="${pair.id}">${monthHint}</div>
+          </article>
+          <article class="card">
+            <div class="label">Tokens</div>
+            <div class="value">${Math.round((pair.tokens.in + pair.tokens.out) / 1000)}k</div>
+            <div class="hint">${pair.tokens.in.toLocaleString()} in · ${pair.tokens.cache.toLocaleString()} cache · ${pair.tokens.out.toLocaleString()} out</div>
+          </article>
+        </section>
+        <section class="grid">
+          <article class="panel">
+            <h2>Pass rate by family</h2>
+            <div class="chart-wrap"><canvas id="fam-${pair.id}"></canvas></div>
+          </article>
+          <article class="panel">
+            <h2>Token split</h2>
+            <div class="chart-wrap short"><canvas id="tok-${pair.id}"></canvas></div>
+            <div class="budget-row" style="margin-top:.8rem"><span>Month vs $${BUDGET}</span><span data-budget-label="${pair.id}">${money(seedMonth)} / $${BUDGET}</span></div>
+            <div class="track"><div class="fill ${seedMonth != null && !over ? "ok" : ""}" data-budget-fill="${pair.id}" style="width:${monthFill}%"></div></div>
+            ${pair.delta ? `<p class="note">Δ vs latest full-paste for this model: pass@1 ${fmtDelta(pair.delta.pass, 2)} · suite ${fmtDelta(pair.delta.suite, 4)} · month ${fmtDelta(pair.delta.month, 2)}</p>` : `<p class="note">Baseline harness for this model. Run id ${pair.run}</p>`}
+          </article>
+        </section>
+        <section class="panel" style="margin-bottom:.85rem">
+          <h2>Assumed monthly counts by family</h2>
+          <table data-mix-table="${pair.id}">
+            <thead>
+              <tr>
+                <th>Task</th><th>Monthly count</th>
+                <th class="dollars">$/task</th><th class="dollars">Count × $</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mixRows(pair).map(row => `
+                <tr data-mix-row="${row.id}">
+                  <td>${row.id}</td>
+                  <td>${sliderCell(row.id)}</td>
+                  <td class="dollars">${row.dollars == null ? "—" : row.dollars.toFixed(4)}</td>
+                  <td class="dollars" data-contrib="${pair.id}:${row.id}">${money(row.contrib)}</td>
+                </tr>`).join("")}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Projected month</td>
+                <td></td><td class="dollars"></td>
+                <td class="dollars"><strong data-month-total="${pair.id}">${money(seedMonth)}</strong> of $${BUDGET}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="note">Drag a count to recalculate this pair’s month. Counts are shared across every tab. Month = sum of (count × $/task).</p>
+        </section>
+        ${failuresPanel(pair)}
+        <section class="panel" data-tasks="${pair.id}">
+          ${tasksBody(pair, "pass1")}
+        </section>`;
+      views.appendChild(view);
+    });
+
+    // Comparison tab
+    const cmpBtn = document.createElement("button");
+    cmpBtn.className = "tab compare";
+    cmpBtn.type = "button";
+    cmpBtn.dataset.view = "compare";
+    cmpBtn.textContent = "Compare pairs";
+    tabs.appendChild(cmpBtn);
+
+    // Winner: under $20 with highest pass@1; tie-break lower month; unpriced months sink
+    const ranked = [...pairs].sort((a, b) => {
+      const sa = stats(a), sb = stats(b);
+      const aFit = a.month != null && a.month <= BUDGET, bFit = b.month != null && b.month <= BUDGET;
+      if (aFit !== bFit) return aFit ? -1 : 1;
+      if (sb.pass1 !== sa.pass1) return sb.pass1 - sa.pass1;
+      if (a.month == null && b.month == null) return 0;
+      if (a.month == null) return 1;
+      if (b.month == null) return -1;
+      return a.month - b.month;
+    });
+    const winner = ranked[0];
+    const ws = stats(winner);
+
+    const cmp = document.createElement("section");
+    cmp.className = "view";
+    cmp.id = "view-compare";
+    cmp.innerHTML = `
+      <div class="winner">
+        <div>
+          <div class="badge">Sample winner callout</div>
+          <h3>${winner.harness} · ${shortModel(winner.model)}</h3>
+          <p>Best pair under the printed rules: fits the $${BUDGET} month (or closest), then highest pass@1.
+             Here: <strong>${pct(ws.pass1)}</strong> pass@1 and <strong data-winner-month>${money(winner.month)}</strong> projected month
+             (updates with the sliders). Suite spend ${money(winner.suite)}.</p>
+        </div>
+      </div>
+      <section class="pair-cards">
+        ${pairs.map((p, i) => {
+          const s = stats(p);
+          const monthColor = p.month == null ? "" : (p.month > BUDGET ? "var(--bad)" : "var(--ok)");
+          const vsBudget = p.month == null ? "—" : Math.round(100 * p.month / BUDGET) + "%";
+          return `<article class="card pair-card" style="border-left-color: var(${p.color})">
+            <div class="name">${p.harness}<br><span class="family">${shortModel(p.model)}</span></div>
+            <div class="row"><span>pass@1</span><b>${pct(s.pass1)}</b></div>
+            <div class="row"><span>pass@3</span><b>${s.pass3 == null ? "—" : pct(s.pass3)}</b></div>
+            <div class="row"><span>suite</span><b>${money(p.suite)}</b></div>
+            <div class="row"><span>month</span><b data-pair-month="${p.id}" style="color:${monthColor}">${money(p.month)}</b></div>
+            <div class="row"><span>vs $20</span><b data-pair-budget="${p.id}">${vsBudget}</b></div>
+          </article>`;
+        }).join("")}
+      </section>
+      <section class="panel" style="margin-bottom:.85rem">
+        <h2 id="family-matrix-title">Pass@1 by family across pairs</h2>
+        <div style="overflow-x:auto">
+          <table class="family-matrix" id="family-matrix" aria-label="Pass rate by family for each harness model pair">
+            <thead></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <p class="note">Follows the page-wide pass@k toggle. Cell color: green = high pass within that family, red = low. Totals row is overall rate for the pair.</p>
+      </section>
+      <section class="grid">
+        <article class="panel">
+          <h2>Projected month vs $20</h2>
+          <div class="chart-wrap short"><canvas id="cmp-month"></canvas></div>
+          <p class="note">Month = mix counts × $/task for each weighted family, summed. Suite cost is one sweep and is not the month.</p>
+        </article>
+        <article class="panel">
+          <h2>How to read the matrix</h2>
+          <p class="note" style="margin-top:0">Each cell is that pair’s pass rate inside one task family. Compare across a row to see which harness–model pair holds up for that kind of work.</p>
+        </article>
+      </section>
+      <section class="panel" style="margin-bottom:.85rem">
+        <h2>Assumed monthly counts by family</h2>
+        <div style="overflow-x:auto">
+          <table class="family-matrix" id="compare-mix">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Monthly count</th>
+                ${pairs.map(p => `<th>${p.harness}<span class="pair-head">${shortModel(p.model)} · count × $</span></th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${Object.keys(WEIGHTS).map(id => {
+                const count = counts[id];
+                return `<tr data-mix-row="${id}">
+                  <td>${id}</td>
+                  <td>${sliderCell(id)}</td>
+                  ${pairs.map(p => {
+                    const dollars = taskDollars(p, id);
+                    const per = dollars == null ? "—" : dollars.toFixed(4);
+                    const contrib = dollars == null ? null : count * dollars;
+                    return `<td class="dollars">${per} <span class="family" data-compare-contrib="${p.id}:${id}">→ ${money(contrib)}</span></td>`;
+                  }).join("")}
+                </tr>`;
+              }).join("")}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Projected month</td>
+                <td></td>
+                ${pairs.map(p => `<td class="dollars"><strong data-month-total="${p.id}">${money(p.month)}</strong> / $${BUDGET}</td>`).join("")}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="note">Sliders are shared with every pair tab. Drag a count to recalculate all projected months live.</p>
+      </section>
+      <section class="panel">
+        <h2>Side-by-side summary</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Pair</th><th class="dollars">Pass@1</th><th class="dollars">Pass@3</th><th class="dollars">Passed</th>
+              <th class="dollars">Suite</th><th class="dollars">Month</th><th class="dollars">Budget</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${pairs.map(p => {
+              const s = stats(p);
+              const fit = p.month != null && p.month <= BUDGET;
+              const pill = p.month == null
+                ? `<span class="pill"><span class="dot"></span>—</span>`
+                : `<span class="pill ${fit ? "pass" : "fail"}"><span class="dot"></span>${fit ? "fits" : "over"}</span>`;
+              return `<tr>
+                <td>${p.harness} · ${shortModel(p.model)}${p.id === winner.id ? " ★" : ""}</td>
+                <td class="dollars">${pct(s.pass1)}</td>
+                <td class="dollars">${s.pass3 == null ? "—" : pct(s.pass3)}</td>
+                <td class="dollars">${s.passed}/${s.started}</td>
+                <td class="dollars">${money(p.suite)}</td>
+                <td class="dollars" data-summary-month="${p.id}">${money(p.month)}</td>
+                <td class="dollars" data-summary-fit="${p.id}">${pill}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </section>`;
+    views.appendChild(cmp);
+    wireCountSliders();
+
+    function shortModel(m) {
+      return m.replace("claude-opus-5-5", "Opus 5.5")
+              .replace("gpt-6.2-sol", "GPT 6.2")
+              .replace("gemini-2.5-pro", "Gemini 2.5");
+    }
+
+    function taskDollars(pair, id) {
+      const row = pair.tasks.find(t => t[0] === id);
+      return row ? row[3] : null;
+    }
+
+    function mixRows(pair) {
+      return Object.keys(WEIGHTS).map((id) => {
+        const dollars = taskDollars(pair, id);
+        const count = counts[id];
+        const contrib = dollars == null ? null : count * dollars;
+        return { id, count, dollars, contrib };
+      });
+    }
+
+    function refreshCosts() {
+      // Sync every slider/output that shares a count id
+      document.querySelectorAll("[data-count-id]").forEach((input) => {
+        const id = input.dataset.countId;
+        if (String(counts[id]) !== input.value) input.value = counts[id];
+      });
+      document.querySelectorAll("[data-count-out]").forEach((out) => {
+        out.textContent = counts[out.dataset.countOut];
+      });
+
+      pairs.forEach((pair) => {
+        const month = projectedMonth(pair);
+        const over = month != null && month > BUDGET;
+        const pctBudget = month == null ? null : Math.round(100 * month / BUDGET);
+        document.querySelectorAll(`[data-month-value="${pair.id}"]`).forEach((el) => { el.textContent = money(month); });
+        document.querySelectorAll(`[data-month-hint="${pair.id}"]`).forEach((el) => {
+          el.textContent = month == null
+            ? "Not estimated — some tasks unpriced"
+            : `${over ? "Over" : "Under"} $${BUDGET} budget · ${pctBudget}%`;
+        });
+        document.querySelectorAll(`[data-month-card="${pair.id}"]`).forEach((el) => {
+          el.classList.toggle("over", over);
+          el.classList.toggle("under", month != null && !over);
+        });
+        document.querySelectorAll(`[data-budget-label="${pair.id}"]`).forEach((el) => {
+          el.textContent = `${money(month)} / $${BUDGET}`;
+        });
+        document.querySelectorAll(`[data-budget-fill="${pair.id}"]`).forEach((el) => {
+          el.style.width = (month == null ? 0 : Math.min(100, 100 * month / BUDGET)) + "%";
+          el.classList.toggle("ok", month != null && !over);
+        });
+        document.querySelectorAll(`[data-month-total="${pair.id}"]`).forEach((el) => {
+          el.textContent = money(month);
+        });
+        document.querySelectorAll(`[data-pair-month="${pair.id}"]`).forEach((el) => {
+          el.textContent = money(month);
+          el.style.color = month == null ? "" : (over ? "var(--bad)" : "var(--ok)");
+        });
+        document.querySelectorAll(`[data-pair-budget="${pair.id}"]`).forEach((el) => {
+          el.textContent = pctBudget == null ? "—" : pctBudget + "%";
+        });
+        document.querySelectorAll(`[data-summary-month="${pair.id}"]`).forEach((el) => {
+          el.textContent = money(month);
+        });
+        document.querySelectorAll(`[data-summary-fit="${pair.id}"]`).forEach((el) => {
+          if (month == null) {
+            el.innerHTML = `<span class="pill"><span class="dot"></span>—</span>`;
+            return;
+          }
+          el.innerHTML = `<span class="pill ${over ? "fail" : "pass"}"><span class="dot"></span>${over ? "over" : "fits"}</span>`;
+        });
+        Object.keys(WEIGHTS).forEach((id) => {
+          const d = taskDollars(pair, id);
+          const contrib = money(d == null ? null : counts[id] * d);
+          document.querySelectorAll(`[data-contrib="${pair.id}:${id}"]`).forEach((el) => { el.textContent = contrib; });
+          document.querySelectorAll(`[data-compare-contrib="${pair.id}:${id}"]`).forEach((el) => {
+            el.textContent = "→ " + contrib;
+          });
+        });
+      });
+
+      // Winner callout uses current lowest-fit ranking by live month
+      const rankedNow = [...pairs].sort((a, b) => {
+        const sa = stats(a), sb = stats(b);
+        const ma = projectedMonth(a), mb = projectedMonth(b);
+        const aFit = ma != null && ma <= BUDGET, bFit = mb != null && mb <= BUDGET;
+        if (aFit !== bFit) return aFit ? -1 : 1;
+        if (sb.pass1 !== sa.pass1) return sb.pass1 - sa.pass1;
+        if (ma == null && mb == null) return 0;
+        if (ma == null) return 1;
+        if (mb == null) return -1;
+        return ma - mb;
+      });
+      const w = rankedNow[0];
+      const wm = projectedMonth(w);
+      const title = document.querySelector("#view-compare .winner h3");
+      if (title) title.textContent = `${w.harness} · ${shortModel(w.model)}`;
+      document.querySelectorAll("[data-winner-month]").forEach((el) => { el.textContent = money(wm); });
+
+      if (charts["cmp-month"]) {
+        charts["cmp-month"].data.datasets[0].data = pairs.map(p => projectedMonth(p) ?? 0);
+        charts["cmp-month"].data.datasets[0].backgroundColor = pairs.map(p => {
+          const m = projectedMonth(p);
+          return m != null && m > BUDGET ? theme().bad : theme().ok;
+        });
+        charts["cmp-month"].update("none");
+      }
+    }
+
+    function wireCountSliders() {
+      document.querySelectorAll("[data-count-id]").forEach((input) => {
+        input.addEventListener("input", () => {
+          counts[input.dataset.countId] = Number(input.value);
+          refreshCosts();
+        });
+      });
+    }
+
+    function theme() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        ink: cs.getPropertyValue("--ink").trim(),
+        muted: cs.getPropertyValue("--muted").trim(),
+        line: cs.getPropertyValue("--line").trim(),
+        ok: cs.getPropertyValue("--ok").trim(),
+        bad: cs.getPropertyValue("--bad").trim(),
+        accent: cs.getPropertyValue("--accent").trim(),
+        c1: cs.getPropertyValue("--c1").trim(),
+        c2: cs.getPropertyValue("--c2").trim(),
+        c3: cs.getPropertyValue("--c3").trim(),
+        c4: cs.getPropertyValue("--c4").trim(),
+      };
+    }
+
+    function buildFamilyChart(pair, mode = "pass1") {
+      const t = theme();
+      const key = "fam-" + pair.id;
+      if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+      const byFamily = familyStats(pair, mode);
+      const labels = Object.keys(byFamily);
+      const values = labels.map(k => {
+        const v = byFamily[k];
+        return v.total ? Math.round(100 * v.pass / v.total) : 0;
+      });
+      const color = t[pair.color.slice(2)] || t.accent;
+      charts[key] = new Chart(document.getElementById(key), {
+        type: "bar",
+        data: {
+          labels,  // family names only; percent and fail counts stay on the hover tooltip
+          datasets: [{
+            data: values,
+            backgroundColor: values.map(v => v === 100 ? t.ok : v >= 75 ? color : t.bad),
+            borderRadius: 6, barThickness: 12,
+          }],
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: c => {
+                  const v = byFamily[labels[c.dataIndex]];
+                  return " " + rateWithFails(v.pass, v.fail, v.total) + " pass";
+                },
+              },
+            },
+          },
+          scales: {
+            x: { min: 0, max: 100, ticks: { callback: v => v + "%" }, grid: { color: t.line } },
+            y: { grid: { display: false }, ticks: { color: t.ink, font: { size: 10 } } },
+          },
+        },
+      });
+    }
+
+    function buildPairCharts(pair) {
+      const t = theme();
+      const color = t[pair.color.slice(2)] || t.accent;
+      buildFamilyChart(pair, "pass1");
+      charts["tok-" + pair.id] = new Chart(document.getElementById("tok-" + pair.id), {
+        type: "doughnut",
+        data: {
+          labels: ["Input", "Output", "Cache read"],
+          datasets: [{
+            data: [pair.tokens.in, pair.tokens.out, pair.tokens.cache],
+            backgroundColor: [color, t.ok, t.line], borderWidth: 0, hoverOffset: 4,
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "68%",
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, usePointStyle: true } },
+            tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed.toLocaleString()}` } },
+          },
+        },
+      });
+    }
+
+    function applyPassMode(mode) {
+      passMode = mode;
+      const hint = document.getElementById("pass-mode-hint");
+      if (hint) {
+        hint.textContent = mode === "pass3"
+          ? "pass@3: any of 3 trials passes — applies to family chart, failures, and the task grid"
+          : "pass@1: first trial of each task — applies to family chart, failures, and the task grid";
+      }
+      const seg = document.getElementById("pass-mode-toggle");
+      if (seg) {
+        seg.querySelectorAll("button[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      }
+      pairs.forEach(pair => {
+        buildFamilyChart(pair, mode);
+        renderFailures(pair, mode);
+        renderTasks(pair, mode);
+      });
+      const matrixTitle = document.getElementById("family-matrix-title");
+      if (matrixTitle) matrixTitle.textContent = mode === "pass3" ? "Pass@3 by family across pairs" : "Pass@1 by family across pairs";
+      fillFamilyMatrix();
+    }
+    function wirePassModeToggle() {
+      const seg = document.getElementById("pass-mode-toggle");
+      if (!seg) return;
+      const pass3Btn = seg.querySelector('button[data-mode="pass3"]');
+      if (pass3Btn && !anyPass3) {
+        pass3Btn.disabled = true;
+        pass3Btn.title = "Needs 3 trials per task";
+      }
+      seg.querySelectorAll("button[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.disabled) return;
+          applyPassMode(btn.dataset.mode);
+        });
+      });
+    }
+
+    function heatStyle(rate) {
+      // 0 → red, 1 → green. Mid tones stay readable in light and dark.
+      const r = Math.round(180 - 140 * rate);
+      const g = Math.round(60 + 140 * rate);
+      const b = Math.round(55 + 40 * rate);
+      const bg = `rgba(${r}, ${g}, ${b}, 0.28)`;
+      const fg = rate >= 0.75 ? "var(--ok)" : rate <= 0.5 ? "var(--bad)" : "var(--ink)";
+      return `background:${bg};color:${fg}`;
+    }
+
+    function fillFamilyMatrix() {
+      const mode = passMode;
+      const familySet = [...new Set(pairs.flatMap(p => Object.keys(familyRates(p, mode))))];
+      const table = document.getElementById("family-matrix");
+      if (!table) return;
+      const thead = table.querySelector("thead");
+      const tbody = table.querySelector("tbody");
+      const tfoot = table.querySelector("tfoot");
+      thead.innerHTML = `<tr>
+        <th scope="col">Family</th>
+        ${pairs.map(p => `<th scope="col">${p.harness}<span class="pair-head">${shortModel(p.model)}</span></th>`).join("")}
+      </tr>`;
+      tbody.innerHTML = familySet.map(family => {
+        const cells = pairs.map(p => {
+          const fam = familyStats(p, mode)[family];
+          if (!fam) return `<td><span class="cell">—</span></td>`;
+          const rate = fam.pass / fam.total;
+          return `<td><span class="cell" style="${heatStyle(rate)}">${rateWithFails(fam.pass, fam.fail, fam.total)}</span></td>`;
+        }).join("");
+        return `<tr><td>${family}</td>${cells}</tr>`;
+      }).join("");
+      tfoot.innerHTML = `<tr>
+        <td>Overall ${mode === "pass3" ? "pass@3" : "pass@1"}</td>
+        ${pairs.map(p => {
+          const fam = familyStats(p, mode);
+          const pass = Object.values(fam).reduce((n, v) => n + v.pass, 0);
+          const fail = Object.values(fam).reduce((n, v) => n + v.fail, 0);
+          const total = pass + fail;
+          const rate = total ? pass / total : 0;
+          return `<td><span class="cell" style="${heatStyle(rate)}">${rateWithFails(pass, fail, total)}</span></td>`;
+        }).join("")}
+      </tr>`;
+    }
+
+    function buildCompareCharts() {
+      const t = theme();
+      fillFamilyMatrix();
+
+      charts["cmp-month"] = new Chart(document.getElementById("cmp-month"), {
+        type: "bar",
+        data: {
+          labels: pairs.map(p => `${p.harness}\n${shortModel(p.model)}`),
+          datasets: [
+            {
+              label: "Projected month",
+              data: pairs.map(p => p.month),
+              backgroundColor: pairs.map(p => p.month > BUDGET ? t.bad : t.ok),
+              borderRadius: 6,
+              barThickness: 28,
+            },
+            {
+              label: "$20 budget",
+              data: pairs.map(() => BUDGET),
+              type: "line",
+              borderColor: t.muted,
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              fill: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, usePointStyle: true } },
+            tooltip: { callbacks: { label: c => c.dataset.label + ": $" + Number(c.parsed.y).toFixed(2) } },
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: v => "$" + v }, grid: { color: t.line } },
+            x: { grid: { display: false }, ticks: { color: t.ink, font: { size: 10 } } },
+          },
+        },
+      });
+    }
+
+    Chart.defaults.color = theme().muted;
+    Chart.defaults.borderColor = theme().line;
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
+    pairs.forEach(buildPairCharts);
+    wirePassModeToggle();
+    // compare charts built lazily on first open so canvas is visible
+    let compareReady = false;
+
+    tabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      const id = btn.dataset.view;
+      tabs.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+      views.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
+      if (id === "compare" && !compareReady) {
+        buildCompareCharts();
+        compareReady = true;
+        refreshCosts();
+      }
+    });
+    } // end renderDashboard
+  </script>
+</body>
+</html>

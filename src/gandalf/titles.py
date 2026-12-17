@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel, Field
 
+from . import watch
 from .chats import TITLE
 
 SYSTEM = (
@@ -17,5 +18,9 @@ class Name(BaseModel):
 
 async def ask(summon, first: str) -> str:
     """The title a model gives a new chat from its first message. A model that cannot answer raises."""
-    reply = await summon().ask(SYSTEM, first, Name)
+    asked = watch.caller.set("title")
+    try:
+        reply = await summon().ask(SYSTEM, first, Name)
+    finally:
+        watch.caller.reset(asked)
     return " ".join(reply.title.split()).strip(" .\"'")[:TITLE]

@@ -15,7 +15,8 @@ KEPT = {
     "gen_ai.response.finish_reasons", "gen_ai.conversation.id", "gen_ai.tool.name", "error.type", *NAMES.values(),
     "gandalf.cost.usd", "gandalf.context.used_ratio", "gandalf.spell", "gandalf.away",
     "gandalf.turn.moves", "gandalf.turn.casts", "gandalf.turn.repeats", "gandalf.turn.rejected",
-    "gandalf.turn.outcome", "gandalf.turn.unattended",
+    "gandalf.turn.outcome", "gandalf.turn.unattended", "gandalf.turn.cap",
+    "gandalf.harness", "gandalf.git", "gandalf.prompt_hash", "gandalf.price_date", "gandalf.caller",
     "gandalf.rune.app", "gandalf.rune.ok", "gandalf.rune.chars", "gandalf.rune.clipped", "gandalf.rune.outside",
     "gandalf.rune.unknown", "gandalf.approval.granted", "gandalf.keyhole.app", "gandalf.keyhole.given",
     "gandalf.thread.name", "gandalf.thread.tools", "gandalf.thread.withdrawn",
@@ -48,6 +49,7 @@ create view model_calls as select
     json_extract(attributes, '$."gen_ai.usage.cache_write.input_tokens"') as cache_write,
     json_extract(attributes, '$."gen_ai.usage.reasoning.output_tokens"') as reasoning,
     json_extract(attributes, '$."gandalf.cost.usd"') as cost,
+    json_extract(attributes, '$."gandalf.caller"') as caller,
     json_extract(attributes, '$."gen_ai.response.finish_reasons"[0]') as finish,
     json_extract(attributes, '$."error.type"') as error
 from spans where json_extract(attributes, '$."gen_ai.operation.name"') = 'chat';

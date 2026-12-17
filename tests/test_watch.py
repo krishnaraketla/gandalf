@@ -7,7 +7,8 @@ from pydantic import BaseModel
 from gandalf import watch
 from gandalf.errors import MindFailed
 from gandalf.minds.claude import ClaudeMind
-from gandalf.watch import prices, usage
+from gandalf.titles import ask
+from gandalf.watch import context, prices, usage
 
 SECRET = "hunter2-never-kept"
 
@@ -74,6 +75,19 @@ def test_cost_follows_the_price_of_each_kind_of_token():
     tokens = {"input": 1_000_000 + 2_000_000 + 400_000, "output": 100_000, "cache_read": 2_000_000, "cache_write": 400_000}
     assert prices.cost("claude-opus-5-5", tokens) == pytest.approx(4 + 0.4 + 2 + 2)
     assert prices.cost("a-model-with-no-price", tokens) is None
+    assert prices.cost("gpt-6.2-sol", {"input": 100_000, "output": 100_000, "cache_read": 0}) == pytest.approx(1.2)
+    assert prices.cost("gpt-6-luna", {"input": 100_000, "output": 100_000, "cache_read": 0}) == pytest.approx(1.2)
+    # gpt-5-nano: $0.05 fresh, $0.40 out, $0.005 cache read per million (official list)
+    assert prices.cost("gpt-5-nano", {"input": 1_000_000, "output": 1_000_000, "cache_read": 0}) == pytest.approx(0.45)
+    assert prices.cost("gpt-5-nano", {"input": 1_000_000, "output": 0, "cache_read": 800_000}) == pytest.approx(0.05 * 0.2 + 0.005 * 0.8)
+    # gpt-5.4: $2.50 fresh, $15 out, $0.25 cache read; long rate past 272k
+    assert prices.cost("gpt-5.4", {"input": 100_000, "output": 100_000, "cache_read": 0}) == pytest.approx(1.75)
+    assert prices.cost("gpt-5.4", {"input": 272_001, "output": 1_000_000}) == pytest.approx(272_001 * 5 / 1e6 + 22.5)
+    # past 272k tokens, input doubles and output is 1.5 times
+    assert prices.cost("gpt-6.2-sol", {"input": 272_001, "output": 1_000_000}) == pytest.approx(272_001 * 4 / 1e6 + 15)
+    assert prices.cost("gpt-6-luna", {"input": 272_001, "output": 1_000_000}) == pytest.approx(272_001 * 4 / 1e6 + 15)
+    assert prices.cost("deepseek-flash", {"input": 1_000_000, "output": 0, "cache_read": 800_000}) == pytest.approx(0.0648)
+    assert prices.cost("deepseek-chat", {"input": 1_000_000, "output": 1}) is None  # not on DeepSeek's pricing page
 
 
 async def test_a_model_call_is_kept_with_its_tokens_cost_and_the_model_that_answered(monkeypatch, home):
@@ -117,6 +131,29 @@ async def test_the_context_gauge_and_what_fills_it_come_from_the_latest_call(mon
     measured = watch.latest.get()
     assert measured["used"] == pytest.approx(10_500 / 1_000_000)  # all input plus output, over a 1M window
     assert measured["parts"] == {"soul": 1000, "runes": 3000, "talk": 6000}  # 10,000 input tokens shared by characters
-    db = sqlite3.connect(home / "telemetry.db")
-    [(talk,)] = db.execute("""select json_extract(attributes, '$."gandalf.context.talk"') from spans""")
-    assert talk == 6000
+    assert context.window("gpt-6.2-sol") == 1_050_000
+    assert context.window("deepseek-flash") == 1_000_000
+    assert context.window("deepseek-chat") is None
+
+
+async def test_a_model_call_records_who_asked_for_it(monkeypatch, home):
+    reply = SimpleNamespace(usage=claude_usage(), model="claude-opus-5-5", stop_reason="end_turn",
+                            parsed_output=Answer(say="hi"))
+    asked = watch.caller.set("title")
+    try:
+        await claude_with(monkeypatch, reply).ask("s", "p", Answer)
+    finally:
+        watch.caller.reset(asked)
+    assert calls(home)[0]["caller"] == "title"
+
+
+async def test_naming_a_chat_asks_as_a_title():
+    seen = []
+
+    class Mind:
+        async def ask(self, system, prompt, shape):
+            seen.append(watch.caller.get())
+            return shape(title="Tea notes")
+
+    assert await ask(lambda: Mind(), "how do I take my tea") == "Tea notes"
+    assert seen == ["title"]

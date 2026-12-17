@@ -15,6 +15,14 @@ async def forge(atlas: Atlas, mind: Mind, wishes: dict[str, str]) -> list[Rune]:
     """wishes maps a rune name to what it should do. Nothing is forged that was not wished for by name."""
     wanted = "\n".join(f"- {name}: {what}" for name, what in wishes.items())
     ask = f"App: {atlas.app}\nBase URL: {atlas.base_url}\n\nRunes wanted:\n{wanted}\n\n{render(atlas)}"
+    asked = watch.caller.set("forge")
+    try:
+        return await _forge(atlas, mind, wishes, ask)
+    finally:
+        watch.caller.reset(asked)
+
+
+async def _forge(atlas: Atlas, mind: Mind, wishes: dict[str, str], ask: str) -> list[Rune]:
     with watch.span(f"forge {atlas.app}", **{"gandalf.engine.app": atlas.app, "gandalf.engine.retries": 0}) as span:
         try:
             runes = to_runes(await mind.ask(PROMPT, ask, Forged), atlas.app)

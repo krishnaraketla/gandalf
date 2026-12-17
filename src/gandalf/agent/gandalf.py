@@ -1,5 +1,6 @@
 """Gandalf: hears a request, weaves runes one move at a time, and answers."""
 
+import asyncio
 import json
 from datetime import datetime
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 from opentelemetry import trace
 
 from .. import watch
+from ..watch.stamp import facts
 from ..errors import MindFailed
 from ..gate import Doorkeeper
 from ..home import Home
@@ -49,52 +51,71 @@ class Gandalf:
         A casting runs a saved spell when spell_name is given; an ad-hoc weave leaves it empty.
         about is the id of the user's message, which a reaction is attached to."""
         watch.here.set(self.home.root)  # this turn's model calls are measured into this home
+        asked = watch.caller.set("turn")
+        try:
+            async for event in self._hear(said, spell_name, about):
+                yield event
+        finally:
+            watch.caller.reset(asked)
+
+    async def _hear(self, said: str, spell_name: str, about: str):
         with watch.span("invoke_agent gandalf", **{
             "gen_ai.operation.name": "invoke_agent", "gen_ai.conversation.id": self.door.chat or "",
-            "gandalf.spell": spell_name, "gandalf.turn.unattended": self.door.away,
+            "gandalf.spell": spell_name, "gandalf.turn.unattended": self.door.away, **facts(self.most),
         }) as turn:
-            self.talk.append(f"User: {said}")
-            self.rejected = 0
-            wove, tried, answer, seen, repeats, moves = [], [], "", set(), 0, 0
-            for moves in range(1, self.most + 1):
-                move = await self.decide()
-                if rune := move.get("cast"):
-                    inputs = move.get("inputs") or {}
-                    repeats += (rune, json.dumps(inputs, sort_keys=True)) in seen  # the same cast again: a loop starting
-                    seen.add((rune, json.dumps(inputs, sort_keys=True)))
-                    yield {"type": "cast", "rune": rune, "inputs": inputs}
-                    ok, result = await self.cast(rune, inputs)
-                    wove.append(rune)
-                    tried.append(f"{rune} {'worked' if ok else 'failed'}: {result[:TRIED]}")
-                    self.talk += [f"Gandalf cast {rune} {json.dumps(inputs)}", f"{'Result' if ok else 'Failed'}: {result[:SHOWN]}"]
-                    yield {"type": "result", "ok": ok, "text": result}
-                elif emoji := move.get("react"):
-                    if not about:  # a Signal Fire's turn has no message to react to
-                        self.talk.append("Not reacted: there is no message here to react to.")
-                        continue
-                    yield {"type": "react", "of": about, "emoji": emoji}
-                    self.talk.append(f"Gandalf reacted {emoji} to the user's message.")
-                elif growth := move.get("grow"):
-                    if self.door.away:  # a soul changes in a conversation with the user, never alone
-                        self.talk.append("Not grown: your soul changes only while the user is here.")
-                        continue
-                    self.home.soul.grow(growth)
-                    self.home.record.note("soul", grew=growth)
-                    self.talk.append(f"Gandalf added to his soul: {growth}")
-                    yield {"type": "grew", "text": growth}
-                else:
-                    answer = str(move["say"])
-                    break
-            turn.set_attributes({"gandalf.turn.moves": moves, "gandalf.turn.casts": len(wove), "gandalf.turn.repeats": repeats,
-                                 "gandalf.turn.rejected": self.rejected,
-                                 "gandalf.turn.outcome": "answered" if answer else "out_of_moves"})
-            if not answer:  # out of moves: say what was tried and what got in the way, so the user can say carry on
-                answer = f"I stopped after {self.most} moves without finishing."
-                if tried:
-                    answer += " The last steps were: " + "; ".join(tried[-4:])
-            self.talk.append(f"Gandalf: {answer}")
-            self.home.record.note("casting", spell_name=spell_name, request=said, wove=wove, answer=answer)
-            yield {"type": "say", "text": answer, **watch.marks()}
+            try:
+                async for event in self._moves(said, spell_name, about, turn):
+                    yield event
+            except asyncio.CancelledError:
+                turn.set_attribute("gandalf.turn.outcome", "stopped")
+                raise
+            except Exception:
+                turn.set_attribute("gandalf.turn.outcome", "failed")
+                raise
+
+    async def _moves(self, said: str, spell_name: str, about: str, turn):
+        self.talk.append(f"User: {said}")
+        self.rejected = 0
+        wove, tried, answer, seen, repeats, moves = [], [], "", set(), 0, 0
+        for moves in range(1, self.most + 1):
+            move = await self.decide()
+            if rune := move.get("cast"):
+                inputs = move.get("inputs") or {}
+                repeats += (rune, json.dumps(inputs, sort_keys=True)) in seen  # the same cast again: a loop starting
+                seen.add((rune, json.dumps(inputs, sort_keys=True)))
+                yield {"type": "cast", "rune": rune, "inputs": inputs}
+                ok, result = await self.cast(rune, inputs)
+                wove.append(rune)
+                tried.append(f"{rune} {'worked' if ok else 'failed'}: {result[:TRIED]}")
+                self.talk += [f"Gandalf cast {rune} {json.dumps(inputs)}", f"{'Result' if ok else 'Failed'}: {result[:SHOWN]}"]
+                yield {"type": "result", "ok": ok, "text": result}
+            elif emoji := move.get("react"):
+                if not about:  # a Signal Fire's turn has no message to react to
+                    self.talk.append("Not reacted: there is no message here to react to.")
+                    continue
+                yield {"type": "react", "of": about, "emoji": emoji}
+                self.talk.append(f"Gandalf reacted {emoji} to the user's message.")
+            elif growth := move.get("grow"):
+                if self.door.away:  # a soul changes in a conversation with the user, never alone
+                    self.talk.append("Not grown: your soul changes only while the user is here.")
+                    continue
+                self.home.soul.grow(growth)
+                self.home.record.note("soul", grew=growth)
+                self.talk.append(f"Gandalf added to his soul: {growth}")
+                yield {"type": "grew", "text": growth}
+            else:
+                answer = str(move["say"])
+                break
+        turn.set_attributes({"gandalf.turn.moves": moves, "gandalf.turn.casts": len(wove), "gandalf.turn.repeats": repeats,
+                             "gandalf.turn.rejected": self.rejected,
+                             "gandalf.turn.outcome": "answered" if answer else "out_of_moves"})
+        if not answer:  # out of moves: say what was tried and what got in the way, so the user can say carry on
+            answer = f"I stopped after {self.most} moves without finishing."
+            if tried:
+                answer += " The last steps were: " + "; ".join(tried[-4:])
+        self.talk.append(f"Gandalf: {answer}")
+        self.home.record.note("casting", spell_name=spell_name, request=said, wove=wove, answer=answer)
+        yield {"type": "say", "text": answer, **watch.marks()}
 
     async def decide(self) -> dict:
         book = self.home.spellbook

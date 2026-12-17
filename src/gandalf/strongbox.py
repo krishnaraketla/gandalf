@@ -56,7 +56,11 @@ class MemoryStrongbox:
 
 HOUSE = "gandalf:house"  # the installation's own keychain service, not any person's
 CLIENT_NAMES = ("client_id", "client_secret")  # an OAuth client Gandalf signs in as; a person's box never lists these
-HOUSE_KEYS = {("web", "tavily_key")}  # the installation's own keys, shared by everyone who uses this Gandalf
+HOUSE_KEYS = {
+    ("web", "tavily_key"),
+    ("web", "google_cse_key"),  # Google Programmable Search API key
+    ("web", "google_cse_cx"),   # the search engine id (cx)
+}  # the installation's own keys, shared by everyone who uses this Gandalf
 
 
 def belongs_to_house(app: str, name: str) -> bool:

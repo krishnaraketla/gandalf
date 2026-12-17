@@ -16,6 +16,7 @@ from .store import Store
 here: ContextVar[Path | None] = ContextVar("here", default=None)        # the home this work belongs to
 parts: ContextVar[dict[str, int]] = ContextVar("parts", default={})      # the prompt's parts by characters
 latest: ContextVar[dict] = ContextVar("latest", default={})              # what the last model call measured
+caller: ContextVar[str] = ContextVar("caller", default="")               # turn, title, or forge: who asked the model
 tracer = trace.NoOpTracer()  # until `start`, spans are made and dropped
 
 
@@ -74,6 +75,7 @@ def model_call(provider: str, model: str):
     """A span around one call to a model. Yields `answered`, which the mind calls with what came back."""
     with span(f"chat {model}", trace.SpanKind.CLIENT, **{
         "gen_ai.operation.name": "chat", "gen_ai.provider.name": provider, "gen_ai.request.model": model,
+        **({"gandalf.caller": who} if (who := caller.get()) else {}),
     }) as current:
 
         def answered(block, served: str = "", finish: str = "") -> None:

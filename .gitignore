@@ -3,6 +3,9 @@ __pycache__/
 .pytest_cache/
 gandalf-home/
 demo/home/
+evals/runs/
+evals/ledger.db
+evals/report.html
 .DS_Store
 .env
 .env.*

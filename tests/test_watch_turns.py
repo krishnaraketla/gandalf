@@ -1,3 +1,4 @@
+import json
 import sqlite3
 
 import pytest
@@ -6,6 +7,7 @@ from conftest import wire
 from gandalf import watch
 from gandalf.agent.gandalf import Gandalf
 from gandalf.agent.threads import open_threads
+from gandalf.errors import MindFailed
 from gandalf.gate import Doorkeeper, FixedGate
 from gandalf.minds.scripted import ScriptedMind
 
@@ -44,6 +46,20 @@ async def test_one_turn_is_one_trace_of_its_casts_and_approvals(home):
     assert asked["trace"] == kept["trace"] and '"gandalf.approval.granted": true' in asked["attributes"]
     assert events[-1]["trace"] == kept["trace"]  # the answer carries its trace, for thumbs up or down
     assert home.record.entries("casting")[-1]["trace"] == kept["trace"]  # and so does the Record
+    [span] = rows(home, "select attributes from spans where name = 'invoke_agent gandalf'")
+    stamped = json.loads(span["attributes"])
+    assert stamped["gandalf.harness"] == "full-paste" and stamped["gandalf.turn.cap"] == 12
+    assert stamped["gandalf.price_date"] and len(stamped["gandalf.prompt_hash"]) == 16
+
+
+async def test_a_mind_that_gives_nothing_usable_marks_the_turn_failed(home):
+    door = Doorkeeper(FixedGate(True))
+    async with open_threads(home, door) as (threads, _, _):
+        gandalf = Gandalf(ScriptedMind("{", "{"), threads, home, door)
+        with pytest.raises(MindFailed):
+            _ = [event async for event in gandalf.hear("Hello")]
+    [kept] = rows(home, "select outcome from turns")
+    assert kept["outcome"] == "failed"
 
 
 async def test_a_rune_that_does_not_exist_is_kept_as_a_failed_cast(home):
