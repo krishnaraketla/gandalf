@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
     "playwright", "mcp", "anthropic", "openai", "pydantic", "pyyaml", "typer",
     "starlette", "uvicorn", "websockets", "keyring", "httpx",
-    "opentelemetry-api", "opentelemetry-sdk",
+    "opentelemetry-api", "opentelemetry-sdk", "markdown-it-py", "python-pptx", "openpyxl",
 ]
 
 [project.optional-dependencies]

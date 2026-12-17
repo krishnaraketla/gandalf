@@ -1,6 +1,7 @@
 """The gate and the Keyhole in the browser: a card in the chat, and the cast waits for the user."""
 
 import asyncio
+from secrets import token_hex
 
 
 class WebGate:
@@ -8,8 +9,10 @@ class WebGate:
         self.show = None                     # how to reach the open chat
         self.kind = self.waiting = None      # the card on screen, and the answer being waited for
         self.asked = None                    # the page that card was shown to
+        self.id = None                       # which card it is, so a late answer to the last one cannot answer this
         self.wanted = None                   # the one secret the Keyhole is open for: [app, name]
         self.held = []                       # what a fire told the user while no chat was open
+        self.one = asyncio.Lock()            # one card at a time: a companion's card waits for Gandalf's to be answered
 
     async def tell(self, event: dict) -> None:
         """Shows the open chat, or holds it until a chat opens."""
@@ -38,6 +41,10 @@ class WebGate:
         self.wanted = [app, *wanted]
         return await self.card("signin", app=app, fields=wanted, problem=problem)
 
+    async def hand_over(self, why: str, url: str) -> bool:
+        """The browser is the user's until they press Hand back on the card or in the live view."""
+        return await self.card("handover", text=why, url=url) is True
+
     async def sent(self, app: str, url: str) -> str | None:
         return await self.card("signing", app=app, url=url)
 
@@ -46,14 +53,17 @@ class WebGate:
             await self.show({"type": "signed", "app": app})
 
     async def card(self, kind: str, **details):
-        if not self.show:
-            return None  # nobody is there to ask
-        self.kind, self.asked, self.waiting = kind, self.show, asyncio.get_running_loop().create_future()
-        await self.show({"type": kind, **details})
-        return await self.waiting
+        async with self.one:
+            if not self.show:
+                return None  # nobody is there to ask
+            self.kind, self.asked, self.waiting = kind, self.show, asyncio.get_running_loop().create_future()
+            self.id = token_hex(4)
+            await self.show({"type": kind, "card": self.id, **details})
+            return await self.waiting
 
-    def answer(self, kind: str | None, value, by=None) -> None:
-        """Answers the card on screen. An answer to any other kind of card, or from a page that
-        was not shown this one, is ignored."""
-        if self.waiting and not self.waiting.done() and kind in (None, self.kind) and by in (None, self.asked):
+    def answer(self, kind: str | None, value, by=None, card=None) -> None:
+        """Answers the card on screen. An answer to any other kind of card, from a page that was not
+        shown this one, or naming another card, is ignored."""
+        if (self.waiting and not self.waiting.done() and kind in (None, self.kind) and by in (None, self.asked)
+                and card in (None, self.id)):
             self.waiting.set_result(value)

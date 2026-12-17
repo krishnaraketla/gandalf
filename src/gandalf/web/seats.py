@@ -11,15 +11,15 @@ from .gate import WebGate
 
 
 class Seat:
-    def __init__(self, name: str, home: Home):
-        self.name, self.home, self.gate, self.ready = name, home, WebGate(), asyncio.Event()
+    def __init__(self, name: str, home: Home, summon=None):
+        self.name, self.home, self.gate, self.ready, self.summon = name, home, WebGate(), asyncio.Event(), summon
         self.door, self.threads, self.sessions = Doorkeeper(self.gate, self.gate), {}, {}
         self.drop = lambda name: None  # set once the seat's threads are open
 
     async def keep(self) -> None:
         """Holds the seat open, with its threads, in a task of its own until it is cancelled."""
         try:
-            async with open_threads(self.home, self.door) as (self.threads, self.sessions, self.drop):
+            async with open_threads(self.home, self.door, self.summon) as (self.threads, self.sessions, self.drop):
                 self.ready.set()
                 await asyncio.Event().wait()
         finally:
@@ -37,7 +37,7 @@ class Seats:
 
     def take(self, name: str, home: Home) -> Seat:
         if name not in self.taken:
-            self.taken[name] = seat = Seat(name, home)
+            self.taken[name] = seat = Seat(name, home, self.summon)
             seat.task = asyncio.create_task(seat.keep())
         return self.taken[name]
 

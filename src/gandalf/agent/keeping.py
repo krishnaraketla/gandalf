@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from ..gate import Doorkeeper
 from ..home import Home
+from ..lookout import target
 from ..spellbook import Fire, Spell
 
 async def keep(move: dict, home: Home, door: Doorkeeper) -> str:
@@ -37,7 +38,9 @@ def plan(move: dict, home: Home) -> tuple[str, Callable[[], None]]:
     if "save_spell" in move:
         spell = Spell(name=move["save_spell"], words=move.get("words", ""))
         return f"Save this spell?\n  /{spell.name}: {spell.words}", lambda: book.save(spell)
-    fire = Fire(name=move["light_fire"], **{key: move.get(key, "") for key in ("when", "spell", "health", "remind", "chat")})
+    fire = Fire(name=move["light_fire"], **{key: move.get(key, "") for key in ("when", "spell", "health", "remind", "chat", "watch")})
+    if fire.watch:
+        target(home, fire.watch)
     if fire.once and fire.at <= datetime.now().astimezone():
         raise ValueError(f"{fire.when} has already passed")
     if fire.spell and fire.spell not in book.spells():

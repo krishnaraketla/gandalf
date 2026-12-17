@@ -79,6 +79,21 @@ export function choice(put, send, { text, options }, done) {
   return { ...made, answer };
 }
 
+// Gandalf hands the user his browser: they take it in the live view, do what only they should, and hand it back.
+export function handover(put, { text, url }, done, live) {
+  const made = card(put, "The browser is yours", "hand", text);
+  const where = el("p", "card-note", `On ${url}`);
+  const take = keyed("Take the browser", "↵", "primary"), back = Object.assign(el("button", "", "Hand it back"), { type: "button" });
+  made.body.append(where, el("p", "trust", "Click and type in the live view. Gandalf waits, and sees nothing you type."));
+  made.body.appendChild(el("div", "choices")).append(take, back);
+  const given = () => { made.settle(true, "Handed back"); done(); };
+  take.onclick = async () => { await live.take(); take.hidden = true; back.classList.add("primary"); back.focus(); };
+  back.onclick = () => live.give();
+  live.onGive(given);  // handed back from the live view, or from here: either way the card is done
+  made.focus(take);
+  return made;
+}
+
 // What is typed here goes straight to the Strong Box, never into the chat.
 // A secret's field: a password box with a peek, so what is typed is never shown unless asked for.
 export function secretForm(app, name, label) {

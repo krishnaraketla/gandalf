@@ -26,7 +26,7 @@ SHOW = {"cast": "  cast {rune} {inputs}", "result": "  {text:.300}", "remembered
 async def chat():
     """Talk to Gandalf in the terminal. /name casts a saved spell; an empty line ends the chat."""
     door = Doorkeeper(TerminalGate(), TerminalKeyhole())
-    async with open_threads(home, door) as (threads, _, _):
+    async with open_threads(home, door, summon) as (threads, _, _):
         gandalf = Gandalf(summon(), threads, home, door)
         while said := (await asyncio.to_thread(input, "\nyou> ")).strip():
             async for event in gandalf.hear(*home.spellbook.words_for(said)):
@@ -44,7 +44,7 @@ async def light():
     customers = Customers(home)
     for house in (home, *(customers.home(name) for name in customers.names())):
         watch.here.set(house.root)  # its threads' connections are measured into its own home
-        async with open_threads(house, door) as (threads, sessions, _):
+        async with open_threads(house, door, summon) as (threads, sessions, _):
             await light_home(house.root, house.spellbook, house.record, lighter(house, door, summon, threads, sessions))
 
 
@@ -88,12 +88,13 @@ def spell(name: str, words: str = typer.Argument(""), forget: bool = False):
     home.spellbook.forget(Spell, name) if forget else save(Spell, name=name, words=words)
 
 
-def fire(name: str, when: str = typer.Argument(""), spell: str = "", health: str = "", remind: str = "", out: bool = False):
+def fire(name: str, when: str = typer.Argument(""), spell: str = "", health: str = "", remind: str = "", watch: str = "", out: bool = False):
     """Light a Signal Fire: cast --spell NAME, re-prove --health APP, or --remind you of something, at WHEN
-    ("07:30", "every 6h", or once at "2026-12-15 17:00"). Or put one --out."""
+    ("07:30", "every 6h", or once at "2026-12-15 17:00"). With --watch (a page's address or a workspace path) it
+    looks each time and casts or reminds only when that changed. Or put one --out."""
     if spell and spell not in home.spellbook.spells():
         raise typer.BadParameter(f"there is no spell named {spell}")
-    home.spellbook.forget(Fire, name) if out else save(Fire, name=name, when=when, spell=spell, health=health, remind=remind)
+    home.spellbook.forget(Fire, name) if out else save(Fire, name=name, when=when, spell=spell, health=health, remind=remind, watch=watch)
 
 
 def save(kind, **page):

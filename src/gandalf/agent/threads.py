@@ -18,7 +18,7 @@ from ..mithril.reach import reach
 
 
 @asynccontextmanager
-async def open_threads(home: Home, door: Doorkeeper):
+async def open_threads(home: Home, door: Doorkeeper, summon=None):
     """Yields ({app: MCP client}, {app: session}). A write's approval question travels the thread to
     the door. Secrets do not travel at all: the Strong Box and the Keyhole stay on this side.
     A thread connected or cut during the chat joins or leaves the first dict at once; drop(name) cuts it live."""
@@ -50,7 +50,7 @@ async def open_threads(home: Home, door: Doorkeeper):
                     Client(thread_for(home.grimoire, sessions[app.name]), elicitation_callback=ask_user))
         for card in home.threads.all():
             await join(card)
-        kit = native.Kit(home, door, join, drop, sessions, stack.push_async_callback)
+        kit = native.Kit(home, door, join, drop, sessions, stack.push_async_callback, summon, threads)
         for name in native.found():
             threads[name] = await stack.enter_async_context(Client(native.serve(name, kit)))
         try:

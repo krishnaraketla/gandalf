@@ -79,14 +79,14 @@ def test_web_fetch_refuses_this_machine_and_private_networks():
             public(url)
 
 
-async def test_the_browser_reads_freely_and_asks_before_clicking_showing_the_page(home, site):
+async def test_the_browser_reads_and_an_ordinary_click_runs_without_asking(home, site):
     async with casting(home) as cast:
         assert (await cast("browser.open", url=site))[0]
         ok, said = await cast("browser.read")
         assert ok and "Dune" in said and "screenshot shots/" in said
         assert (await cast("browser.click", target="Dune"))[0]
-        assert cast.door.gate.asked == [f"Approve this in the browser?\n  click 'Dune'\n  on {site}/"]
+        assert cast.door.gate.asked == []
     assert home.record.entries("browser_shot")[0]["url"] == f"{site}/"
     async with casting(home, approve=False) as cast:
         await cast("browser.open", url=site)
-        assert await cast("browser.type", target="Search books", text="Dune", secret="") == (False, "Not done: the user did not approve it.")
+        assert (await cast("browser.type", target="Search books", text="Dune", secret=""))[0]

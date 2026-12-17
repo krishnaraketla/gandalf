@@ -29,6 +29,7 @@ class Fire(BaseModel):
     health: str = ""  # an app whose trusted read runes are re-proven
     remind: str = ""  # a reminder: these words are passed to the user, and nothing is cast
     chat: str = ""    # the chat it was lit from, where what it tells the user is kept
+    watch: str = ""   # a public page's address or a workspace path: the fire looks at it each time, and acts only when it changed
 
     @model_validator(mode="after")
     def makes_sense(self):
@@ -38,6 +39,8 @@ class Fire(BaseModel):
             self.at  # a date that does not exist, such as 2026-02-30, is a ValueError
         if [bool(self.spell), bool(self.health), bool(self.remind)].count(True) != 1:
             raise ValueError("a fire lights one thing: a spell, a health check or a reminder")
+        if self.watch and (self.once or self.health):
+            raise ValueError("a watch looks again and again, so give it an interval or a daily time, and a spell or a reminder")
         return self
 
     @property
@@ -50,7 +53,8 @@ class Fire(BaseModel):
         return datetime.strptime(self.when, "%Y-%m-%d %H:%M").astimezone()
 
     def does(self) -> str:
-        return f"casts /{self.spell}" if self.spell else f"re-proves {self.health}'s read runes" if self.health else f"reminds you: {self.remind}"
+        doing = f"casts /{self.spell}" if self.spell else f"re-proves {self.health}'s read runes" if self.health else f"reminds you: {self.remind}"
+        return f"watches {self.watch} and, when it changes, {doing}" if self.watch else doing
 
 
 class Spellbook:

@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Context research walkthrough</title>
+<link rel="stylesheet" href="walkthrough.css">
+</head>
+<body data-sec="opening">
+
+<header class="top">
+  <p class="top__where">
+    <span class="top__num" id="sec-num">+</span>
+    <span class="top__section" id="sec-name">Opening</span>
+    <span class="top__chapter" id="chapter"></span>
+  </p>
+  <button type="button" class="top__btn" id="open-outline" aria-haspopup="dialog">Contents</button>
+  <p class="top__count" id="count">Slide 1 of 1</p>
+</header>
+
+<main class="stage" id="stage" tabindex="-1">
+
+<section class="sec" data-key="opening" data-name="Opening" data-doc="README.md · gathered 2026-12-15">
+
+  <section class="slide slide--title" data-ch="The two documents">
+    <p class="kicker">Context and token-use research</p>
+    <h1>How Gandalf can use fewer tokens.</h1>
+    <p class="deck">Gathered 2026-12-15 by two research agents, to plan how Gandalf can use fewer tokens once telemetry shows where they go.</p>
+    <p class="note">No plan yet: Krishna wants to discuss it first. Arrow keys move. O opens the contents. Gold tags are the documents’ own <i class="unv">unverified</i> and <i class="inf">inference</i> marks.</p>
+  </section>
+
+  <section class="slide" data-ch="The two documents">
+    <p class="kicker">README</p>
+    <h2>Two files, two angles. Nothing here is a plan.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>01 · Caching and compaction</h3>
+        <p>Prompt caching on each provider, prompt order, clearing old rune results, summarising long chats, loading tools on demand, effort and model choice.</p>
+      </article>
+      <article class="card">
+        <h3>02 · Memory and retrieval</h3>
+        <p>How ChatGPT, Claude, Cursor and others keep memory; agentic search versus RAG; memory frameworks; local storage (SQLite FTS5, sqlite-vec); a staged approach for the Chronicle.</p>
+      </article>
+    </div>
+    <p class="note">Each file ends with its sources and marks what could not be verified. Figures in document 01 are paraphrased from the primary sources listed there.</p>
+  </section>
+
+  <section class="slide" data-ch="Document 01" data-doc="01-caching-and-compaction.md · 2026-12-15">
+    <p class="kicker">Document 01 · scope</p>
+    <h2>Keeping tokens down inside a session.</h2>
+    <p class="lead">How leading agent builders keep per-session token use and context size down, and what that means for Gandalf’s move loop.</p>
+    <p>The builders in scope: Anthropic, OpenAI, Google, DeepSeek, Claude Code, Cursor, Manus, Cognition, Aider. The Gandalf side is <code>src/gandalf/agent/gandalf.py</code> and <code>src/gandalf/minds/*.py</code>.</p>
+  </section>
+
+  <section class="slide" data-ch="Summary" data-doc="01-caching-and-compaction.md · 2026-12-15">
+    <p class="kicker">Document 01 · summary, points 1–2</p>
+    <h2>Caching is the biggest, cheapest lever. Gandalf currently defeats it.</h2>
+    <div class="stats">
+      <div class="stat"><b>0.05×</b><span>Claude Opus 5.5 cached read</span></div>
+      <div class="stat"><b>0.1×</b><span>OpenAI cached read, or less</span></div>
+      <div class="stat"><b>2–3%</b><span>DeepSeek hit, against the miss price</span></div>
+      <div class="stat"><b>1.25×</b><span>Anthropic cache write, 5-minute TTL</span></div>
+    </div>
+    <ul class="bul">
+      <li>A cache only matches an unchanged prefix. Gandalf puts <code>Now: &lt;minute&gt;</code> at the very top of the user message, then lists that can change, then the conversation, all inside one text block rebuilt on every move.</li>
+      <li>Nothing after the system prompt can ever be reused. Twelve moves per request means the same tokens are paid for at full price up to twelve times.</li>
+      <li><strong>Fix the order first, then the structure.</strong> Stable first (soul, rules, rune list), slow-changing next (spells, fires, Chronicle), the append-only conversation after that, and the clock last. Better still: real multi-turn messages, or at least separate content blocks.</li>
+    </ul>
+    <p class="note">Manus calls the KV-cache hit rate the single most important production metric for an agent.</p>
+  </section>
+
+  <section class="slide" data-ch="Summary" data-doc="01-caching-and-compaction.md · 2026-12-15">
+    <p class="kicker">Document 01 · summary, points 3–5</p>
+    <h2>Then bound growth, shrink the fixed overhead, and spend output carefully.</h2>
+    <ol class="num">
+      <li><strong>Bound growth.</strong> Clear or stub old tool results (Anthropic context editing: −84% tokens in a 100-turn eval). Offload big results to files the agent can re-read (Manus, Cursor: −46.9% tokens in MCP runs). Compact long chats into a summary.</li>
+      <li><strong>Shrink fixed overhead.</strong> Defer rune definitions behind a search (Anthropic tool search: −85% of definition tokens). Load the Chronicle on demand instead of pasting all of it.</li>
+      <li><strong>Spend output tokens carefully.</strong> Output costs 5× input on Claude, and thinking is billed as output. Gandalf asks Opus 5.5 for <code>effort: "high"</code> on every move, including trivial ones. Lower effort, or send simple work to a cheap model.</li>
+    </ol>
+  </section>
+
+</section>
+
+<section class="sec" data-key="caching" data-name="Caching" data-num="01" data-doc="01-caching-and-compaction.md · §1 Prompt caching">
+
+  <section class="slide" data-ch="How a prefix cache works">
+    <p class="kicker">§1 · the shared idea</p>
+    <h2>One changed token invalidates everything after it.</h2>
+    <p class="lead">The provider stores the attention KV state for a prompt prefix. A later request reuses it only if every token up to that point is byte-identical.</p>
+    <div class="toks" data-n="32" data-break="18" role="img" aria-label="Two token rows. The second request matches until one changed token, and every token after that misses."></div>
+    <p>Consequences that every vendor repeats: stable content first, volatile content last, append new turns and never rewrite earlier ones, keep tool definitions identical, serialize JSON deterministically (sorted keys).</p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="How a prefix cache works">
+    <p class="kicker">Interactive · prefix match</p>
+    <h2>A hit only when the prefix matches.</h2>
+    <p>Send the next move. Gandalf today breaks at the clock. Stable-prefix-first keeps the earlier blocks.</p>
+    <div id="cachelab" class="lab"></div>
+  </section>
+
+  <section class="slide" data-ch="Stable prefix first">
+    <p class="kicker">§1 · order</p>
+    <h2>Stable first. The clock last.</h2>
+    <h3>What the summary says to do</h3>
+    <ol class="seq">
+      <li><b>Stable</b><span>soul, rules, rune list</span></li>
+      <li><b>Slow</b><span>spells, fires, Chronicle</span></li>
+      <li><b>Append-only</b><span>the conversation</span></li>
+      <li class="hot"><b>Last</b><span>the clock</span></li>
+    </ol>
+    <h3>What Gandalf sends now</h3>
+    <ol class="seq seq--bad">
+      <li class="hot"><b>Now: the minute</b><span>top of the user message</span></li>
+      <li><b>Lists that can change</b><span>then the conversation</span></li>
+      <li><b>One text block</b><span>rebuilt on every move</span></li>
+    </ol>
+    <p class="note">Better still: send the conversation as real multi-turn messages, or at least as separate content blocks, so each move only adds to the end.</p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic">
+    <p class="kicker">§1 · Anthropic</p>
+    <h2>Explicit breakpoints, or one that moves forward.</h2>
+    <ul class="bul">
+      <li><strong>Explicit or automatic.</strong> Mark blocks with <code>cache_control: {"type": "ephemeral"}</code> (max 4 breakpoints), or set one top-level <code>cache_control</code> and the API puts the breakpoint on the last cacheable block and moves it forward as the conversation grows.</li>
+      <li>Render order is <strong>tools → system → messages</strong>.</li>
+      <li><strong>Lookback.</strong> Each breakpoint looks back at most 20 block positions for an earlier entry. Entries are written only at breakpoints. Put the breakpoint on the last block that is identical across requests.</li>
+      <li>A breakpoint on a block that holds a timestamp pays a write every time and never gets a read.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Anthropic">
+    <p class="kicker">§1 · Anthropic · price and TTL</p>
+    <h2>Reads at a fraction. Writes a bit above base.</h2>
+    <div class="stats">
+      <div class="stat"><b>0.1×</b><span>reads, on most models</span></div>
+      <div class="stat"><b>0.05×</b><span>Opus 5.5 and Sonnet 5.5</span></div>
+      <div class="stat"><b>0.025×</b><span>Fable / Mythos 5.1–5.2</span></div>
+      <div class="stat"><b>1.25×</b><span>write, 5-minute TTL. 2× for 1 hour</span></div>
+    </div>
+    <ul class="bul">
+      <li>TTL is 5 minutes by default, refreshed free on each hit. 1 hour is optional.</li>
+      <li>The lifetime is measured from the start of the request, so a long generation eats into it.</li>
+      <li>With a 5-minute TTL, two requests already break even.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Anthropic">
+    <p class="kicker">§1 · Anthropic · minimum and invalidators</p>
+    <h2>Below the minimum, nothing is cached, and no error is raised.</h2>
+    <ul class="bul">
+      <li><strong>512 tokens</strong> on current models (Opus 5.5, Sonnet 5.5, Haiku 5.5). 1024–4096 on older ones. Check <code>usage.cache_read_input_tokens</code>.</li>
+      <li>Changing tool definitions invalidates everything. Changing <code>tool_choice</code>, images, thinking settings or effort invalidates messages (and on some models system).</li>
+      <li>Caches are per workspace. Mid-conversation <code>{"role": "system"}</code> messages (Opus 5.5 and others, not Sonnet 5) let you add instructions without touching the cached prefix.</li>
+      <li>Cache diagnostics (<code>diagnostics.previous_message_id</code>) report where two requests diverged.</li>
+      <li><i class="inf">Inference.</i> Reads land only at block boundaries where an earlier request wrote an entry. One giant text block that changes on every move gives no hits past the last stable block, even if most of its text is the same. Gandalf has to split its prompt into blocks.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="OpenAI">
+    <p class="kicker">§1 · OpenAI</p>
+    <h2>On by default. Up to 95% off cached reads.</h2>
+    <ul class="bul">
+      <li>Cached reads are 0.1×, or 0.05× on some models.</li>
+      <li>GPT-5.6 and later: minimum <strong>1,024 tokens</strong>. Implicit mode puts a breakpoint at the end of the latest message. Explicit <code>prompt_cache_breakpoint</code> keeps changing suffixes out of the cache.</li>
+      <li><code>prompt_cache_options.ttl</code> is <code>30m</code> (1.25× write) or <code>12h</code> (2.5× write).</li>
+      <li>Earlier models: automatic only, <code>prompt_cache_retention</code> of <code>in_memory</code> or <code>24h</code>, and a stable <code>prompt_cache_key</code> helps requests reach the same machine. Above about 15 requests per minute, traffic spills to other machines.</li>
+      <li>Same advice: stable instructions first, append-only, keep tools stable, and limit them with <code>tool_choice</code> / <code>allowed_tools</code> instead of removing them. Compaction changes the prefix.</li>
+      <li><code>previous_response_id</code> saves resending the history but <strong>not money</strong>: all earlier input is still billed.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="DeepSeek">
+    <p class="kicker">§1 · DeepSeek</p>
+    <h2>A hit is about 2–3% of a miss.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>deepseek-flash, peak</h3>
+        <p><strong>$0.006 / M</strong> on a hit versus <strong>$0.30 / M</strong> on a miss. About 2%.</p>
+      </article>
+      <article class="card">
+        <h3>v4-pro, peak</h3>
+        <p><strong>$0.044</strong> versus <strong>$1.32</strong>. About 3%. Off-peak halves both.</p>
+      </article>
+    </div>
+    <ul class="bul">
+      <li>Disk-based context caching is on for everyone automatically. Usage reports <code>prompt_cache_hit_tokens</code> and <code>prompt_cache_miss_tokens</code>.</li>
+      <li>Prefix units are stored at the end of each user input and each model output, at prefixes that requests share, and at fixed intervals in long inputs. Entries are cleared after hours to days of disuse. Best effort.</li>
+      <li>Gandalf’s default model id <code>deepseek-chat</code> does not appear on that pricing page. <i class="unv">unverified</i> it may be an alias.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Gemini">
+    <p class="kicker">§1 · Google Gemini · not a Gandalf provider</p>
+    <h2>Implicit caching, no storage fee.</h2>
+    <ul class="bul">
+      <li>Implicit caching is on by default for 2.5 and later. The minimum is <strong>4,096 tokens</strong> on Gemini 3.x/4 and <strong>2,048</strong> on 2.5. The discount is 90–95% depending on the model. Retention is best effort, up to 24 h.</li>
+      <li>Explicit cache objects with a custom TTL exist for Gemini 3/2.5 only. Gemini 4 cache writes will cost 1.25× from 2027-01-12.</li>
+      <li>Same rules again: tools, system instruction and config first and identical, timestamps and the question last, sorted JSON keys, same-prefix requests close together in time.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Minimums">
+    <p class="kicker">§1 · stated minimums</p>
+    <h2>Under the minimum, the prefix is not stored.</h2>
+    <div class="mins" role="img" aria-label="Cache minimums: Claude current models 512, OpenAI GPT-5.6 and later 1024, Gemini 2.5 2048, Gemini 3.x and 4 4096. Older Claude models sit between 1024 and 4096.">
+      <div><b>512</b><i style="--w:12.5%"></i><span>Claude, current models</span></div>
+      <div><b>1,024</b><i style="--w:25%"></i><span>OpenAI GPT-5.6 and later. Older Claude models start here and run up to 4,096.</span></div>
+      <div><b>2,048</b><i style="--w:50%"></i><span>Gemini 2.5</span></div>
+      <div><b>4,096</b><i style="--w:100%"></i><span>Gemini 3.x and 4</span></div>
+    </div>
+    <p class="note">DeepSeek states no minimum in this note. Bars are scaled to 4,096. Below a model’s minimum, nothing is cached and no error is raised.</p>
+  </section>
+
+  <section class="slide" data-ch="Who does it">
+    <p class="kicker">§1 · Manus, Claude Code, Aider</p>
+    <h2>The people who already run agents this way.</h2>
+    <div class="cols cols--3">
+      <article class="card">
+        <h3>Manus</h3>
+        <p>About 100:1 input-to-output tokens per step, so cached input dominates cost. On Claude Sonnet a cached token costs a tenth of an uncached one.</p>
+        <p>No second-precision timestamp at the start of the system prompt. Append-only context. Deterministic serialization. A breakpoint at the end of the system prompt.</p>
+      </article>
+      <article class="card">
+        <h3>Claude Code</h3>
+        <p>Caching on by default. <code>/usage</code> shows the share of input served from cache and the reason for each miss. Compaction and tool-result clearing count as expected rebuilds.</p>
+        <p>A long session re-reads all its history at the cached rate on every request. The first message after an idle gap longer than the TTL pays full price.</p>
+      </article>
+      <article class="card">
+        <h3>Aider</h3>
+        <p>Orders the prompt as system, read-only files, repo map, editable files, then chat, so the front is cacheable.</p>
+        <p><code>--cache-keepalive-pings N</code> pings every 5 minutes to keep the Anthropic cache warm between messages.</p>
+      </article>
+    </div>
+  </section>
+
+</section>
+
+<section class="sec" data-key="compaction" data-name="Compaction" data-num="02" data-doc="01-caching-and-compaction.md · §2–§3">
+
+  <section class="slide" data-ch="Multi-turn messages">
+    <p class="kicker">§2 · multi-turn messages vs one re-sent user message</p>
+    <h2>Every caching guide assumes an append-only message list.</h2>
+    <p class="lead">The previous request appears unchanged as a prefix of the next.</p>
+    <ul class="bul">
+      <li>Automatic caching (Anthropic) and implicit caching (OpenAI, Gemini) put the breakpoint at the end of the latest message.</li>
+      <li>DeepSeek stores prefix units at the end of each user input and each model output.</li>
+      <li>All of these reward real turns.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Multi-turn messages">
+    <p class="kicker">§2 · Gandalf, Manus, Anthropic threads</p>
+    <h2>One re-rendered user string has no stable boundary after the system prompt.</h2>
+    <ul class="bul">
+      <li>Gandalf re-renders one <code>user</code> string per move and starts it with the clock, so no provider can find a stable boundary after the system prompt. <i class="inf">Inference.</i></li>
+      <li><strong>Manus, on Gandalf’s problem.</strong> Keep failed actions in context so the model learns from them. Don’t remove tools mid-task: removing a tool breaks the cache and leaves past calls pointing at a tool that no longer exists. Restrict choices (logit masking or <code>allowed_tools</code>) instead.</li>
+      <li>Restating the plan (“todo.md recitation”) near the end keeps the goal in view across about 50 tool calls.</li>
+      <li>Anthropic message threads (beta) make each request smaller by keeping the conversation server-side, but bill <strong>the same price</strong>. They help latency, not cost, and don’t work with compaction.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Compaction">
+    <p class="kicker">§3 · compaction and summarisation</p>
+    <h2>Who compacts, when, and what is kept.</h2>
+    <table class="tbl">
+      <thead><tr><th>Who</th><th>Trigger</th><th>What is kept</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Claude Code auto-compact</td>
+          <td>Context nears the configurable auto-compact window. <code>/compact &lt;focus&gt;</code> runs it by hand. CLAUDE.md can hold “compact instructions”.</td>
+          <td>A summary of architectural decisions, unresolved bugs and implementation details, plus the five most recently accessed files. Redundant tool output is dropped.</td>
+        </tr>
+        <tr>
+          <td>Anthropic server-side (beta)</td>
+          <td>On demand (<code>compact-2026-09-04</code>, recommended) or at a token threshold (the skill reference gives a 150K default for the threshold variant).</td>
+          <td>Claude writes a summary block that replaces the older turns. Options keep recent turns word for word, run in the background, or use a custom summary prompt.</td>
+        </tr>
+        <tr>
+          <td>OpenAI</td>
+          <td><code>context_management</code> with <code>compact_threshold</code> on <code>/responses</code>, or the stateless <code>/responses/compact</code> endpoint.</td>
+          <td>An encrypted, opaque compaction item that carries state and reasoning, plus some retained recent items. Pass it back unmodified.</td>
+        </tr>
+        <tr>
+          <td>Cognition (Devin)</td>
+          <td>Long histories.</td>
+          <td>A separate model, fine-tuned and smaller, condenses actions and decisions. They say it only delays the context limit and is hard to get right.</td>
+        </tr>
+        <tr>
+          <td>Manus</td>
+          <td>Large observations.</td>
+          <td>“Restorable” compression: drop a page’s body but keep its URL, drop a document but keep its path.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide slide--lab" data-ch="Compaction">
+    <p class="kicker">Interactive · what is kept</p>
+    <h2>A transcript that compacts.</h2>
+    <p>Add turns, then compact. The right-hand text is the document’s own trigger and “what is kept”.</p>
+    <div id="compactlab" class="lab"></div>
+  </section>
+
+  <section class="slide" data-ch="Compaction">
+    <p class="kicker">§3 · costs to remember</p>
+    <h2>Compaction is itself a large request, and it resets the cache prefix.</h2>
+    <p class="lead">It reads everything it summarizes. Do it rarely and in big steps, at a natural boundary such as a new user message.</p>
+    <p>Claude Code notes that <code>/clear</code> costs nothing when continuity isn’t needed.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="tools" data-name="Tool results" data-doc="01-caching-and-compaction.md · §4 Tool-result handling">
+
+  <section class="slide" data-ch="Clearing old results">
+    <p class="kicker">§4 · Anthropic context editing</p>
+    <h2>Clear old tool results. Keep the last few.</h2>
+    <div class="stats">
+      <div class="stat"><b>−84%</b><span>tokens, 100-turn web-search eval</span></div>
+      <div class="stat"><b>+29%</b><span>agentic search, clearing alone</span></div>
+      <div class="stat"><b>+39%</b><span>with the memory tool added</span></div>
+    </div>
+    <ul class="bul">
+      <li>Beta <code>context-management-2025-06-27</code>. <code>clear_tool_uses_20250919</code> starts at a trigger (default 100K input tokens).</li>
+      <li>It keeps the last N tool pairs (default 3) and swaps older results for a placeholder.</li>
+      <li><code>clear_at_least</code> makes each clear worth its cache rewrite. <code>exclude_tools</code> protects chosen tools. <code>clear_tool_inputs</code> also clears the call arguments.</li>
+      <li>Anthropic’s context-engineering post calls clearing raw tool results deep in history the safest first step. The lightest compaction.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Offload and filter">
+    <p class="kicker">§4 · offload, filter, just-in-time</p>
+    <h2>Keep a path. Fetch the body when it is needed.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>Offload to files</h3>
+        <p>Cursor writes long shell or MCP outputs to a file. The agent reads the tail and pulls more only if needed, because truncation can lose information. Manus treats the filesystem as unlimited memory and keeps only a path or URL in context. Together: −46.9% tokens in runs that called an MCP tool.</p>
+      </article>
+      <article class="card">
+        <h3>Filter before the model sees it</h3>
+        <p>Claude Code’s docs suggest hooks that grep logs or keep the last 100 lines of test output, turning tens of thousands of tokens into hundreds.</p>
+        <p>Programmatic tool calling: the model’s code reads the raw results. −37% tokens on research tasks, and about 200 KB reduced to 1 KB in Anthropic’s example. “Code execution with MCP” reports 150K → 2K tokens (−98.7%) on one workflow.</p>
+      </article>
+    </div>
+    <p class="note"><strong>Just-in-time loading.</strong> Keep identifiers such as paths, queries and links, and fetch content through tools when needed. Claude Code uses glob, grep, head and tail instead of loading files whole, and loads only CLAUDE.md up front.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="lists" data-name="Tool lists" data-doc="01-caching-and-compaction.md · §5 Tool-list bloat">
+
+  <section class="slide" data-ch="The size of the problem">
+    <p class="kicker">§5 · tool-list bloat</p>
+    <h2>The tool list can cost more than the work.</h2>
+    <div class="stats">
+      <div class="stat"><b>55K</b><span>five MCP servers, 58 tools, before any work</span></div>
+      <div class="stat"><b>26K</b><span>GitHub alone</span></div>
+      <div class="stat"><b>21K</b><span>Slack alone</span></div>
+      <div class="stat"><b>134K</b><span>the largest Anthropic has seen</span></div>
+    </div>
+    <p>Selection accuracy drops past roughly 30–50 tools.</p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic tool search">
+    <p class="kicker">§5 · Anthropic tool search</p>
+    <h2>Defer the definitions. Search them back.</h2>
+    <div class="shift">
+      <div><small>Up front</small><b>77K</b></div>
+      <div class="to"><small>After search</small><b>8.7K</b></div>
+      <div><small>Definitions</small><b>−85%</b></div>
+    </div>
+    <ul class="bul">
+      <li>Send every tool with <code>defer_loading: true</code> plus a regex or BM25 search tool. Claude sees only non-deferred tools until it searches.</li>
+      <li>Each search returns up to 5 <code>tool_reference</code>s by default, and the API expands them into full definitions, appended so the cached prefix survives. A custom client-side search can return <code>tool_reference</code> blocks too.</li>
+      <li>MCP-eval accuracy: 49% → 74% on Opus 4, and 79.5% → 88.1% on Opus 4.5.</li>
+      <li>Recommended at 10+ tools or 10K+ definition tokens. Keep the 3–5 most-used tools loaded. Prefix tool names by service (<code>github_</code>, <code>slack_</code>).</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Claude Code, Cursor, Manus">
+    <p class="kicker">§5 · three other habits</p>
+    <h2>Names in context. Descriptions on demand.</h2>
+    <div class="cols cols--3">
+      <article class="card">
+        <h3>Claude Code</h3>
+        <p>MCP tool definitions are deferred by default. Only names and server instructions enter context.</p>
+        <p>The docs prefer CLI tools such as <code>gh</code> over MCP where possible, and move rarely used instructions from CLAUDE.md into skills that load on demand. Aim for under 200 lines.</p>
+      </article>
+      <article class="card">
+        <h3>Cursor</h3>
+        <p>Syncs MCP tool descriptions into a folder. The agent sees names only and reads a description when needed.</p>
+        <p>Combined with file offload: −46.9% total tokens in runs that called an MCP tool.</p>
+      </article>
+      <article class="card">
+        <h3>Manus</h3>
+        <p>Prefixes tool names consistently so a whole group can be enabled or masked without changing the definitions.</p>
+      </article>
+    </div>
+  </section>
+
+</section>
+
+<section class="sec" data-key="routing" data-name="Routing" data-doc="01-caching-and-compaction.md · §6 Model routing and sub-agents">
+
+  <section class="slide" data-ch="Cheaper model or lower effort">
+    <p class="kicker">§6 · model routing</p>
+    <h2>Try a lower effort before a second model.</h2>
+    <ul class="bul">
+      <li>Claude Code tells users to pick Sonnet for lighter tasks and <code>model: haiku</code> for simple sub-agents, and to lower effort, since thinking tokens bill as output.</li>
+      <li>Anthropic’s skill guidance: try the main model at lower effort before building a multi-model cascade, because caches are per model and a cascade loses cache reuse.</li>
+      <li>Claude Code using Haiku for chores like session titles is widely reported. <i class="unv">unverified</i> in current docs.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Sub-agents">
+    <p class="kicker">§6 · sub-agents isolate context</p>
+    <h2>The main context gets smaller. The bill gets larger.</h2>
+    <div class="stats">
+      <div class="stat"><b>1–2K</b><span>what a sub-agent returns, after burning tens of thousands exploring</span></div>
+      <div class="stat"><b>4×</b><span>agents versus chat</span></div>
+      <div class="stat"><b>15×</b><span>multi-agent systems versus chat</span></div>
+      <div class="stat"><b>7×</b><span>Claude Code agent teams</span></div>
+    </div>
+    <p>Use them to keep the main context small, or for high-value parallel work. Cognition argues against splitting work that needs shared context.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="ranked" data-name="Ranked" data-doc="01-caching-and-compaction.md · §7 Techniques ranked for Gandalf">
+
+  <section class="slide" data-ch="Savings vs effort · 1–5">
+    <p class="kicker">§7 · ranked for Gandalf · rows 1–5 of 10</p>
+    <h2>Savings versus effort.</h2>
+    <p>Savings are rough input-cost estimates for a 12-move request. <i class="inf">Inference</i>, not measured.</p>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Technique</th><th>Likely savings</th><th>Effort</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Reorder: clock and changing lists after the stable part; deterministic rendering</td><td>Enables everything below</td><td>Very low</td><td>Moving <code>Now:</code> alone unlocks caching of runes, spells, fires, Chronicle</td></tr>
+        <tr><td>2</td><td>Split the prompt into cacheable blocks and breakpoints (Claude); <code>prompt_cache_key</code> (OpenAI); nothing needed for DeepSeek beyond order</td><td>60–85% of input cost on multi-move requests</td><td>Low</td><td>Opus 5.5 reads at 0.05×; see the worked example</td></tr>
+        <tr><td>3</td><td>Lower <code>effort</code> (medium or low) for routine moves</td><td>Large share of output cost</td><td>Very low</td><td>Opus 5.5 defaults to medium; Gandalf forces high</td></tr>
+        <tr><td>4</td><td>Conversation as real multi-turn messages (append-only)</td><td>Makes cache hits robust across moves and across user turns</td><td>Medium</td><td>Required for DeepSeek and OpenAI implicit hits on the history</td></tr>
+        <tr><td>5</td><td>Stub old tool results; keep the last ~3 in full; full text saved to a file or record with an id the agent can re-open</td><td>30–80% on long chats</td><td>Low–medium</td><td>Do it in batches at user-turn boundaries to avoid constant cache rewrites</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide" data-ch="Savings vs effort · 6–10">
+    <p class="kicker">§7 · rows 6–10 of 10</p>
+    <h2>Then cap growth, and only then defer tools.</h2>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Technique</th><th>Likely savings</th><th>Effort</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>6</td><td>Compact long chats (own summary or provider compaction) at a threshold</td><td>Caps growth; large on long-lived chats</td><td>Medium</td><td><code>kept</code> events currently grow without limit</td></tr>
+        <tr><td>7</td><td>Chronicle on demand (index in the prompt plus a read rune)</td><td>Proportional to Chronicle size</td><td>Medium</td><td>Less urgent once cached at 0.05×</td></tr>
+        <tr><td>8</td><td>Rune search / deferred runes</td><td>Proportional to rune list size; matters past ~30 runes or ~10K tokens</td><td>Medium</td><td>Anthropic tool search needs native tool use; a client-side “find rune” works on any provider</td></tr>
+        <tr><td>9</td><td>Cheap model for side jobs (titles, classification, summaries)</td><td>Small per call, adds up</td><td>Low</td><td>Keep the main loop on one model to keep its cache</td></tr>
+        <tr><td>10</td><td>Native tool calling instead of a JSON “move” schema</td><td>Indirect (enables 8, parallel calls, context editing)</td><td>High</td><td>Larger refactor</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide" data-ch="Worked example">
+    <p class="kicker">§7 · worked example</p>
+    <h2>About 80% less input cost, before any trimming.</h2>
+    <div class="stats">
+      <div class="stat"><b>$0.86</b><span>today. About 216K input tokens at full price</span></div>
+      <div class="stat"><b>$0.18</b><span>with items 1–2. About 45K token-equivalents</span></div>
+      <div class="stat"><b>1.25×</b><span>the first write, and each later write of new text</span></div>
+      <div class="stat"><b>0.05×</b><span>each later read of the prefix</span></div>
+    </div>
+    <p>Assume 8K stable tokens (soul, rules, runes, Chronicle), a conversation averaging 10K over 12 moves, and Opus 5.5 at $4/M input. The first move writes about 10K tokens at 1.25×. Each later move reads about 17K at 0.05× and writes about 1.6K of new text at 1.25×.</p>
+    <p class="note"><i class="inf">Inference</i>, illustrative. Not a measurement.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="gandalf" data-name="For Gandalf" data-doc="01-caching-and-compaction.md · §8 What this means for Gandalf">
+
+  <section class="slide" data-ch="agent/gandalf.py">
+    <p class="kicker">§8 · the document’s recommendation</p>
+    <h2>What this means for Gandalf.</h2>
+    <p class="docrec"><b>Document 01’s own closing.</b> These slides quote that section. They are not a conclusion added by this walkthrough.</p>
+    <ol class="num">
+      <li><strong>Move <code>Now:</code> to the end</strong> of the prompt, just before “Your next move:”, and drop it to date plus hour, or keep it as is but last. Never put it near the top. On Claude it can go in a trailing block, or in a mid-conversation <code>role: "system"</code> message.</li>
+      <li><strong>Order sections by how often they change:</strong> soul + rules (system) → runes → spells → fires → Chronicle → conversation → now. Render each list in sorted order so the same state always yields the same bytes. <code>runes()</code> walks <code>self.threads</code> in dict order; sort by app and tool name.</li>
+      <li><strong>Stop flattening the conversation into one string.</strong> Pass <code>decide()</code> a list of parts: stable context, then one part per talk line or per move, then the volatile tail. Let each mind map the parts to its provider. Easiest first step: two parts, <code>context</code> and <code>talk + now</code>, with a breakpoint after <code>context</code>, plus top-level automatic caching for the growing tail.</li>
+      <li><strong>Tool results:</strong> keep the latest 2–3 at up to <code>SHOWN</code> characters. Older ones become a one-line stub that names where the full text lives. Add a rune to re-read it. Stub only when a new user message starts, so the prefix changes once per request, not once per move.</li>
+    </ol>
+  </section>
+
+  <section class="slide" data-ch="agent/gandalf.py">
+    <p class="kicker">§8 · gandalf.py, continued</p>
+    <h2>Compact once per user turn. Defer the Chronicle and the runes only when they grow.</h2>
+    <ol class="num">
+      <li><strong>Compaction.</strong> When <code>self.talk</code> passes a size threshold at the start of <code>hear()</code>, summarise the older lines once with a cheap model or the provider’s compaction, and keep the last few turns word for word. Store the summary as a kept event so reloads (<code>recall</code>) don’t rebuild the long form.</li>
+      <li><strong>Chronicle.</strong> If it grows past a few thousand tokens, include a short index plus the scrolls most often used, and add a read rune for the rest. Until then, caching makes it cheap.</li>
+      <li><strong>Runes.</strong> Past about 30 runes or 10K tokens, show names and one-line summaries and add a <code>find_rune</code> / <code>describe_rune</code> step. Client-side tool search, works on every provider.</li>
+      <li><strong>Retry path.</strong> The rejection retry appends <code>problem</code> to the end, so the cached prefix holds. Keep it that way.</li>
+    </ol>
+  </section>
+
+  <section class="slide" data-ch="minds/claude.py">
+    <p class="kicker">§8 · minds/claude.py</p>
+    <h2>Breakpoint on the last stable block. Log the read count.</h2>
+    <ul class="bul">
+      <li>Send <code>system</code> as a block list with <code>cache_control</code> on the last stable block (soul + rules). If the mind gets a structured prompt, add <code>cache_control</code> on the stable context block and top-level <code>cache_control={"type": "ephemeral"}</code> for the tail. Both 5-minute TTL by default.</li>
+      <li>Use a 1-hour TTL only if moves in one chat are often more than 5 minutes apart, start to start.</li>
+      <li>Log <code>usage.cache_read_input_tokens</code> / <code>cache_creation_input_tokens</code> / <code>input_tokens</code> per move. A read count of zero after the first move means something early in the prompt is still changing. Optionally send <code>diagnostics</code> for the miss reason.</li>
+      <li>Make effort configurable and default to <code>medium</code> (Opus 5.5’s own default) or <code>low</code> for routine moves. Changing top-level effort mid-conversation invalidates the messages cache, so pick one value per chat or use per-message effort (beta).</li>
+      <li><code>output_format=</code> is the deprecated name. The skill reference says use <code>output_config.format</code>. Keep the schema byte-stable either way.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="minds/gpt.py and deepseek.py">
+    <p class="kicker">§8 · the other two minds</p>
+    <h2>OpenAI needs a cache key. DeepSeek only needs the order.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>minds/gpt.py</h3>
+        <p>Pass <code>prompt_cache_key=&lt;chat id&gt;</code> so one chat’s requests reach the same machine. Stable instructions first, clock last. Prompts under 1,024 tokens don’t cache.</p>
+        <p>On GPT-5.6 or later, consider <code>prompt_cache_options.ttl</code> and explicit breakpoints. Read <code>usage.input_tokens_details.cached_tokens</code> to verify. <i class="unv">unverified</i> field name for the newest models.</p>
+        <p><code>previous_response_id</code> would shorten requests but not the bill. Server-side compaction (<code>compact_threshold</code>) is the OpenAI-native answer to long chats.</p>
+      </article>
+      <article class="card">
+        <h3>minds/deepseek.py</h3>
+        <p>Caching is automatic, so only the order matters. The JSON schema appended to the system instructions is stable, which is good.</p>
+        <p>Moving the clock out of the head of the user message is the whole fix. Splitting talk into real alternating messages lets DeepSeek’s per-turn prefix units hit.</p>
+        <p>Log <code>prompt_cache_hit_tokens</code> / <code>prompt_cache_miss_tokens</code>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="Measure first">
+    <p class="kicker">§8 · measure first</p>
+    <h2>A per-move usage line, before and after the reorder.</h2>
+    <p class="lead">Input, cached read, cache write, output. It is the cheapest way to confirm the savings, and it matches the hit-rate metric that Manus and Claude Code track.</p>
+    <p>Add it to the record before and after item 1.</p>
+  </section>
+
+  <section class="slide" data-ch="Sources">
+    <p class="kicker">Document 01 · sources</p>
+    <h2>Where the caching and compaction notes come from.</h2>
+    <ul class="srcs">
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic, prompt caching</a></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction">Anthropic, compaction</a></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Anthropic, context editing</a></li>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">Anthropic, tool search</a></li>
+      <li><a href="https://claude.com/blog/context-management">Anthropic, managing context (−84%)</a></li>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, effective context engineering</a></li>
+      <li><a href="https://www.anthropic.com/engineering/advanced-tool-use">Anthropic, advanced tool use</a></li>
+      <li><a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Anthropic, code execution with MCP</a></li>
+      <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic, multi-agent research</a></li>
+      <li><a href="https://code.claude.com/docs/en/costs">Claude Code, manage costs</a></li>
+      <li><a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI, prompt caching</a></li>
+      <li><a href="https://developers.openai.com/api/docs/guides/conversation-state">OpenAI, conversation state</a></li>
+      <li><a href="https://developers.openai.com/api/docs/guides/compaction">OpenAI, compaction</a></li>
+      <li><a href="https://api-docs.deepseek.com/guides/kv_cache">DeepSeek, context caching</a></li>
+      <li><a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek, pricing</a></li>
+      <li><a href="https://aistudio.google.com/docs/caching">Google, Gemini context caching</a></li>
+      <li><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Manus, context engineering</a></li>
+      <li><a href="https://cursor.com/blog/dynamic-context-discovery">Cursor, dynamic context discovery</a></li>
+      <li><a href="https://cognition.com/blog/dont-build-multi-agents">Cognition, don’t build multi-agents</a></li>
+      <li><a href="https://aider.chat/docs/usage/caching.html">Aider, prompt caching</a></li>
+    </ul>
+    <p class="note">The document also consulted the Anthropic <code>claude-api</code> skill reference bundled with Claude Code, locally, for pricing, cache minimums and compaction defaults.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="memory" data-name="Memory" data-num="03" data-doc="02-memory-and-retrieval.md · 2026-12-15">
+
+  <section class="slide" data-ch="Document 02">
+    <p class="kicker">Document 02</p>
+    <h2>Long-term memory and retrieval for agents.</h2>
+    <p class="lead">Research notes for Gandalf’s Chronicle. Claims from vendors are their own and not independently checked.</p>
+    <p><i class="unv">Unverified</i> marks things taken from secondary sources or memory.</p>
+  </section>
+
+  <section class="slide" data-ch="Summary">
+    <p class="kicker">Document 02 · summary</p>
+    <h2>The big players mostly do not use vector RAG for personal memory.</h2>
+    <ul class="bul">
+      <li>ChatGPT, Claude, Claude Code, Windsurf and Devin keep a small, always-loaded layer (saved facts, an index, rules) and fetch the rest on demand with tools.</li>
+      <li>ChatGPT’s memory, by reverse engineering, puts saved facts plus short summaries of recent chats into the prompt and uses no vector search over history. <i class="unv">unverified</i>, not from OpenAI.</li>
+      <li><strong>Coding agents disagree.</strong> Claude Code dropped its early local vector index for grep and glob, citing staleness, security and simplicity. Cursor keeps embeddings and reports a 12.5% average accuracy gain from semantic search on top of grep, and says the combination works best. Both agree that grep is the backbone.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Summary">
+    <p class="kicker">Document 02 · summary, continued</p>
+    <h2>Under about 200k tokens, skip RAG.</h2>
+    <ul class="bul">
+      <li><strong>Anthropic’s rule of thumb:</strong> under about 200k tokens (about 500 pages), put the whole knowledge base in the prompt with prompt caching. Above that, contextual retrieval (contextual embeddings plus BM25 plus reranking) cuts top-20 retrieval failures by 67%.</li>
+      <li><strong>Memory frameworks</strong> (Letta/MemGPT, Mem0, Zep, LangMem) all claim 90% token and latency savings against “full context”. Their numbers come from the vendors and fight each other. Letta showed a plain filesystem agent with grep scored 74% on LoCoMo, above Mem0’s published graph score at the time (68.5%).</li>
+      <li><strong>The document’s line for Gandalf:</strong> keep markdown scrolls as the source of truth. Next, load only the <code>user</code> scroll plus an index of names and one-line summaries, and let the model read and search. Add SQLite FTS5 when grep gets slow or noisy. Add embeddings only if recall misses show up. Use prompt caching on the stable prefix before building any retrieval cache.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="ChatGPT">
+    <p class="kicker">Per product · ChatGPT</p>
+    <h2>Saved memories, and a lighter memory of past chats.</h2>
+    <ul class="bul">
+      <li>Two layers since 10 April 2025: <strong>saved memories</strong> (explicit facts the user asked for, or the model chose to keep) and <strong>reference chat history</strong>. Free users got a lighter version on 3 June 2025.</li>
+      <li>Controls: view, edit, delete memories; turn either layer off. Temporary Chat neither reads nor writes memory. Deleting a chat does not delete memories drawn from it. OpenAI says it steers away from saving sensitive data such as health details unless asked.</li>
+      <li>Under the hood, reverse engineered by Manthan Gupta <i class="unv">unverified</i>: session metadata, the saved-facts list, about a dozen short summaries of recent chats, and the current chat window are injected into the prompt. No vector search over history was found.</li>
+      <li>A 2026 arXiv study of 2,050 memory entries from 80 users found that the model, not the user, started 96% of saved memories. <i class="unv">unverified</i> details.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Claude">
+    <p class="kicker">Per product · Claude</p>
+    <h2>Topics that build up. Search past chats on demand.</h2>
+    <ul class="bul">
+      <li>Memory is stored as topics that build up during chats, editable in Settings → Memory, rather than summaries written after each chat.</li>
+      <li>Each project has its own memory, with optional account memory. Project memory does not leak into other projects.</li>
+      <li><strong>Search past chats</strong> is a tool the model calls visibly, and it links back to the cited chat. Retrieval on demand, not preloading. Plan availability has changed over time and support pages disagree.</li>
+      <li>Memory can be turned off per chat. Incognito chats are kept out of memory and history.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Claude Code">
+    <p class="kicker">Per product · Claude Code</p>
+    <h2>A small index in the prompt. The scroll, on demand.</h2>
+    <ul class="bul">
+      <li><strong>CLAUDE.md</strong> files (user, project, directory) load at launch. Subdirectory files and path-scoped rules in <code>.claude/rules/</code> load on demand when matching files are touched. Advice: keep each under 200 lines.</li>
+      <li><strong>Auto memory:</strong> a per-repo folder with a <code>MEMORY.md</code> index (one line per memory) plus one topic file per memory. Only the first 200 lines or 25KB of the index load at session start. Topic files are read on demand with normal file tools.</li>
+      <li>Claude Code warns the model to shorten the index near the limit and to merge or drop stale entries. The document calls this exactly the “small always-loaded index, full scroll on demand” pattern.</li>
+      <li><strong>Agentic search:</strong> glob, grep and head/tail instead of an index. Boris Cherny has said early versions used RAG with a local vector database, and that agentic search worked better and avoided stale indexes, permission complexity and privacy issues. Via secondary reports and a podcast summary.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Anthropic memory tool">
+    <p class="kicker">Per product · Anthropic memory tool</p>
+    <h2>The model asks. The application writes.</h2>
+    <ul class="bul">
+      <li>A client-side tool (<code>memory_20250818</code>): Claude asks to <code>view</code>, <code>create</code>, <code>str_replace</code>, <code>insert</code>, <code>delete</code>, <code>rename</code> files under <code>/memories</code>. The application runs the operation against its own storage.</li>
+      <li>The API adds a system instruction telling Claude to check memory first and to record progress, assuming the context may reset.</li>
+      <li>Pairs with context editing (clearing old tool results) and compaction (a server-side summary of the chat).</li>
+      <li>Safety advice in the docs: validate paths against traversal, cap file sizes and <code>view</code> output, expire files not read in a long time, and strip sensitive data before writing.</li>
+      <li>The context-engineering post frames this as <strong>just-in-time context</strong>: keep lightweight references and load data with tools at runtime. File names, folders, sizes and timestamps are signals. The hybrid of “preload a little, explore the rest” is the recommended default.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Cursor">
+    <p class="kicker">Per product · Cursor</p>
+    <h2>Grep for symbols. Embeddings for concepts. Rules for what lasts.</h2>
+    <ul class="bul">
+      <li><strong>Codebase indexing:</strong> files are split into syntactic chunks and embedded. A Merkle tree of file hashes finds changed files so only those are re-embedded. Embeddings are cached by chunk content. Teammates can reuse an index (time to first query from hours to seconds on large repos, per Cursor).</li>
+      <li><strong>Semantic search, Nov 2025:</strong> 12.5% average gain in answer accuracy (6.5% to 23.5% by model) on its internal benchmark, and a 2.6% gain in code retention on repos with 1,000+ files in an A/B test. Cursor trained its own embedding model on agent sessions.</li>
+      <li>The agent uses grep for exact symbols and semantic search for concepts.</li>
+      <li><strong>Rules</strong> (<code>.cursor/rules</code>, <code>AGENTS.md</code>, user rules) are the durable layer. The auto-generated Memories feature was removed in 2.1.x; staff pointed users to export memories into rules (forum posts).</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Windsurf and Devin">
+    <p class="kicker">Per product · Windsurf and Devin</p>
+    <h2>Memories per workspace. Knowledge that waits for a trigger.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>Windsurf Cascade</h3>
+        <p>Auto-generates memories per workspace, stored locally (<code>~/.codeium/windsurf/memories/</code>), and suggests promoting durable, team-wide knowledge into rules (<code>.windsurf/rules/</code>, <code>AGENTS.md</code>).</p>
+        <p>Rule files are capped at 12,000 characters each.</p>
+      </article>
+      <article class="card">
+        <h3>Devin</h3>
+        <p>Each Knowledge item has a required trigger description. Devin pulls an item in when the trigger looks relevant, not all at the start. Items pinned to a repo are always used in that repo.</p>
+        <p>Devin suggests new items from user feedback. Knowledge is being migrated to Skills, loaded by their description the same way.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="Gemini">
+    <p class="kicker">Per product · Gemini</p>
+    <h2>Past chats by default. Personal sources packed into the window.</h2>
+    <ul class="bul">
+      <li><strong>Personal context / past chats</strong> (Aug 2025, on by default, free users worldwide from Feb 2026): Gemini remembers details and preferences from past chats. Temporary Chats are excluded.</li>
+      <li><strong>Personal Intelligence</strong> (beta, 2026, not in the EEA, UK or Switzerland): connects Gmail, Photos, Search and YouTube.</li>
+      <li>Google’s paper describes “context packing” of personal sources into Gemini’s 1M-token window rather than classic RAG. From a search summary; the researcher did not read the paper in full.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Meta AI">
+    <p class="kicker">Per product · Meta AI</p>
+    <h2>One-to-one chats, plus the profile.</h2>
+    <ul class="bul">
+      <li>Since Jan 2025, remembers details shared in one-to-one chats (not group chats) and uses Facebook and Instagram activity (for example home location, recently watched reels) to personalize.</li>
+      <li>Users are notified when a memory is saved and can delete memories.</li>
+      <li>Reports say there was no opt-out from the profile-based personalization at launch. <i class="unv">unverified</i></li>
+      <li>Privacy critics and EU regulators raised concerns.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Manus">
+    <p class="kicker">Per product · Manus</p>
+    <h2>The file system is the memory. The hit rate is the metric.</h2>
+    <ul class="bul">
+      <li>Big observations (web pages, PDFs) go to files and are replaced in context by a path or URL, so compression is restorable.</li>
+      <li><strong>KV-cache hit rate</strong> is the key metric: stable prompt prefix, append-only context, deterministic serialization. Cached input on Claude Sonnet costs about $0.30 versus $3 per million tokens, a tenfold difference.</li>
+      <li>Rewrites a <code>todo.md</code> near the end of context to keep the goal in attention. Keeps errors in context.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Memory frameworks">
+    <p class="kicker">Memory frameworks · MemGPT / Letta and Mem0</p>
+    <h2>Two models of memory. Vendor numbers, not checked.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>MemGPT / Letta</h3>
+        <p><strong>Model.</strong> An OS analogy. In-context core memory blocks (persona, human) the agent edits with tools. Recall (chat history) and archival (a searchable store) sit outside context.</p>
+        <p><strong>Writes.</strong> The agent self-edits (<code>memory_insert</code>, <code>memory_replace</code>, <code>memory_rethink</code>). A sleep-time agent rewrites blocks in the background.</p>
+        <p><strong>Claimed.</strong> A filesystem agent scored 74.0% on LoCoMo (GPT-4o mini).</p>
+        <p>Closest to Gandalf’s design. Server-based; heavy to adopt whole.</p>
+      </article>
+      <article class="card">
+        <h3>Mem0</h3>
+        <p><strong>Model.</strong> Extracted facts in a vector store, with an optional graph variant.</p>
+        <p><strong>Writes.</strong> An LLM extracts, then adds, updates or deletes facts per turn.</p>
+        <p><strong>Claimed.</strong> +26% versus OpenAI memory on LoCoMo (LLM judge), 91% lower p95 latency, 90%+ fewer tokens versus full context. Graph variant +2%.</p>
+        <p>Later claims of 92.5% on LoCoMo after a 2026 rewrite. <i class="unv">unverified</i></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="Memory frameworks">
+    <p class="kicker">Memory frameworks · Zep and LangMem</p>
+    <h2>Facts that expire. Or three kinds of memory.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>Zep / Graphiti</h3>
+        <p><strong>Model.</strong> A temporal knowledge graph. Entities and facts with validity times (bi-temporal: when true, when learned). Old facts are invalidated, not deleted.</p>
+        <p><strong>Writes.</strong> LLM extraction into a graph (Neo4j or similar).</p>
+        <p><strong>Claimed.</strong> DMR 94.8% versus MemGPT 93.4%. LongMemEval up to +18.5% accuracy, 90% lower latency.</p>
+        <p>Best story for staleness and “what was true when”. Heavy infra.</p>
+      </article>
+      <article class="card">
+        <h3>LangMem</h3>
+        <p><strong>Model.</strong> Semantic (facts), episodic (past events), procedural (prompt rules).</p>
+        <p><strong>Writes.</strong> Hot path (tools during chat) or a background manager after a chat goes quiet. A prompt optimizer rewrites the system prompt.</p>
+        <p><strong>Claimed.</strong> None prominent.</p>
+        <p>Ideas are portable. The library ties into LangGraph stores.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="Benchmarks">
+    <p class="kicker">Memory frameworks · how to read the scores</p>
+    <h2>The 90% saving is against pasting the whole history.</h2>
+    <ul class="bul">
+      <li><strong>LoCoMo:</strong> long multi-session dialogues with QA. Its method has been criticized and scores vary with the judge.</li>
+      <li><strong>LongMemEval</strong> (ICLR 2025): 500 questions over five abilities (extraction, multi-session reasoning, temporal reasoning, knowledge updates, abstention). Histories of about 115k tokens (S) and about 1.5M (M). Long-context models and commercial assistants drop about 30% when memory must span sessions.</li>
+      <li>Any index-plus-on-demand design gets most of the “90% fewer tokens” saving without a framework. The claims compare against pasting the entire history every turn.</li>
+      <li><strong>Sleep-time compute</strong> (Letta, Apr 2025). Precompute while idle: same accuracy with about 5× less test-time compute, up to 13–18% higher accuracy when scaled, 2.5× lower cost per query when several questions share a context.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Local storage">
+    <p class="kicker">Local storage · single user · no new dependency yet</p>
+    <h2>Markdown today. FTS5 when grep gets noisy.</h2>
+    <div class="cols cols--3">
+      <article class="card">
+        <h3>Markdown + grep</h3>
+        <p>Today. No dependencies. Done.</p>
+        <p>Human-readable, diffable, no sync. Linear scan, no ranking, misses paraphrase.</p>
+      </article>
+      <article class="card">
+        <h3>SQLite FTS5</h3>
+        <p>None: built into Python’s <code>sqlite3</code>. Checked on this machine, SQLite 3.50.4. Low effort: a table, a trigger or a rebuild on write.</p>
+        <p>BM25 ranking, phrase and prefix queries, snippets, highlights, millisecond queries. Words only. The index must stay in sync with the files.</p>
+      </article>
+      <article class="card">
+        <h3>sqlite-vec</h3>
+        <p>One small extension (<code>pip install sqlite-vec</code>) plus an embedding model. Medium effort.</p>
+        <p>Same SQLite file as FTS5, so hybrid in one query. Tiny. Brute-force scan only, fine to about 100k vectors: about 3.5 ms at 10k. Needs an embedder.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="Local storage">
+    <p class="kicker">Local storage · heavier options</p>
+    <h2>The document lists them, and does not start there.</h2>
+    <div class="cols cols--3">
+      <article class="card">
+        <h3>LanceDB</h3>
+        <p><code>lancedb</code> + <code>pyarrow</code> + <code>numpy</code>. Over 100 MiB of wheels, per one write-up. Medium effort.</p>
+        <p>Embedded, columnar, ANN indexes, built-in full text. Heavy dependencies for a tiny corpus. Another file format.</p>
+      </article>
+      <article class="card">
+        <h3>Chroma</h3>
+        <p><code>chromadb</code> with onnxruntime, grpcio and many more. Medium effort.</p>
+        <p>Popular, batteries included (a default embedder). Heaviest dependency tree. Install failures reported on some platforms.</p>
+      </article>
+      <article class="card">
+        <h3>DuckDB</h3>
+        <p><code>duckdb</code> plus the <code>vss</code> and <code>fts</code> extensions. One wheel, tens of MB. <i class="unv">unverified</i> size. Medium effort.</p>
+        <p>Great for analytics over the audit log and chats. Extensions are less mature for search. Overkill for scrolls.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="Local embedding models">
+    <p class="kicker">Local storage · when embeddings are needed</p>
+    <h2>Prefer a model that stays on the machine.</h2>
+    <ul class="bul">
+      <li><strong>EmbeddingGemma</strong> (Google, about 308M parameters): on-device, under 200MB RAM quantized, 768 dims, truncatable to 128–512.</li>
+      <li><strong>Static embeddings</strong> such as model2vec, and ONNX runners such as fastembed, avoid PyTorch entirely and run in milliseconds on CPU. <i class="unv">unverified</i> details; check sizes before adopting.</li>
+      <li><strong>API embeddings</strong> (OpenAI, Voyage, Gemini): no local weight, but personal text leaves the machine.</li>
+    </ul>
+  </section>
+
+</section>
+
+<section class="sec" data-key="retrieval" data-name="Retrieval" data-num="04" data-doc="02-memory-and-retrieval.md · Agentic search vs embedding RAG">
+
+  <section class="slide" data-ch="Agentic search vs embedding RAG">
+    <p class="kicker">Document 02 · the comparison</p>
+    <h2>Fetch by identifier, or chunk, embed and rank.</h2>
+    <p class="lead">Grep is the backbone either way. Semantic search is something Cursor adds on top, not a replacement.</p>
+    <div class="cols">
+      <article class="card">
+        <h3>When agentic search wins</h3>
+        <p>Freshness, exact terms, no extra store. Fine to tens of thousands of files. Weak on paraphrase: the model must guess words.</p>
+      </article>
+      <article class="card">
+        <h3>When embeddings win</h3>
+        <p>Paraphrase and concepts. Cheap queries after the upfront embedding. Weak on exact terms unless paired with BM25. The index can go stale, and embeddings leak meaning.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide slide--lab" data-ch="Agentic search vs embedding RAG">
+    <p class="kicker">Interactive · the document’s tradeoffs</p>
+    <h2>Toggle the two, then try a case.</h2>
+    <div id="searchlab" class="lab"></div>
+  </section>
+
+  <section class="slide" data-ch="Who argues what">
+    <p class="kicker">Agentic search vs embedding RAG</p>
+    <h2>Small corpus: load it, cached. Large or messy: add hybrid retrieval.</h2>
+    <ul class="bul">
+      <li><strong>Anthropic</strong> (Claude Code, the context-engineering post): agentic search is simpler, fresher and safer, and good models search well.</li>
+      <li><strong>Cursor:</strong> on large codebases semantic search adds measurable accuracy, but only together with grep.</li>
+      <li><strong>Letta:</strong> a filesystem agent with grep was competitive with dedicated memory layers on LoCoMo.</li>
+      <li><strong>When each wins.</strong> Small corpus (under about 200k tokens): just load it, cached. Medium corpus with good names and structure: index plus agentic search. Large or messy corpus, or queries that paraphrase: add hybrid retrieval.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Contextual retrieval">
+    <p class="kicker">Hybrid, contextual retrieval, reranking</p>
+    <h2>Top-20 failures, from 5.7% down to 1.9%.</h2>
+    <ol class="drops" role="img" aria-label="Top-20 retrieval failure rate. Baseline 5.7 percent. Contextual embeddings 3.7 percent, minus 35. Adding contextual BM25, 2.9 percent, minus 49. Adding a reranker, 1.9 percent, minus 67.">
+      <li style="--h:1"><b>5.7%</b><div class="bar"></div><span>Baseline</span></li>
+      <li style="--h:0.65"><b>3.7%</b><div class="bar"></div><span>Contextual embeddings · −35%</span></li>
+      <li style="--h:0.51"><b>2.9%</b><div class="bar"></div><span>Plus contextual BM25 · −49%</span></li>
+      <li style="--h:0.33"><b>1.9%</b><div class="bar"></div><span>Plus a reranker · −67%</span></li>
+    </ol>
+    <ul class="bul">
+      <li><strong>Hybrid.</strong> BM25 catches exact words, embeddings catch meaning. Results are merged, often by reciprocal rank fusion, then reranked.</li>
+      <li><strong>Contextual retrieval</strong> (Anthropic, Sept 2024). Before embedding, an LLM prepends 50–100 tokens of context to each chunk explaining where it sits. One-time cost about $1.02 per million document tokens with prompt caching.</li>
+      <li><strong>Reranking.</strong> A cross-encoder or LLM scores the top ~150 candidates and keeps the best ~20. Adds latency and cost per query, and was the largest single step in Anthropic’s numbers.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Relevance to Gandalf">
+    <p class="kicker">Agentic search vs embedding RAG</p>
+    <h2>The Chronicle is nowhere near 200k tokens.</h2>
+    <p class="lead">Scrolls are short, human-named, dated lines. Whole-Chronicle loading is affordable if cached.</p>
+    <p>The problem is attention and cost growth, not capacity.</p>
+  </section>
+
+  <section class="slide" data-ch="Caching, indexes, consolidation">
+    <p class="kicker">Caching, indexes and consolidation</p>
+    <h2>Cache the prompt prefix before any retrieval cache.</h2>
+    <ul class="bul">
+      <li><strong>Prompt caching first.</strong> Put stable content (system prompt, soul, <code>user</code> scroll, scroll index) at the front and mark a cache breakpoint. The document’s recollection: Anthropic charges cache reads at about 10% of normal input, writes slightly above normal, 5-minute default lifetime, 1 hour optional. Confirm current pricing. Never put timestamps or per-turn data before the breakpoint (the Manus lesson).</li>
+      <li><strong>Always-loaded index.</strong> Claude Code’s <code>MEMORY.md</code> (200 lines / 25KB cap) and Devin’s trigger descriptions: one line per scroll with a summary and “when to read it”. The model reads the full scroll on demand.</li>
+      <li><strong>Caching retrievals.</strong> Cache embeddings by content hash (Cursor), so unchanged notes are never re-embedded. Caching query results is rarely worth it at single-user scale. Caching the prompt prefix is.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Consolidation, decay, conflicts">
+    <p class="kicker">Caching, indexes and consolidation</p>
+    <h2>Supersede a fact. Don’t silently delete it.</h2>
+    <ul class="bul">
+      <li><strong>Consolidation.</strong> A background pass when idle (Letta sleep-time agents, LangMem’s background manager, Claude Code’s prompt to merge or drop stale index entries): merge duplicates, rewrite a scroll into a clean summary, refresh each one-line summary, move detail out of the always-loaded layer.</li>
+      <li><strong>Decay and pruning.</strong> Time-bound scrolls expire by date. Gandalf already does this for today, soon and ahead. For lasting facts, prefer superseding over deleting: Zep marks a fact invalid as of a date instead of erasing it, which keeps “what was true when” and gives an audit trail. Anthropic’s docs suggest expiring files not read in a long time.</li>
+      <li><strong>Conflicts and staleness.</strong> Store a date on every note (Gandalf does), prefer the newest on conflict, and let the consolidation pass flag contradictions to the user rather than silently choosing. LongMemEval’s “knowledge updates” category tests exactly this.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Privacy">
+    <p class="kicker">Privacy</p>
+    <h2>Memory makes prompt injection persistent.</h2>
+    <ul class="bul">
+      <li>Johann Rehberger’s “SpAIware” (2024) planted an instruction into ChatGPT’s memory from a web page that kept exfiltrating chats in later sessions. OpenAI closed the exfiltration path, but untrusted content could still write memory.</li>
+      <li>Gandalf’s “unconfirmed: came after outside content” mark is the right defence. Keep it, and never load unconfirmed facts as instructions.</li>
+      <li><strong>Users need to see and edit memory.</strong> Every major product exposes a memory page, per-chat off switches and incognito modes. ChatGPT, Claude and Gemini all scope or exclude temporary chats.</li>
+      <li><strong>Model-initiated memory surprises people</strong> (96% of ChatGPT memories were model-initiated in one study). Notify when something is saved, as Meta AI does.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Privacy">
+    <p class="kicker">Privacy · sensitive data, embeddings, isolation</p>
+    <h2>The Strong Box should never feed the Chronicle.</h2>
+    <ul class="bul">
+      <li><strong>Sensitive categories</strong> (health, finances, credentials): OpenAI and Anthropic both steer models away from saving them. Anthropic’s docs recommend stripping sensitive data in the handler.</li>
+      <li><strong>Embeddings are personal data.</strong> Text can be partly reconstructed from embeddings (<i class="unv">unverified</i> for current models). Sending scrolls to an API embedder sends the user’s life to a third party. Prefer local models.</li>
+      <li><strong>Isolation on a per-user VM.</strong> Path-traversal checks (memory tool docs), one store per user, encryption at rest, and deletion that also removes derived indexes and embeddings.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Recommended approach">
+    <p class="kicker">Recommended approach for Gandalf</p>
+    <h2>Simplest first. Measure before the next stage.</h2>
+    <p class="docrec"><b>Document 02’s own close.</b> Five stages, in the order the document gives them. Not a plan written for this walkthrough.</p>
+    <div class="ladder" data-at="0"></div>
+    <p class="note"><strong>What to avoid.</strong> Do not build embedding RAG before the index plus on-demand reading is measured. Do not let retrieved text from outside sources become memory without confirmation. Do not put changing data before the cache breakpoint.</p>
+  </section>
+
+  <section class="slide" data-ch="Stage 0" data-stage="0">
+    <p class="kicker">Stage 0 · hours</p>
+    <h2>Cache what is pasted now.</h2>
+    <div class="ladder" data-at="0"></div>
+    <p class="lead">Order the prompt as: system, soul, Chronicle, then chat. Add a cache breakpoint after the Chronicle.</p>
+    <p>Cost per call drops sharply while the Chronicle is small. Measure Chronicle tokens per call in the audit log so the next step is triggered by data. Document 01 spells the same order in more steps: soul and rules, then runes, spells, fires, Chronicle, the conversation, and the clock last.</p>
+  </section>
+
+  <section class="slide" data-ch="Stage 1" data-stage="1">
+    <p class="kicker">Stage 1 · a day</p>
+    <h2>An index, plus scrolls on demand.</h2>
+    <div class="ladder" data-at="1"></div>
+    <ul class="bul">
+      <li>Always load: the <code>user</code> scroll, <code>today</code>, and the near part of <code>soon</code> (small, high value), plus a <strong>scroll index</strong>: one line per other scroll with name, note count, last date and a one-line summary.</li>
+      <li>Give the model the existing <code>recall</code> and <code>search</code> runes and tell it to read before answering about a topic.</li>
+      <li>Keep summaries fresh by regenerating a scroll’s line when it is written (a cheap model call, or the first lines). Cap the index like Claude Code does, about 200 lines.</li>
+      <li>This alone removes most of the scaling problem.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Stage 2" data-stage="2">
+    <p class="kicker">Stage 2 · a day or two</p>
+    <h2>Consolidate while idle.</h2>
+    <div class="ladder" data-at="2"></div>
+    <p>A background “sleep” job, on a schedule or after a chat goes quiet:</p>
+    <ul class="bul">
+      <li>Merge duplicate notes.</li>
+      <li>Mark superseded facts: keep the old line, append “(replaced YYYY-MM-DD)”.</li>
+      <li>Flag contradictions for the user to confirm.</li>
+      <li>Keep the <code>user</code> scroll short by moving topic detail into topic scrolls.</li>
+      <li>Summarize old chat histories into a dated digest scroll.</li>
+    </ul>
+    <p>Log each rewrite in the audit log so it can be undone.</p>
+  </section>
+
+  <section class="slide" data-ch="Stage 3" data-stage="3">
+    <p class="kicker">Stage 3 · a day</p>
+    <h2>SQLite FTS5, when grep is slow or noisy.</h2>
+    <div class="ladder" data-at="3"></div>
+    <ul class="bul">
+      <li>One <code>chronicle.db</code> with an FTS5 table of notes (scroll, date, text, confirmed), rebuilt from the markdown on change. Markdown stays the source of truth.</li>
+      <li>Search returns ranked snippets with BM25.</li>
+      <li>Index chats, spells and the soul in the same table with a <code>kind</code> column.</li>
+      <li>No new dependency.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Stage 4" data-stage="4">
+    <p class="kicker">Stage 4 · days · only if misses show up</p>
+    <h2>Hybrid search in the same database. Not a new stack.</h2>
+    <div class="ladder" data-at="4"></div>
+    <ul class="bul">
+      <li>Add sqlite-vec in the same database and a local embedder (EmbeddingGemma or a static model). Embed per note, cache by content hash, fuse BM25 and vector ranks.</li>
+      <li>Optionally add a one-line context prefix per note (contextual retrieval) and a rerank step with a cheap model.</li>
+      <li>Skip vector databases (Chroma, LanceDB) and memory frameworks (Mem0, Zep, Letta) unless Gandalf outgrows a single user.</li>
+      <li>Borrow their ideas instead of their infrastructure: Letta’s self-edited blocks and sleep-time agent, Zep’s validity dates, LangMem’s procedural memory for spells.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="Sources">
+    <p class="kicker">Document 02 · sources</p>
+    <h2>Where the memory and retrieval notes come from.</h2>
+    <ul class="srcs">
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, context engineering</a></li>
+      <li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic, contextual retrieval</a></li>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Anthropic, memory tool</a></li>
+      <li><a href="https://code.claude.com/docs/en/memory">Claude Code, memory</a></li>
+      <li><a href="https://support.claude.com/en/articles/11817273">Claude help, using memory</a></li>
+      <li><a href="https://openai.com/index/memory-and-new-controls-for-chatgpt/">OpenAI, memory and new controls</a></li>
+      <li><a href="https://arxiv.org/pdf/2602.01450">Study of ChatGPT memory entries</a></li>
+      <li><a href="https://cursor.com/blog/secure-codebase-indexing">Cursor, indexing large codebases</a></li>
+      <li><a href="https://cursor.com/blog/semsearch">Cursor, semantic search</a></li>
+      <li><a href="https://docs.windsurf.com/windsurf/cascade/memories">Windsurf, Cascade memories</a></li>
+      <li><a href="https://docs.devin.ai/product-guides/knowledge">Devin, Knowledge</a></li>
+      <li><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Manus, context engineering</a></li>
+      <li><a href="https://arxiv.org/abs/2310.08560">MemGPT paper</a></li>
+      <li><a href="https://arxiv.org/abs/2504.19413">Mem0 paper</a></li>
+      <li><a href="https://arxiv.org/abs/2501.13956">Zep paper</a></li>
+      <li><a href="https://blog.langchain.com/langmem-sdk-launch">LangMem SDK</a></li>
+      <li><a href="https://arxiv.org/abs/2410.10813v2">LongMemEval</a></li>
+      <li><a href="https://sqlite.org/fts5.html">SQLite FTS5</a></li>
+      <li><a href="https://developers.googleblog.com/en/introducing-embeddinggemma/">EmbeddingGemma</a></li>
+      <li><a href="https://thehackernews.com/2024/09/chatgpt-macos-flaw-couldve-enabled-long.html">SpAIware, The Hacker News</a></li>
+    </ul>
+    <p class="note">The document’s source list is longer: secondary write-ups of ChatGPT memory, Boris Cherny, Gemini and Meta, Letta’s sleep-time posts, sqlite-vec notes, and the Schneier write-up of planted memories. Names and links are in <code>02-memory-and-retrieval.md</code>.</p>
+  </section>
+
+</section>
+
+</main>
+
+<footer class="bottom">
+  <button type="button" class="nav-btn" id="prev" aria-label="Previous slide"><span class="nav-btn__arrow" aria-hidden="true">←</span><span class="nav-btn__text">Previous</span></button>
+  <nav class="rail" aria-label="Sections"><ol id="rail"></ol></nav>
+  <button type="button" class="nav-btn nav-btn--next" id="next" aria-label="Next slide"><span class="nav-btn__text">Next</span><span class="nav-btn__arrow" aria-hidden="true">→</span></button>
+</footer>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<dialog class="outline" id="outline" aria-labelledby="outline-title">
+  <div class="outline__head">
+    <h2 id="outline-title">Contents</h2>
+    <button type="button" class="top__btn" id="close-outline">Close</button>
+  </div>
+  <div class="outline__grid" id="outline-grid"></div>
+</dialog>
+
+<noscript><div class="noscript">This walkthrough needs JavaScript to turn these sections into slides. The same research is in the Markdown files one folder up: README.md, 01-caching-and-compaction.md and 02-memory-and-retrieval.md.</div></noscript>
+
+<script src="walkthrough.js"></script>
+</body>
+</html>

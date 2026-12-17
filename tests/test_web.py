@@ -24,13 +24,26 @@ HERE = "http://127.0.0.1"
 MOVES = [{"cast": "bookshelf.add_to_shelf", "inputs": {"book": "/book/1", "shelf": "read"}}, {"say": "Finished."}]
 SIGN_IN = [{"cast": "bookshelf.sign_in", "inputs": {"username": "reader"}}, {"say": "Signed in."}]
 chat_moves = MOVES
+shown = {}  # the last card each page was shown, by the page
 
 
-def heard(socket) -> dict:
-    """The next event. A chat's new name comes on its own, once its first turn is over, so it is skipped here."""
+def heard(socket, ids: bool = False) -> dict:
+    """The next event. A chat's new name comes on its own, once its first turn is over, so it is skipped here.
+    An answer's and a card's ids are new each time, so they are left out unless ids is True."""
     while (event := socket.receive_json())["type"] == "retitled":
         pass
+    if "card" in event:
+        shown[id(socket)] = event["card"]
+    if not ids:
+        event.pop("card", None)
+        if event["type"] == "say":
+            event.pop("id", None)
     return event
+
+
+def approve(socket, yes: bool = True, card: str | None = None) -> None:
+    """Answers the last card this page was shown, as its buttons would."""
+    socket.send_json({"approved": yes, "card": card or shown.get(id(socket), "")})
 
 
 def say(socket, text: str, chat: str = "") -> str:
@@ -79,7 +92,7 @@ def test_a_write_shows_an_approval_card_and_waits_for_the_click(chat, site, appr
         card = heard(socket)
         assert card["type"] == "approval" and "add_to_shelf" in card["text"] and "shelf: read" in card["text"]
         assert writes(site) == []  # nothing happens until the user answers
-        socket.send_json({"approved": approved})
+        approve(socket, approved)
         assert heard(socket)["ok"] is approved
         assert heard(socket) == {"type": "say", "text": "Finished."}
     assert writes(site) == outcome
@@ -100,7 +113,7 @@ def test_the_user_can_stop_a_turn_and_nothing_more_is_cast(chat, site):
         socket.send_json({"stop": True})
         assert heard(socket) == {"type": "stopped"}
         assert [e["type"] for e in chat.home.chats.read(kept) if e["type"] != "title"][-1] == "stopped"  # kept, so the chat says so when shown again
-        socket.send_json({"approved": True})  # an answer to a stopped turn's card changes nothing
+        approve(socket)  # an answer to a stopped turn's card changes nothing
         say(socket, "Never mind", kept)
         assert heard(socket) == {"type": "say", "text": "Finished."}
     assert writes(site) == []
@@ -109,13 +122,31 @@ def test_the_user_can_stop_a_turn_and_nothing_more_is_cast(chat, site):
 def test_only_the_page_that_asked_is_shown_the_card_and_may_answer_it(chat, site):
     with chat.chat() as asker, chat.chat() as later:  # a second page, opened after the first
         say(asker, "Mark Dune as read")
-        assert [asker.receive_json()["type"] for _ in range(2)] == ["cast", "approval"]
-        later.send_json({"approved": True})
+        assert [heard(asker)["type"] for _ in range(2)] == ["cast", "approval"]
+        approve(later, card=shown[id(asker)])
         time.sleep(0.3)
-        assert writes(site) == []  # the other page's yes counts for nothing
-        asker.send_json({"approved": False})
+        assert writes(site) == []  # the other page's yes counts for nothing, even naming the card
+        approve(asker, False)
         assert asker.receive_json()["ok"] is False
     assert writes(site) == []
+
+
+def test_a_late_answer_to_one_card_cannot_answer_the_next(chat, site, monkeypatch):
+    second = {"cast": "bookshelf.add_to_shelf", "inputs": {"book": "/book/2", "shelf": "read"}}
+    monkeypatch.setitem(globals(), "chat_moves", [MOVES[0], second, {"say": "Finished."}])
+    with chat.chat() as socket:
+        say(socket, "Mark both as read")
+        assert [heard(socket)["type"] for _ in range(2)] == ["cast", "approval"]
+        first = shown[id(socket)]
+        approve(socket)
+        assert [heard(socket)["type"] for _ in range(3)] == ["result", "cast", "approval"]
+        approve(socket, card=first)                          # a second click on the first card, arriving late
+        socket.send_json({"approved": True})                 # or a yes that names no card
+        time.sleep(0.3)
+        assert writes(site) == ["shelf 1"]
+        approve(socket, False)
+        assert heard(socket)["ok"] is False
+    assert writes(site) == ["shelf 1"]
 
 
 def test_only_gandalfs_own_page_may_open_the_chat(chat):
@@ -131,7 +162,7 @@ def test_a_secret_is_typed_at_the_keyhole_and_never_passes_through_the_chat(chat
         say(socket, "Sign me in as reader")
         assert heard(socket)["type"] == "cast"
         assert heard(socket)["type"] == "approval"  # signing in is a write, so it asks first
-        socket.send_json({"approved": True})
+        approve(socket)
         card = heard(socket)
         assert card == {"type": "keyhole", "app": "bookshelf", "name": "password", "text": "The reader's bookshelf password"}
         own = {"origin": HERE}
@@ -179,7 +210,7 @@ def test_the_sign_in_card_takes_the_details_and_comes_back_to_be_edited_when_the
         with chat.chat() as socket:
             say(socket, "Connect my mail")
             assert [heard(socket)["type"] for _ in range(2)] == ["cast", "approval"]
-            socket.send_json({"approved": True})
+            approve(socket)
             card = heard(socket)
             assert (card["type"], card["app"], list(card["fields"]), card["problem"]) == ("signin", "mail", ["client_id", "client_secret"], "")
             assert chat.post("/signin", json={"app": "mail", "values": CLIENT}).status_code == 403  # only our page
@@ -190,7 +221,7 @@ def test_the_sign_in_card_takes_the_details_and_comes_back_to_be_edited_when_the
             chat.post("/signin", json={"app": "mail", "values": CLIENT}, headers=own)  # edited, and sent again
             httpx.get(heard(socket)["url"], follow_redirects=True)
             assert [heard(socket)["type"] for _ in range(2)] == ["signed", "approval"]
-            socket.send_json({"approved": True})
+            approve(socket)
             assert heard(socket) == {"type": "result", "ok": True, "text": "Done. mail is connected with 5 tools."}
         assert CLIENT["client_secret"] not in json.dumps(chat.get("/record").json())
         assert "mistyped" not in json.dumps(chat.get("/record").json())

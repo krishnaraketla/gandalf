@@ -51,6 +51,19 @@ gandalf chat    # the same in the terminal
 The web chat also shows a live view of the browser Gandalf is driving. When a rune needs a
 password, a Keyhole card asks for it; `gandalf keyhole APP NAME` stores one by hand.
 
+Gandalf's own browser keeps its sign-ins between chats. Looking is free: opening, reading, the
+page's links and form fields (typed values show only as filled), tabs, going back and forward,
+reloading, hovering, scrolling and waiting for something to appear. Ordinary acting runs on its
+own: clicking, double- and right-clicking, dragging, typing, pressing Enter, choosing in a list,
+ticking a box, filling a form, uploading, downloading into `downloads/`, and saving the page as a
+PDF. A card appears only for something hard to undo, and it names the page and any frame's site:
+paying, sending a message, posting or publishing, deleting an account, and submitting a checkout
+or payment page. A password from the Strong Box is typed with no card when its site name is part
+of the page's address, and asks otherwise. A page's ordinary dialogs are dismissed and reported
+to him, unless he accepted the next one on that site; a confirm of a payment or a send is covered
+by the card for that click. He can hand you the browser in the live view for anything only you
+should do. Running scripts on pages, reading cookies and faking a device are left out on purpose.
+
 The Spells page (in the sidebar) lists your spells with the fires that cast them, writes a new one from a description (it is saved as `/name`, named from the first words if you leave the name blank), and deletes one. A spell that a Signal Fire casts cannot be deleted until that fire is put out.
 
 Around the app: ⌘K opens a palette that reaches every page and command, and finds a chat by its
@@ -246,11 +259,14 @@ every model call goes through `minds/`.
   Explorer never presses buttons, so name such pages with `--seed` instead.
 - A way to approve a fire's writes ahead of time. Push notifications with the app closed: the bell
   notifies only while the app is open in some tab, and reminders held for a chat are lost if
-  `gandalf web` restarts. Screenshots as a fallback for the Observer, and voice.
+  `gandalf web` restarts. Screenshots as a fallback for the Observer, voice conversations, and
+  control of the user's own devices.
 - In the app: "always allow" rules for approvals (every write still asks every time), editing a sent
-  message, steering a turn while it runs, running or pausing a fire from its page, taking over the
-  browser from the live view, and what a turn cost. Approval cards are not kept in a chat, so a
-  reopened chat shows the steps and the answer but not the card.
+  message, steering a turn while it runs, running or pausing a fire from its page, and what a turn
+  cost. Approval cards are not kept in a chat, so a reopened chat shows the steps and the answer but
+  not the card. The live view is a picture refreshed a few times a second, not video.
+- Spaces are single pages with no server behind them: they cannot keep data between visits. A
+  companion's approvals for outside threads are not labelled with its name.
 - A real sign-in to Gmail or Notion: the flow is proven against the fixture desk only. The scopes
   asked of Google (read mail, write drafts and send) are a guess at what its server accepts.
 - Outlook: Microsoft's own mail server needs a work tenant and a Copilot licence.
@@ -277,6 +293,8 @@ async def seek(kit: Kit, word: Annotated[str, "one word from the app's name"]) -
     """What the rune does, as Gandalf will read it."""
 ```
 
-Today's threads: `files`, `shell`, `browser`, `web`, `chronicle`, `chats`, `fires`, `grimoire`, `user`, `record`
-and `mithril`. The name, description and inputs come from the function. Nothing else needs changing: Gandalf finds it
+Today's threads: `files`, `shell`, `browser`, `web`, `chronicle`, `chats`, `fires`, `grimoire`, `user`, `record`,
+`mithril`, `fellowship` (companions he sends off with a task), `media` (images, video and voice notes; needs
+`OPENAI_API_KEY`), `documents` (PDFs, decks, spreadsheets and spaces) and `show` (cards, maps and reply buttons in
+the chat). The name, description and inputs come from the function. Nothing else needs changing: Gandalf finds it
 when he starts.

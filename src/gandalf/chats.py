@@ -10,7 +10,7 @@ from pathlib import Path
 ID = r"[0-9a-f]{12}"
 TITLE = 60  # the most characters a title keeps
 NEAR = 50   # how much is shown each side of the words a search found
-SAID = {"say", "fire", "error"}  # what Gandalf tells the user, which makes a chat unread until it is looked at
+SAID = {"say", "fire", "error", "done"}  # what Gandalf tells the user, which makes a chat unread until it is looked at
 
 
 class FileChats:

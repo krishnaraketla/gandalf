@@ -5,7 +5,9 @@ import ipaddress
 import re
 import socket
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
+
+import httpx
 
 SHOWN = 12_000
 AGENT = {"user-agent": "Gandalf/0.1 (personal agent; read only)"}
@@ -51,3 +53,16 @@ def readable(html: str) -> str:
     reader = Text()
     reader.feed(html)
     return str(reader)
+
+
+async def page_text(url: str) -> tuple[str, str]:
+    """A public page's address after its redirects, and its readable text. Each hop is checked, so a redirect
+    cannot lead somewhere private."""
+    async with httpx.AsyncClient(headers=AGENT, timeout=20, follow_redirects=False) as web:
+        for _ in range(5):
+            reply = await web.get(public(url))
+            if not reply.is_redirect:
+                break
+            url = urljoin(url, reply.headers["location"])
+    reply.raise_for_status()
+    return url, readable(reply.text) if "html" in reply.headers.get("content-type", "") else reply.text

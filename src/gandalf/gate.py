@@ -60,6 +60,14 @@ class Doorkeeper:
             span.set_attribute("gandalf.approval.granted", granted)
             return granted
 
+    async def hand_over(self, why: str, url: str) -> bool:
+        """Gives the user the browser, through the live view, until they hand it back. False when they cannot take it:
+        they are away, or this gate has no live view (the terminal)."""
+        if self.away or not hasattr(self.gate, "hand_over"):
+            return False
+        with watch.span("handover", **{"gandalf.away": self.away}):
+            return await self.gate.hand_over(why, url)
+
     async def ask(self, app: str, name: str, what: str) -> str | None:
         """Whether a secret was given is kept, never the secret."""
         with watch.span("keyhole", **{"gandalf.away": self.away, "gandalf.keyhole.app": app}) as span:

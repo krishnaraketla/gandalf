@@ -29,7 +29,8 @@ const STATUS = { ready: "Ready", working: "Working", needs: "Needs you", offline
 const MOODS = { thinking: "gandalf-thinking.gif", working: "gandalf-working.gif", casting: "gandalf-casting.gif", forging: "gandalf-forging.gif", signal: "gandalf-signal.gif", idle: "gandalf-idle.gif" };
 const FORGE = "save_spell";  // the rune that saves a spell: Gandalf forges it
 const SIGNAL = "fires.light";  // the rune that lights a Signal Fire: once it is approved, he kindles the flame
-const CARDS = { approval: "Gandalf needs your approval", choice: "Gandalf has a question", keyhole: "Gandalf needs a key", signin: "Gandalf needs you to sign in" };
+const CARDS = { approval: "Gandalf needs your approval", choice: "Gandalf has a question", keyhole: "Gandalf needs a key", signin: "Gandalf needs you to sign in",
+  handover: "Gandalf hands you the browser" };
 let socket, queue = Promise.resolve();
 
 const send = message => socket?.readyState === WebSocket.OPEN && socket.send(JSON.stringify(message));
@@ -37,10 +38,11 @@ const here = () => state.view === "chat" && state.chat === state.turn;  // the o
 const startChat = text => go({ chat: "" }).then(() => box.draft(text));  // a new chat with the request ready to send
 const notice = attention();
 const box = composer({ submit, stop: () => send({ stop: true }) });
-const chat = chatView({ send, say: text => box.say(text), needs: kind => { state.waits = kind; if (!kind) state.cards = []; look(); } });
+const live = liveView();
+const chat = chatView({ send, live, say: text => box.say(text), needs: kind => { state.waits = kind; if (!kind) state.cards = []; look(); } });
 const side = sidebar({ go, gone: () => go({ chat: "" }) });
 const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), horizon: horizonView({ idea: startChat, badge: due => count("horizon", due) }), chronicle: chronicleView({ idea: startChat }), watch: watchView() };
-const record = recordDrawer(), live = liveView(), meter = gauge();
+const record = recordDrawer(), meter = gauge();
 const frame = chrome({ chats: side.all, does: {
   go, fresh: () => go({ chat: "" }), focus: box.focus, stop: box.stop, copy, rename: renameHere,
   working: () => state.working, chatting: () => state.view === "chat" && Boolean(state.chat),
@@ -149,14 +151,15 @@ async function receive(event) {
     }
     return side.refresh(state.view === "chat" ? state.chat : "");
   }
-  if (event.type === "fire") {  // already kept in its chat by the server
-    const name = `Signal Fire · ${event.name.replaceAll("_", " ")}`;
+  if (event.type === "fire" || event.type === "done") {  // a fire, a companion or a background job: already kept in its chat by the server
+    const name = event.type === "fire" ? `Signal Fire · ${event.name.replaceAll("_", " ")}` : event.name;
     if (state.view === "chat" && event.chat && state.chat === event.chat) { await chat.show(event); seeHere(); }
     else notice.toast({ title: name, text: event.text, run: () => go(event.chat ? { chat: event.chat } : { view: "fires" }) });
     notice.flag(name, event.text);
     side.refresh();
-    return count("fires", await pages.fires.refresh());
+    return event.type === "fire" && count("fires", await pages.fires.refresh());
   }
+  if (event.type === "shown" && !here()) return;  // a widget for a chat that is not open: it is kept there
   if (event.type in CARDS) state.cards = [event];
   if (event.type === "signing") state.cards.push(event);
   if (event.type in CARDS && !here()) await go({ chat: state.turn });  // which shows the card

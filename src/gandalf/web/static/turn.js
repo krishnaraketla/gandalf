@@ -25,7 +25,7 @@ export function turn({ live, began }) {
   function now(text) {  // what he is doing, cross-faded
     if (!live || label.textContent === text) return;
     label.classList.add("swap");
-    setTimeout(() => { label.textContent = text; label.classList.remove("swap"); }, 160);
+    setTimeout(() => { if (node.dataset.state !== "done") label.textContent = text; label.classList.remove("swap"); }, 160);
   }
   const timer = live && setInterval(() => {
     if (++ticks > 1) time.textContent = lasted(Date.now() - began);

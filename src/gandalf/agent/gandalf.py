@@ -39,9 +39,9 @@ TRIED = 100    # how much of a rune's result is said when a turn runs out of mov
 
 
 class Gandalf:
-    def __init__(self, mind: Mind, threads: dict, home: Home, door: Doorkeeper, kept: list[dict] = ()):
-        """kept: a chat's events so far, so Gandalf picks up where it left off."""
-        self.mind, self.threads, self.home, self.door = mind, threads, home, door
+    def __init__(self, mind: Mind, threads: dict, home: Home, door: Doorkeeper, kept: list[dict] = (), moves: int = MOVES):
+        """kept: a chat's events so far, so Gandalf picks up where it left off. moves: the most one request may take."""
+        self.mind, self.threads, self.home, self.door, self.most = mind, threads, home, door, moves
         self.talk: list[str] = [line for event in kept if (line := recall(event))]
 
     async def hear(self, said: str, spell_name: str = "", about: str = ""):
@@ -56,7 +56,7 @@ class Gandalf:
             self.talk.append(f"User: {said}")
             self.rejected = 0
             wove, tried, answer, seen, repeats, moves = [], [], "", set(), 0, 0
-            for moves in range(1, MOVES + 1):
+            for moves in range(1, self.most + 1):
                 move = await self.decide()
                 if rune := move.get("cast"):
                     inputs = move.get("inputs") or {}
@@ -89,7 +89,7 @@ class Gandalf:
                                  "gandalf.turn.rejected": self.rejected,
                                  "gandalf.turn.outcome": "answered" if answer else "out_of_moves"})
             if not answer:  # out of moves: say what was tried and what got in the way, so the user can say carry on
-                answer = f"I stopped after {MOVES} moves without finishing."
+                answer = f"I stopped after {self.most} moves without finishing."
                 if tried:
                     answer += " The last steps were: " + "; ".join(tried[-4:])
             self.talk.append(f"Gandalf: {answer}")
@@ -167,5 +167,8 @@ def recall(event: dict) -> str:
         "say": f"Gandalf: {text}",
         "fire": f"Signal Fire {event.get('name')}: {text}",
         "react": f"Gandalf reacted {event.get('emoji')} to the user's message",
+        "reacted": f"The user reacted {event.get('emoji')} to Gandalf's answer" if event.get("emoji") else "The user took back their reaction",
+        "done": f"{event.get('name')}: {text}",
+        "shown": f"Gandalf showed the user {event.get('kind', 'a widget')}: {event.get('title') or text[:80]}",
         "stopped": "The user stopped Gandalf here, before he finished.",
     }.get(event.get("type"), "")

@@ -2,6 +2,7 @@
 of their own, opened by the key in their personal link."""
 
 import asyncio
+import re
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -26,7 +27,8 @@ from . import listing
 from .seats import Seat, Seats
 
 HERE = Path(__file__).parent
-KINDS = ("approved", "chosen", "keyhole", "signin", "signing", "stop")  # what a chat message can be, besides text
+KINDS = ("approved", "chosen", "keyhole", "signin", "signing", "stop", "react")  # what a chat message can be, besides text
+REACTIONS = ("👍", "❤️", "😂", "😮", "🙏", "🔥", "👎")  # what the user can put on one of Gandalf's answers
 
 
 class Fresh(StaticFiles):
@@ -113,15 +115,17 @@ def build(house: Home, summon, titler=None) -> Starlette:
                 heard += 1
                 with watch.span(f"ws {next((kind for kind in KINDS if kind in message), 'text')}"):
                     if "approved" in message:
-                        gate.answer("approval", message["approved"] is True, by=me)
+                        gate.answer("approval", message["approved"] is True, by=me, card=str(message.get("card", "")))
                     elif "chosen" in message:
-                        gate.answer("choice", message["chosen"], by=me)
+                        gate.answer("choice", message["chosen"], by=me, card=str(message.get("card", "")))
                     elif "keyhole" in message:
                         gate.answer("keyhole", None, by=me)  # the user closed the Keyhole without typing
                     elif "signin" in message:
                         gate.answer("signin", None, by=me)  # the user closed the sign-in card
                     elif "signing" in message:
                         gate.answer("signing", "edit" if message["signing"] == "edit" else None, by=me)
+                    elif "react" in message:
+                        react(home, message)
                     elif "stop" in message:
                         if turn and not turn.done():  # the user stopped the turn: nothing more is cast
                             turn.cancel()
@@ -135,8 +139,18 @@ def build(house: Home, summon, titler=None) -> Starlette:
             gate.answer(None, None, by=me)  # a closed chat approves nothing
             if gate.show == me:
                 gate.show = None
+                if browser := seat.sessions.get("browser"):  # nobody is left at the live view to hand it back
+                    browser.held = False
             if turn:
                 turn.cancel()
+
+    def react(home: Home, message: dict) -> None:
+        """The user's reaction to one of Gandalf's answers, kept in its chat for him to see next time. An empty
+        emoji takes it back; only the latest one on an answer counts."""
+        chat, of, emoji = str(message.get("chat", "")), str(message.get("to", "")), str(message["react"])
+        if (emoji in REACTIONS or not emoji) and home.chats.has(chat) and any(
+                event.get("id") == of and event["type"] == "say" for event in home.chats.read(chat)):
+            home.chats.add(chat, {"type": "reacted", "of": of, "emoji": emoji})
 
     async def retitle(chats, chat: str, said: str, socket: WebSocket) -> None:
         """A model names a new chat from its first message, and the page is told the name. If no name is made,
@@ -174,6 +188,8 @@ def build(house: Home, summon, titler=None) -> Starlette:
                 async with seat.door.turn(chat=chat):
                     seat.gate.show = socket.send_json  # the page that asked is the page that is asked
                     async for event in gandalf.hear(words, spell, about):
+                        if event["type"] == "say":  # an answer has an id, for the user's reaction
+                            event = {**event, "id": secrets.token_hex(4)}
                         if heard_at:  # the first thing Gandalf shows: the speed the user feels
                             measured.set_attribute("gandalf.web.first_event_ms", (time.monotonic() - heard_at) * 1000)
                             heard_at = None
@@ -211,6 +227,41 @@ def build(house: Home, summon, titler=None) -> Starlette:
         return Response(await session.page.screenshot(type="jpeg", quality=55), media_type="image/jpeg",
                         headers={"cache-control": "no-store"})
 
+    async def act(request):
+        """The user's own hands on Gandalf's browser, from the live view. Nothing here asks, since the user is the
+        one acting; while they hold it, Gandalf's browser runes wait. What they type is never written down."""
+        seat = await seats.of(request)
+        if not own_page(request) or not seat or request.path_params["app"] != "browser" or not (session := seat.sessions.get("browser")):
+            return JSONResponse({"ok": False}, 403)
+        doing, page = await request.json(), session.page
+        kind, size = doing.get("do"), page.viewport_size or {"width": 1280, "height": 720}
+        at = lambda: (float(doing.get("x", 0)) * size["width"], float(doing.get("y", 0)) * size["height"])  # the picture's share, 0 to 1
+        if kind == "take":
+            session.held = True
+            seat.home.record.note("browser_taken", url=page.url)
+        elif kind == "give":
+            session.held = False
+            seat.gate.answer("handover", True)  # a hand-over card waiting on this is answered
+            seat.home.record.note("browser_given", url=page.url)
+        elif not session.held:
+            return JSONResponse({"ok": False, "why": "take the browser over first"}, 409)
+        elif kind == "click":
+            await page.mouse.click(*at())
+        elif kind == "scroll":
+            await page.mouse.move(*at())
+            await page.mouse.wheel(0, max(-2000, min(2000, float(doing.get("dy", 0)))))
+        elif kind == "type":
+            await page.keyboard.type(str(doing.get("text", ""))[:2000])
+        elif kind == "key" and re.fullmatch(r"((Control|Meta|Shift|Alt)\+)*(\w{1,12}|[^\w\s])", key := str(doing.get("key", ""))):
+            await page.keyboard.press(key)
+        elif kind == "goto" and urlsplit(url := str(doing.get("url", ""))).scheme in ("http", "https"):
+            await page.goto(url)
+        elif kind == "back":
+            await page.go_back()
+        else:
+            return JSONResponse({"ok": False, "why": "not something the live view does"}, 400)
+        return JSONResponse({"ok": True, "held": session.held, "url": page.url})
+
     async def me(request):
         seat = await seats.of(request)
         return JSONResponse({"name": seat.name} if seat else {}, 200 if seat else 403)
@@ -230,6 +281,7 @@ def build(house: Home, summon, titler=None) -> Starlette:
             Route("/record", seen),
             *listing.routes(seats, own_page),
             Route("/view/{app}", view),
+            Route("/view/{app}/act", act, methods=["POST"]),
             Route("/keyhole", keyhole, methods=["POST"]),
             Route("/signin", signin, methods=["POST"]),
             WebSocketRoute("/chat", chat),

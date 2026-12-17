@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0e14">
+<title>Gandalf · Telemetry research</title>
+<meta name="description" content="What Gandalf measures, where it is kept, and what was left for later. Built from five research reports and the observability plan.">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><p style="padding:1rem;text-align:center;background:#19212d;color:#ece6d6;font:14px system-ui">The diagrams on this page are drawn by a script. Turn JavaScript on to see them.</p></noscript>
+
+<header class="top">
+  <a class="brand" href="#top"><b>Gandalf</b><span>telemetry</span></a>
+  <nav class="nav" aria-label="Sections">
+    <ol>
+      <li><a href="#reports"><i>01</i>Reports</a></li>
+      <li><a href="#stack"><i>02</i>Stack</a></li>
+      <li><a href="#spans"><i>03</i>Spans</a></li>
+      <li><a href="#tokens"><i>04</i>Tokens</a></li>
+      <li><a href="#cost"><i>05</i>Cost</a></li>
+      <li><a href="#store"><i>06</i>Store</a></li>
+      <li><a href="#watch"><i>07</i>Watch</a></li>
+      <li><a href="#privacy"><i>08</i>Privacy</a></li>
+      <li><a href="#record"><i>09</i>Record</a></li>
+      <li><a href="#later"><i>10</i>Not yet</a></li>
+    </ol>
+  </nav>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- ================= hero ================= -->
+<section class="hero" id="top">
+  <div>
+    <p class="kicker">Telemetry research · gathered 2026-12-15</p>
+    <h1>Measure the work. <em>Keep no words.</em></h1>
+    <p class="lede">Five research reports became one plan. Six of its seven steps are in the code. This page shows what Gandalf measures, where the numbers live, and what was left for later.</p>
+    <div class="legend">
+      <span><span class="mark built">in the code</span> built and tested</span>
+      <span><span class="mark later">not yet</span> named, and left out</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel hero-trace" aria-hidden="true">
+      <div class="ht">
+        <div style="--l:0;--w:100;--n:0;--c:var(--agent)"><i></i><b>invoke_agent gandalf</b></div>
+        <div style="--l:0.4;--w:22.3;--n:1;--c:var(--chat)"><i></i><b>chat</b></div>
+        <div class="out" style="--l:23;--w:6.7;--n:2;--c:var(--tool)"><i></i><b>execute_tool</b></div>
+        <div style="--l:29.9;--w:19.6;--n:3;--c:var(--chat)"><i></i><b>chat</b></div>
+        <div style="--l:49.7;--w:34.7;--n:4;--c:var(--tool)"><i></i><b>execute_tool</b></div>
+        <div class="wait out" style="--l:50;--w:28.9;--n:5;--c:var(--wait)"><i></i><b>approval</b></div>
+        <div class="flip" style="--l:84.6;--w:14.8;--n:6;--c:var(--chat)"><i></i><b>chat</b></div>
+      </div>
+      <div class="ht-axis"><span>0 s</span><span>tokens · dollars · timings · names</span><span>9.4 s</span></div>
+    </div>
+    <dl class="facts">
+      <div><dt>5</dt><dd>research reports</dd></div>
+      <div><dt>6<small> / 7</small></dt><dd>plan steps built</dd></div>
+      <div><dt>1</dt><dd>SQLite file per home</dd></div>
+      <div><dt>0</dt><dd>extra services</dd></div>
+    </dl>
+  </div>
+
+  <ol class="rail" aria-label="The plan's seven steps">
+    <li><b>Model calls</b>usage, prices, store</li>
+    <li><b>Turns and runes</b>one trace per turn</li>
+    <li><b>Context</b>used %, split by part</li>
+    <li><b>The Watch page</b>SQL to a page</li>
+    <li><b>Everything else</b>engine, threads, fires, web, process</li>
+    <li><b>Alerts, feedback</b>four notices, thumbs</li>
+    <li class="later"><b>Later, if wanted</b>OTLP export, time to first token, evals</li>
+  </ol>
+</section>
+
+<!-- ================= 01 reports ================= -->
+<section class="sec" id="reports" aria-labelledby="reports-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">01</span>
+    <p class="kicker">The research</p>
+    <h2 id="reports-h">Five reports, one angle each.</h2>
+    <p class="lede">Five research agents, one question each. Pick a report to see what it gave the plan.</p>
+  </header>
+  <div class="spines reveal" id="spines"></div>
+  <p class="note reveal" style="margin-top:1rem">The GenAI conventions are still experimental (<code>semconv-genai v0.1.0</code>, 2026-11-21). Every signal is marked Development, so the plan pins that version and expects renames.</p>
+  <div class="src reveal"><span class="lbl">Sources</span><span>docs/research/telemetry/README.md</span><span>docs/observability-plan.md</span></div>
+</section>
+
+<!-- ================= 02 stack ================= -->
+<section class="sec" id="stack" aria-labelledby="stack-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">02</span>
+    <p class="kicker">The recommended stack <span class="mark built">in the code</span></p>
+    <h2 id="stack-h">Two packages and <em>a file.</em></h2>
+    <p class="lede">OpenTelemetry is used as the span model, not as a pipeline. Spans go from Gandalf's own code into one SQLite file. Tap a box.</p>
+  </header>
+
+  <div class="panel pipe-panel reveal">
+    <div class="pipe" id="pipe">
+      <button class="node" data-k="code" aria-pressed="false"><small>1 · opens spans</small><b>hear · Mind.ask · cast</b></button>
+      <button class="node" data-k="otel" aria-pressed="false"><small>2 · span model</small><b>opentelemetry-api + sdk</b></button>
+      <button class="node" data-k="exporter" aria-pressed="false"><small>3 · exporter</small><b>Store (SpanExporter)</b></button>
+      <button class="node" data-k="db" aria-pressed="false"><small>4 · the store</small><b>{home}/telemetry.db</b></button>
+      <button class="node" data-k="report" aria-pressed="false"><small>5 · the sums</small><b>report.py · SQL</b></button>
+      <button class="node" data-k="page" aria-pressed="false"><small>6 · the page</small><b>Watch · watch.js</b></button>
+    </div>
+    <div class="branch">
+      <span class="arrow">beside it →</span>
+      <button class="node" data-k="record" aria-pressed="false"><b>seeing_stone.py → {home}/record.jsonl</b></button>
+      <span>the audit log, joined by trace id</span>
+    </div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+  </div>
+
+  <div class="stack-v reveal" style="margin-top:1.1rem">
+    <div class="panel">
+      <h3>Left out, on purpose</h3>
+      <div class="leftout" id="leftout">
+        <button data-k="docker" aria-pressed="false">Docker</button>
+        <button data-k="collector" aria-pressed="false">OTel Collector</button>
+        <button data-k="openllmetry" aria-pressed="false">OpenLLMetry</button>
+        <button data-k="auto" aria-pressed="false">other instrumentation libraries</button>
+        <button data-k="proxy" aria-pressed="false">Helicone-style proxy</button>
+        <button data-k="otlp" class="later" aria-pressed="false">OTLP exporter · not yet</button>
+      </div>
+      <div class="explain no" id="explain-no" aria-live="polite"></div>
+    </div>
+    <ol class="grid3 stages">
+      <li><span class="mark built">in the code</span><br>Local Mac, zero new services. Own tracer, SQLite exporter, Watch page. Its gaps are listed under <a href="#later">Not yet</a>.</li>
+      <li class="later"><span class="mark later">not yet</span><br>Add an OTLP exporter as an optional extra and point it at Jaeger or Phoenix. The SQLite exporter keeps running.</li>
+      <li class="later"><span class="mark later">not yet</span><br>Per-user VM: a Collector beside Gandalf for redaction and tail sampling. Still exports nowhere unless the owner says so.</li>
+    </ol>
+  </div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>report 05 · recommended stack</span><span>plan §5</span><span>src/gandalf/watch/__init__.py</span></div>
+</section>
+
+<!-- ================= 03 spans ================= -->
+<section class="sec" id="spans" aria-labelledby="spans-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">03</span>
+    <p class="kicker">OpenTelemetry spans <span class="mark built">in the code</span></p>
+    <h2 id="spans-h">One turn, <em>one trace.</em></h2>
+    <p class="lede">One <code>invoke_agent gandalf</code> span per turn. Under it, one <code>chat {model}</code> span per <code>Mind.ask</code> and one <code>execute_tool {rune}</code> span per tool. Step through a sample turn.</p>
+  </header>
+  <div id="trace" class="reveal"></div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>src/gandalf/agent/gandalf.py</span><span>src/gandalf/watch/__init__.py</span><span>src/gandalf/minds/*.py</span><span>src/gandalf/gate.py</span><span>report 01 §1</span><span>report 04</span></div>
+</section>
+
+<!-- ================= 04 tokens ================= -->
+<section class="sec" id="tokens" aria-labelledby="tokens-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">04</span>
+    <p class="kicker">Token normalization <span class="mark built">in the code</span></p>
+    <h2 id="tokens-h">Same call. <em>Three ways to count it.</em></h2>
+    <p class="lede">12,000 tokens go in and 800 come out. Each provider reports that differently. <code>usage.py</code> turns all three into one shape: input, output, cache_read, cache_write, reasoning.</p>
+  </header>
+  <div id="tok" class="reveal"></div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>src/gandalf/watch/usage.py</span><span>report 01 §4</span><span>tests/test_watch.py</span></div>
+</section>
+
+<!-- ================= 05 cost ================= -->
+<section class="sec" id="cost" aria-labelledby="cost-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">05</span>
+    <p class="kicker">Cost at write time <span class="mark built">in the code</span></p>
+    <h2 id="cost-h">Priced once, <em>when the call is made.</em></h2>
+    <p class="lede">Each call is priced from a dated table and the dollars are written on its span as <code>gandalf.cost.usd</code>. A later price change cannot rewrite history. A model with no confirmed price gets no cost at all.</p>
+  </header>
+
+  <div class="grid2 reveal">
+    <div class="panel">
+      <h3 style="margin-bottom:.8rem">Price the call from section 04</h3>
+      <div id="calc"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:.8rem">A price changes. What happens to last month?</h3>
+      <div id="ledger"></div>
+    </div>
+  </div>
+
+  <div class="panel reveal" style="margin-top:1.1rem">
+    <div class="file-h"><h3>prices.py · dollars per million tokens · as of 2026-12-15</h3></div>
+    <div class="scroll-x" id="ptable"></div>
+    <p class="note" style="margin-top:.9rem">Longest name prefix wins. A cache write costs 1.25 × the input price. Haiku 5.5 past 100k input tokens and Gemini 2.5 Pro past 200k pay a higher tier. The Gemini rows were found by search, not read on Google's pages, and the file says to check them before trusting a bill.</p>
+  </div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>src/gandalf/watch/prices.py</span><span>report 01 §6</span><span>report 02 · Langfuse</span><span>report 05 · store</span></div>
+</section>
+
+<!-- ================= 06 store ================= -->
+<section class="sec" id="store" aria-labelledby="store-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">06</span>
+    <p class="kicker">The local store <span class="mark built">in the code</span></p>
+    <h2 id="store-h">An allow-list <em>at the door.</em></h2>
+    <p class="lede">A custom <code>SpanExporter</code> writes each span to <code>{home}/telemetry.db</code>, SQLite in WAL mode. An attribute is stored only if its name is in <code>store.KEPT</code>: counts, timings, names. Everything else is dropped.</p>
+  </header>
+
+  <div class="panel reveal" id="gate"></div>
+
+  <div class="grid2 reveal" style="margin-top:1.1rem">
+    <div class="panel">
+      <h3 style="margin-bottom:.8rem">Try a name against KEPT</h3>
+      <div id="try"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:.8rem">What is in the file</h3>
+<pre class="schema"><b>spans</b>    trace · span · parent · name · started · ms · ok · attributes
+<b>scores</b>   trace · chat · score · at         <i>thumbs up 1, down −1</i>
+<b>daily</b>    day · model · calls · tokens · cost   <i>made by the sweep</i>
+
+<i>views over spans, by gen_ai.operation.name:</i>
+<b>model_calls</b>   chat          <b>turns</b>   invoke_agent
+<b>rune_casts</b>    execute_tool</pre>
+    </div>
+  </div>
+
+  <div class="panel reveal" style="margin-top:1.1rem">
+    <ul class="facts-list">
+      <li><b>Fails closed</b><span>A new attribute is dropped until someone adds its name to <code>KEPT</code>. The one pattern rule: <code>gandalf.context.*</code> is kept only when its value is a number.</span></li>
+      <li><b>Errors</b><span>A failure is kept as its kind (<code>error.type</code> = the exception's class name), never its message.</span></li>
+      <li><b>Per home</b><span>Each span is stamped with <code>gandalf.home</code>. The exporter uses it to pick the file, then leaves it out of the row.</span></li>
+      <li><b>Sweep</b><span>The first write each day runs it. Spans older than 30 days are deleted. Their model calls are first summed into <code>daily</code>, one row per day and model. Scores are kept.</span></li>
+      <li><b>Not yet</b><span><span class="mark later">not yet</span> The allow-list checks names, not values. The value scrubber (<code>scrub.py</code>) is not written.</span></li>
+    </ul>
+  </div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>src/gandalf/watch/store.py</span><span>src/gandalf/watch/sweep.py</span><span>report 05 rules 3–4</span><span>tests/test_watch.py</span></div>
+</section>
+
+<!-- ================= 07 watch ================= -->
+<section class="sec" id="watch" aria-labelledby="watch-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">07</span>
+    <p class="kicker">The Watch page <span class="mark built">in the code</span></p>
+    <h2 id="watch-h">Every number is <em>a query.</em></h2>
+    <p class="lede">The Watch page is plain SQL over <code>telemetry.db</code>, sent as JSON to one small script. No metrics pipeline sits beside it. Press <b style="color:var(--tool)">SQL</b> on a card to see its query. Trip an alert to see where it shows.</p>
+  </header>
+  <div id="mock" class="reveal"></div>
+  <p class="note reveal" style="margin-top:1rem"><span class="mark later">not yet</span> The waterfall is one bar per turn. It is not a trace you can open, and the page shows sums, not raw rows.</p>
+  <div class="src reveal"><span class="lbl">Sources</span><span>src/gandalf/watch/report.py</span><span>src/gandalf/web/static/watch.js</span><span>src/gandalf/web/watching.py</span><span>plan §5</span><span>report 03 principle 8</span></div>
+</section>
+
+<!-- ================= 08 privacy ================= -->
+<section class="sec" id="privacy" aria-labelledby="privacy-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">08</span>
+    <p class="kicker">Privacy <span class="mark built">in the code</span></p>
+    <h2 id="privacy-h">Content is <em>off.</em></h2>
+    <p class="lede">Report 05's rule: no prompts, replies, mail or tool arguments in telemetry unless a local setting turns them on. Today no such setting exists, so they are never stored. Strong Box values are never stored in any mode.</p>
+  </header>
+
+  <div class="panel reveal">
+    <h3 style="margin-bottom:.9rem">One turn, and what telemetry holds of it</h3>
+    <div class="cross" id="cross"></div>
+  </div>
+
+  <div class="grid2 reveal" style="margin-top:1.1rem">
+    <div class="panel">
+      <div class="file-h"><h3>Content-capture switches</h3><span class="mark later">not yet</span></div>
+      <div class="switches" id="switches">
+        <button class="sw" data-k="prompts"><i></i><b>Prompts</b>off</button>
+        <button class="sw" data-k="replies"><i></i><b>Replies</b>off</button>
+        <button class="sw" data-k="details"><i></i><b>Tool details</b>off</button>
+        <button class="sw" data-k="output"><i></i><b>Tool output</b>off</button>
+      </div>
+      <p class="sw-say" id="sw-say" aria-live="polite">Report 05 asks for one switch each, so turning one on never turns on another. None is built. Off is the only position.</p>
+    </div>
+    <div class="stack-v">
+      <div class="vault">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="7" width="30" height="26" rx="4"/><circle cx="20" cy="20" r="6"/><path d="M20 14v-3M20 29v-3M14 20h-3M29 20h-3M31 33v3M9 33v3"/></svg>
+        <p><b>Strong Box values never enter telemetry.</b> The allow-list keeps them out today, and a test reads the whole database file to prove a secret is not in it. The Keyhole span records whether a secret was given, never the secret.</p>
+      </div>
+      <div class="vault" style="border-color:var(--line2);background:var(--panel)">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--agent)"><path d="M9 6h16l7 7v21H9z"/><path d="M25 6v7h7M14 20h13M14 26h13"/></svg>
+        <p><b>Telemetry is not the audit log.</b> The complete record of what Gandalf did is the Record. Telemetry points at it by trace id and never copies its content. See <a href="#record">section 09</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel reveal" style="margin-top:1.1rem">
+    <div class="file-h"><h3>Report 05's fourteen rules, against the code</h3>
+      <span class="legend" style="margin:0;font-size:.8rem"><span class="mark built">in the code</span><span class="mark part">part</span><span class="mark later">not yet</span><span class="mark paper">rule only</span></span>
+    </div>
+    <div class="rules" id="rules"></div>
+    <p class="rule-say" id="rule-say" aria-live="polite"></p>
+  </div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>report 05 · privacy rules</span><span>plan §4</span><span>src/gandalf/watch/store.py</span><span>src/gandalf/gate.py</span><span>tests/test_watch*.py</span></div>
+</section>
+
+<!-- ================= 09 record ================= -->
+<section class="sec" id="record" aria-labelledby="record-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">09</span>
+    <p class="kicker">The Record <span class="mark built">in the code</span></p>
+    <h2 id="record-h">The audit log <em>keeps everything.</em></h2>
+    <p class="lede"><code>seeing_stone.py</code> appends one JSON line per thing Gandalf does to <code>{home}/record.jsonl</code>. It is never sampled and never expired. Each line carries the current trace id, so an audit line opens its trace. Pick a line.</p>
+  </header>
+  <div id="rec" class="reveal"></div>
+  <div class="versus reveal" style="margin-top:1.1rem">
+    <span class="k"></span><span class="h">record.jsonl · the Record</span><span class="h">telemetry.db · the Watch</span>
+    <span class="k">Holds</span><span>What was done, in words: requests, rune inputs, answers, approvals.</span><span>Counts, timings, names. No words.</span>
+    <span class="k">Kept</span><span>Always. Append-only. Never sampled, never expired.</span><span>Spans for 30 days, then daily sums.</span>
+    <span class="k">Answers</span><span>What did Gandalf do, and who approved it?</span><span>How long, how many tokens, what did it cost?</span>
+    <span class="k">Joined by</span><span>The <code>trace</code> field on each line.</span><span>The <code>trace</code> column on each span.</span>
+  </div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>src/gandalf/seeing_stone.py</span><span>src/gandalf/watch/sweep.py</span><span>report 05 rule 11</span><span>plan §1, §5</span></div>
+</section>
+
+<!-- ================= 10 not yet ================= -->
+<section class="sec" id="later" aria-labelledby="later-h">
+  <header class="sec-head reveal">
+    <span class="sec-no" aria-hidden="true">10</span>
+    <p class="kicker">Deferred <span class="mark later">not yet</span></p>
+    <h2 id="later-h">Eleven things <em>left out,</em> and why.</h2>
+    <p class="lede">None of these is in the code. Each card says what exists today, what is missing, and the reason it was left.</p>
+  </header>
+  <div class="filters reveal" id="filters" role="group" aria-label="Filter by reason"></div>
+  <div class="laters reveal" id="laters"></div>
+  <div class="unver reveal">
+    <h3>Also marked unverified in the reports</h3>
+    <ul>
+      <li>the Anthropic SDK's own OTel spans (beta)</li>
+      <li>OpenAI's cache-write pricing on newer models</li>
+      <li>whether DeepSeek's hit + miss always equals prompt_tokens</li>
+      <li>Anthropic's beta usage.iterations field</li>
+    </ul>
+  </div>
+  <div class="src reveal"><span class="lbl">Sources</span><span>plan §6 step 7, §7, §8</span><span>report 05 stages 1–2</span><span>report 03</span><span>report 01 §4.2</span><span>src/gandalf/engine/steps.py</span><span>src/gandalf/watch/process.py</span></div>
+</section>
+
+</main>
+
+<footer class="end">
+  <p>Made from the five reports in <code>docs/research/telemetry/</code>, <code>docs/observability-plan.md</code>, and the code in <code>src/gandalf/watch/</code>. Numbers in the diagrams are samples. Names, formulas, prices and queries are the ones in the repository on 2026-12-16.</p>
+  <div class="src"><span class="lbl">Marks</span><span class="mark built">in the code</span><span class="mark later">not yet</span></div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

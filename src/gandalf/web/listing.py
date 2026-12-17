@@ -78,6 +78,28 @@ def routes(seats, own_page) -> list[Route]:
             return Response(status_code=404)
         return FileResponse(path, headers={"cache-control": "no-store"})
 
+    async def workspace(request):
+        """A file Gandalf made in the workspace, to show or download from the chat. Nothing it holds can run here:
+        it is served with a sandbox, its type as named, and no hidden files at all."""
+        home, path = await seated(request), request.path_params["path"]
+        root = home.workspace.resolve() if home else None
+        where = (root / path).resolve() if root else None
+        if not where or root not in where.parents or not where.is_file() or any(part.startswith(".") for part in where.relative_to(root).parts):
+            return Response(status_code=404)
+        return FileResponse(where, headers={"cache-control": "no-store", "x-content-type-options": "nosniff",
+                                            "content-security-policy": "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'"},
+                            filename=where.name, content_disposition_type="attachment" if "download" in request.query_params else "inline")
+
+    async def space(request):
+        """A space: a small web app Gandalf made. Its page runs in a sandbox of its own, with an origin of no site, so
+        its scripts cannot reach Gandalf's page, chats, cards or anything signed in, and are sent no cookie."""
+        home, name = await seated(request), request.path_params["name"]
+        if not home or not re.fullmatch(r"[a-z][a-z0-9_]{0,40}", name) or not (where := home.workspace / "spaces" / name / "index.html").is_file():
+            return Response(status_code=404)
+        return FileResponse(where, media_type="text/html", headers={
+            "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+            "content-security-policy": "sandbox allow-scripts allow-forms allow-modals allow-popups allow-downloads"})
+
     async def fires(request):
         if not (home := await seated(request)):
             return JSONResponse([], 403)
@@ -128,6 +150,8 @@ def routes(seats, own_page) -> list[Route]:
         Route("/chats/{chat}/delete", delete, methods=["POST"]),
         Route("/search", search, methods=["POST"]),
         Route("/shots/{name}", shot),
+        Route("/workspace/{path:path}", workspace),
+        Route("/spaces/{name}/", space),
         Route("/fires", fires),
         Route("/fires/{name}/out", put_out, methods=["POST"]),
         Route("/threads", threads),

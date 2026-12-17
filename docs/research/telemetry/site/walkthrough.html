@@ -1,0 +1,1811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Telemetry research walkthrough</title>
+<link rel="stylesheet" href="walkthrough.css">
+</head>
+<body data-section="1">
+
+<header class="top">
+  <p class="top__where">
+    <span class="top__num" id="sec-num">01</span>
+    <span class="top__section" id="sec-name">Telemetry research walkthrough</span>
+    <span class="top__chapter" id="chapter"></span>
+  </p>
+  <button type="button" class="top__btn" id="open-outline" aria-haspopup="dialog" title="Contents (O)">Contents</button>
+  <p class="top__count" id="count">Slide 1 of 1</p>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<footer class="bottom">
+  <button type="button" class="nav-btn" id="prev" aria-label="Previous slide"><span class="nav-btn__arrow" aria-hidden="true">&larr;</span><span class="nav-btn__text">Previous</span></button>
+  <nav class="rail" aria-label="Sections"><ol id="rail"></ol></nav>
+  <button type="button" class="nav-btn nav-btn--next" id="next" aria-label="Next slide"><span class="nav-btn__text">Next</span><span class="nav-btn__arrow" aria-hidden="true">&rarr;</span></button>
+</footer>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<dialog class="outline" id="outline" aria-labelledby="outline-title">
+  <div class="outline__head">
+    <h2 id="outline-title">Contents</h2>
+    <button type="button" class="top__btn" id="close-outline">Close</button>
+  </div>
+  <div class="outline__grid" id="outline-grid"></div>
+</dialog>
+
+<noscript><div class="noscript">This walkthrough needs JavaScript to lay out its slides. The same text is in the Markdown files 01 to 04 one folder up.</div></noscript>
+
+<!--
+  Slide text. One block per research document, in walkthrough order.
+  walkthrough.js turns each block into slides:
+    ===  starts a slide (optional layout words after it)
+    $    large numeral      ^  header chapter label (carries forward)
+    @    kicker             #  headline
+    -    bullet             1. numbered item        >  note
+    |    table row          ``` fenced block: tree, tiles, flow, kv, chips, bars, or plain code
+-->
+
+<script type="text/x-deck" data-name="OTel GenAI conventions" data-doc="01-otel-genai-conventions.md">
+=== title
+$ 01
+^ Opening
+@ Document 01 · Researched 2026-12-15
+# OpenTelemetry GenAI conventions and provider usage fields
+Primary sources only: the OpenTelemetry GenAI semantic-conventions repository (cloned at commit `c88deb2`, the day of writing), the Anthropic API docs on platform.claude.com, the generated `openai-python` types, and the OpenAI and DeepSeek guides.
+> Anything not verified against a primary source is marked **(unverified)**.
+```chips
+1. Spans
+2. Metrics
+3. Events and content capture
+4. Provider usage fields
+5. Computing "context window used %" correctly
+6. Computing cost from tokens
+```
+
+===
+^ Summary
+@ Summary
+# The GenAI conventions moved.
+- The pages under opentelemetry.io/docs/specs/semconv/gen-ai/ now just point to a new repository, `open-telemetry/semantic-conventions-genai`.
+- Its first standalone release, **v0.1.0**, shipped on 2026-11-21 and builds on core semconv v1.45.0.
+- Every signal is still **Development** (experimental), and names changed a lot between core v1.41 and v0.1.0.
+
+===
+@ Summary
+# Spans
+The conventions define `chat {model}` (kind CLIENT) for each model call, `execute_tool {tool}` (INTERNAL) for each tool run, and `invoke_agent {agent}` (INTERNAL, in process) for an agent run.
+```tree
+invoke_agent {agent} | an agent run | INTERNAL, in process
+  chat {model} | each model call | CLIENT
+  execute_tool {tool} | each tool run | INTERNAL
+```
+- `create_agent` is CLIENT.
+- All of them carry `gen_ai.operation.name` and `gen_ai.provider.name`. (`gen_ai.system` is deprecated.)
+
+===
+@ Summary
+# Tokens
+- `gen_ai.usage.input_tokens` **includes** cache reads and cache writes. Cache reads, cache writes and reasoning tokens get their own subset attributes.
+- Anthropic's raw `usage.input_tokens` **excludes** cached tokens, so you have to add them back. OpenAI's already includes them.
+```bars
+`gen_ai.usage.input_tokens` :: uncached input | cache reads~ | cache writes~
+Anthropic raw `usage.input_tokens` :: uncached input | add back? | add back?
+OpenAI `input_tokens` :: uncached input | cached tokens, already included~
+```
+
+===
+@ Summary
+# Metrics
+- The old `gen_ai.client.token.usage` histogram (with `gen_ai.token.type`) and the catch-all `gen_ai.client.operation.duration` were replaced.
+- v0.1.0 has separate **counters** for total usage, `gen_ai.client.inference.usage.{input,output,cache_read.input,cache_write.input,reasoning.output}_tokens`, **histograms** for per-call distributions, and dedicated duration, time-to-first-chunk and time-per-chunk histograms.
+
+===
+@ Summary
+# Content
+- **Content** (prompts, responses, tool arguments and results) is opt-in.
+- It is recorded as structured attributes on spans, or on a `gen_ai.client.inference.operation.details` event, and is controlled by `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`.
+- The per-message log events of earlier versions are gone.
+
+=== table
+^ 1. Spans
+@ 1.1 Span types (v0.1.0) · rows 1–4 of 8
+# Span types
+| Span type (registry id) | `gen_ai.operation.name` | Span name (first one whose attributes are all available) | Kind |
+|---|---|---|---|
+| `gen_ai.client.inference` | `chat`, `generate_content`, `text_completion`, `realtime_inference` | `{operation} {gen_ai.request.model}`, otherwise `{operation}` | CLIENT (INTERNAL no longer allowed) |
+| `gen_ai.client.embeddings` | `embeddings` | `{operation} {model}` | CLIENT |
+| `gen_ai.execute_tool` | `execute_tool` | `execute_tool {gen_ai.tool.name}` (frameworks may use their own format) | INTERNAL |
+| `gen_ai.invoke_agent.internal` (in-process agent or workflow) | `invoke_agent` (the LLM drives the flow), `invoke_workflow` (the app drives it), `invoke_{entrypoint}` such as `invoke_runner` | `{operation} {gen_ai.agent.name}`, otherwise `{operation}` | INTERNAL |
+
+=== table
+@ 1.1 Span types (v0.1.0) · rows 5–8 of 8
+# Span types, continued
+| Span type (registry id) | `gen_ai.operation.name` | Span name (first one whose attributes are all available) | Kind |
+|---|---|---|---|
+| `gen_ai.client.invoke_agent` (remote agent service) | `invoke_agent` | `{operation} {agent.name}` | CLIENT |
+| create agent | `create_agent` | `create_agent {agent.name}` | CLIENT |
+| plan | `plan` | `plan ...` | INTERNAL |
+| Specialised tool spans | `execute_tool` | agent-as-tool (adds `gen_ai.transfer.mode` / `.target.name`); skill load and skill read (add `gen_ai.skill.name`, `.description`, `.source.uri`) | INTERNAL |
+
+===
+@ 1.1 Span types (v0.1.0)
+# Other well-known values of `gen_ai.operation.name`
+```chips
+`fetch_response`
+`retrieval`
+`user_speech`
+```
+## The memory operations
+```chips
+`create_memory`
+`search_memory`
+`update_memory`
+`upsert_memory`
+`delete_memory`
+and the `*_memory_store` variants
+```
+
+===
+@ 1.1 Span types (v0.1.0)
+# Well-known values of `gen_ai.provider.name`
+```chips
+`anthropic`
+`openai`
+**`deepseek`**
+`aws.bedrock`
+`azure.ai.openai`
+`azure.ai.inference`
+`gcp.gemini`
+`gcp.vertex_ai`
+`gcp.gen_ai`
+`cohere`
+`groq`
+`mistral` (renamed from `mistral_ai`)
+`moonshot_ai`
+`ollama`
+`perplexity`
+`x_ai`
+`ibm.watsonx.ai`
+```
+Core semconv v1.41 marks `gen_ai.system` as deprecated and replaced by `gen_ai.provider.name`.
+
+=== table
+@ 1.2 Inference span attributes · `gen_ai.client.inference` · rows 1–7 of 26
+# Inference span attributes
+| Attribute | Type | Requirement | Notes |
+|---|---|---|---|
+| `gen_ai.operation.name` | string | Required | `chat` for Messages, Chat Completions and Responses |
+| `gen_ai.provider.name` | string | Required | Set it when the span is created |
+| `error.type` | string | Cond. required (on error) | Low-cardinality: a provider error code or exception class |
+| `gen_ai.conversation.id` | string | Cond. required (if readily available) | The spec says SHOULD NOT invent one (no UUID, trace id or content hash as a fallback). An app that manages history MAY add its own id |
+| `gen_ai.request.model` | string | Cond. required | The exact model id sent |
+| `gen_ai.output.type` | string | Cond. required | `text`, `json`, `image`, `speech` |
+| `gen_ai.request.stream` | bool | Cond. required (only if streaming) | |
+
+=== table
+@ 1.2 Inference span attributes · rows 8–14 of 26
+# Inference span attributes: request
+| Attribute | Type | Requirement | Notes |
+|---|---|---|---|
+| `gen_ai.request.service_tier` / `gen_ai.response.service_tier` | string | Cond. required | Replaces `openai.*.service_tier`. Anthropic: `usage.service_tier` |
+| `gen_ai.request.seed`, `.choice.count`, `.top_k` (int) | | Cond. required | |
+| `gen_ai.prompt.name`, `gen_ai.prompt.version` | string | Cond. required | Named prompt templates |
+| `gen_ai.request.max_tokens`, `.temperature`, `.top_p`, `.frequency_penalty`, `.presence_penalty`, `.stop_sequences` | | Recommended | |
+| `gen_ai.request.reasoning.level` | string | Recommended | The exact effort string sent, such as `low` or `high` |
+| `gen_ai.request.previous_response.id` | string | Recommended | OpenAI `previous_response_id` |
+| `gen_ai.conversation.compacted` | bool | Recommended | Set only to `true`, and only when compaction is known to have happened |
+
+=== table
+@ 1.2 Inference span attributes · rows 15–17 of 26
+# Inference span attributes: response
+| Attribute | Type | Requirement | Notes |
+|---|---|---|---|
+| `gen_ai.response.id`, `gen_ai.response.model` | string | Recommended | `response.model` can differ from the requested model (Claude fallbacks) |
+| `gen_ai.response.finish_reasons` | string[] | Recommended | One per choice. The provider's own value, plus `interrupted` (caller closed the stream) and `error` |
+| `gen_ai.response.time_to_first_chunk` | double (s) | Recommended (streaming) | Measured from operation start, **including auth, retries and backoff**. Chunks with no content (usage only, pings) do not count |
+
+=== table
+@ 1.2 Inference span attributes · rows 18–23 of 26
+# Inference span attributes: usage
+| Attribute | Type | Requirement | Notes |
+|---|---|---|---|
+| `gen_ai.usage.input_tokens` | int | Recommended | **Includes cached tokens and all modalities.** Use the billed count when a provider reports both billed and consumed |
+| `gen_ai.usage.output_tokens` | int | Recommended | **Includes reasoning tokens** |
+| `gen_ai.usage.cache_read.input_tokens` | int | Recommended (if available and non-zero) | Subset of input_tokens |
+| `gen_ai.usage.cache_write.input_tokens` | int | same | Subset of input_tokens. Renamed from `cache_creation.input_tokens` |
+| `gen_ai.usage.reasoning.output_tokens` | int | same | Subset of output_tokens |
+| `gen_ai.usage.{text,image,audio}.{input,output}_tokens`, `gen_ai.usage.{text,image,audio}.cache_read.input_tokens` | int | same | Breakdown by modality |
+
+=== table
+@ 1.2 Inference span attributes · rows 24–26 of 26
+# Inference span attributes: server and opt-in content
+| Attribute | Type | Requirement | Notes |
+|---|---|---|---|
+| `server.address`, `server.port` | | Recommended / cond. | |
+| `gen_ai.input.messages`, `gen_ai.output.messages`, `gen_ai.system_instructions`, `gen_ai.tool.definitions`, `gen_ai.prompt.variables` | any (structured) | **Opt-In** | Must follow the JSON schemas. Record as AnyValue maps, not JSON strings |
+| `*_ref` variants (`gen_ai.input.messages_ref`, ...) | string URI | Opt-In | Pointers to externally stored content |
+> Streaming: the span ends when the stream completes, fails or is closed. Record the usage reported up to that point exactly once, even if the counts are partial.
+
+=== table
+@ 1.3 Tool span attributes · `gen_ai.execute_tool`
+# Tool span attributes
+| Attribute | Requirement | Notes |
+|---|---|---|
+| `gen_ai.operation.name` = `execute_tool` | Required | |
+| `gen_ai.tool.name` | Required | |
+| `error.type` | Cond. required | Set it, plus span status Error, when the tool **result** says it failed (MCP `isError` gives `_OTHER`) |
+| `gen_ai.tool.call.id` | Cond. required | The id the model supplied (`toolu_...`, `call_...`) |
+| `gen_ai.agent.name`, `gen_ai.conversation.id` | Cond. required | |
+| `gen_ai.tool.description`, `gen_ai.tool.type` (`function`, `extension`, `datastore`) | Recommended | |
+| `gen_ai.tool.call.arguments`, `gen_ai.tool.call.result` | **Opt-In** | Content |
+> The repo also has a separate **MCP** convention (`docs/gen-ai/mcp.md`) with `mcp.*` attributes, MCP client and server operation-duration metrics, and session-duration metrics. We did not summarise it here.
+
+=== cols2
+@ 1.4 Agent span · `gen_ai.invoke_agent.internal`
+# Agent span attributes
+- `gen_ai.operation.name` (required)
+- `error.type`
+- `gen_ai.agent.name` (low-cardinality, not a framework type name)
+- `gen_ai.agent.description`
+- `gen_ai.agent.invocation.root` (true only on the outermost invocation)
+- `gen_ai.conversation.id`
+- `gen_ai.request.model`
+- the request parameters
+- `gen_ai.response.finish_reasons`
+- `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` (totals for the whole run)
+- plus the opt-in content attributes
+> Cache-token attributes were **removed** from this span. Read them from the inference spans.
+
+===
+@ 1.4 Agent span
+# Avoid double counting.
+- The repo README warns against summing `gen_ai.usage.*` over every span.
+- Filter by `gen_ai.operation.name in (chat, generate_content, text_completion, realtime_inference)`, because agent spans and inference spans report the same tokens.
+- Better still, use the metrics, which sampling does not affect.
+
+=== wide
+^ 2. Metrics
+@ 2. Metrics · rows 1–3 of 20
+# Metrics: inference duration and chunk timing
+| Metric | Instrument | Unit | Bucket advice | Key attributes |
+|---|---|---|---|---|
+| `gen_ai.client.inference.duration` | Histogram | s | `[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]` | operation.name, provider.name (req); error.type, agent.name, request.model, server.port (cond); response.model, response.service_tier, server.address |
+| `gen_ai.client.inference.time_to_first_chunk` | Histogram | s | same as above | streaming calls only |
+| `gen_ai.client.inference.time_per_output_chunk` | Histogram | s | same as above | One value per chunk after the first, measured from the end of the previous chunk |
+
+=== wide
+@ 2. Metrics · rows 4–8 of 20
+# Metrics: usage counters
+| Metric | Instrument | Unit | Bucket advice | Key attributes |
+|---|---|---|---|---|
+| `gen_ai.client.inference.usage.input_tokens` | **Counter** | `{token}` | n/a | Includes cached tokens. Split by `gen_ai.token.modality` (text, image, audio, unknown). Has `error.type` |
+| `gen_ai.client.inference.usage.output_tokens` | Counter | `{token}` | n/a | Includes reasoning |
+| `gen_ai.client.inference.usage.cache_read.input_tokens` | Counter | `{token}` | n/a | Subset of input |
+| `gen_ai.client.inference.usage.cache_write.input_tokens` | Counter | `{token}` | n/a | Subset of input |
+| `gen_ai.client.inference.usage.reasoning.output_tokens` | Counter | `{token}` | n/a | Subset of output, no modality split |
+
+=== wide
+@ 2. Metrics · rows 9–10 of 20
+# Metrics: per-call token histograms
+| Metric | Instrument | Unit | Bucket advice | Key attributes |
+|---|---|---|---|---|
+| `gen_ai.client.inference.operation.input_tokens` | Histogram | `{token}` | `[1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576, 4194304, 16777216, 67108864]` | One value per call, failed calls included (record 0 if there is no usage) |
+| `gen_ai.client.inference.operation.output_tokens` | Histogram | `{token}` | same as above | The spec says use these for p95/p99 and outliers, **not** for totals or cost |
+
+=== wide
+@ 2. Metrics · rows 11–15 of 20
+# Metrics: tools and agents
+| Metric | Instrument | Unit | Bucket advice | Key attributes |
+|---|---|---|---|---|
+| `gen_ai.execute_tool.duration` | Histogram | s | `[0.01 ... 60]` (same as inference) | tool.name, error.type |
+| `gen_ai.invoke_agent.duration` | Histogram | s | `[0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300, 600, 1800, 3600, 7200, 21600, 43200, 86400]` | agent.name, invocation.root |
+| `gen_ai.invoke_agent.inference_calls` | Histogram | `{inference_call}` | (not captured) | Model calls per agent run |
+| `gen_ai.invoke_agent.tool_calls` | Histogram | `{tool_call}` | (not captured) | Tool calls per agent run |
+| `gen_ai.client.invoke_agent.duration` | Histogram | s | same as invoke_agent | remote agents |
+
+=== wide
+@ 2. Metrics · rows 16–20 of 20
+# Metrics: embeddings, other operations, model servers
+| Metric | Instrument | Unit | Bucket advice | Key attributes |
+|---|---|---|---|---|
+| `gen_ai.client.embeddings.duration`, `gen_ai.client.embeddings.operation.input_tokens` | Histogram | s / `{token}` | | embeddings |
+| `gen_ai.client.operation.duration` | Histogram | s | `[0.01 ... 60]` | **Now covers only** create_agent, fetch_response and the memory operations |
+| `gen_ai.server.request.duration` | Histogram | s | `[0.01 ... 60]` | model **servers** only |
+| `gen_ai.server.time_to_first_token` | Histogram | s | `[0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]` | server side, includes queueing and prefill |
+| `gen_ai.server.time_per_output_token` | Histogram | s | `[0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1]` | (duration - TTFT) / output tokens |
+> The `gen_ai.server.*` metrics are for people who run model servers. A client such as Gandalf uses the `gen_ai.client.*` metrics.
+
+===
+@ 2. Metrics
+# Legacy names you will still see.
+Core semconv up to v1.41, and most instrumentation libraries shipped before v0.1.0, emit:
+- `gen_ai.client.token.usage` (a histogram with `gen_ai.token.type` = `input` or `output`, using the same power-of-4 buckets),
+- `gen_ai.client.operation.duration` for every operation,
+- and `gen_ai.client.operation.time_to_first_chunk` and `gen_ai.client.operation.time_per_output_chunk`.
+Older Python contrib instrumentations used `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental` to switch to newer names **(unverified for current releases)**. The new repo removed that transition guidance for v1.36 and earlier.
+
+=== table
+^ 3. Events and content capture
+@ 3. Events and content capture
+# Events
+| Event | Severity | Purpose |
+|---|---|---|
+| `gen_ai.client.inference.operation.details` | DEBUG (5) | Carries the same attributes as the inference span, including opt-in content. Use it to put content in logs instead of on spans |
+| `gen_ai.client.inference.exception` (and `.embeddings.` / `.invoke_agent.` variants) | WARN (13) | The exception that made the operation fail |
+| `gen_ai.evaluation.result` | | `gen_ai.evaluation.name`, `.score.value`, `.score.label`, `.explanation`, parented to the evaluated span or linked by `gen_ai.response.id` |
+
+===
+@ 3. Events and content capture · content capture rules
+# Content is off by default.
+The env var is `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`, with values:
+```tiles 4
+`NO_CONTENT` :: the default, and the fallback for invalid values
+`SPAN_ONLY` ::
+`EVENT_ONLY` ::
+`SPAN_AND_EVENT` ::
+```
+It gates `gen_ai.input.messages`, `.output.messages`, `.system_instructions`, `.tool.definitions`, `.tool.call.arguments`, `.tool.call.result`, `.prompt.variables`, `.retrieval.query.text`, `.memory.query.text` and `.memory.records`.
+
+===
+@ 3. Events and content capture · content capture rules
+# The values are structured
+```
+[{role, parts:[{type:"text"|"tool_call"|"tool_call_response"|"blob"|..., ...}]}]
+```
+- They follow JSON schemas in `model/gen-ai/*.json`.
+- Omit fields that have no value rather than writing null.
+- Undocumented part types use `type: "_OTHER"` plus `type_original`.
+
+===
+@ 3. Events and content capture · content capture rules
+# External storage is the pattern recommended for production.
+A completion hook uploads the content and records a `*_ref` URI. The env vars are:
+```kv
+`OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK` ::
+`..._UPLOAD_BASE_PATH` :: a local directory or `s3://`, `gs://`, `az://`
+`..._UPLOAD_FORMAT` :: `json` or `jsonl`
+`..._UPLOAD_MAX_QUEUE_SIZE` :: default 20
+```
+
+=== statement
+@ 3. Events and content capture · content capture rules
+# Stability: everything in the repo is **Development**, and the schema URL is still "TODO".
+- Expect breaking renames.
+- Pin the version of the conventions you code against.
+
+=== statement
+^ 4. Provider usage fields
+@ Document 01, second half
+# Provider usage fields, context window used %, and cost
+```chips
+4.1 Anthropic Messages API: the `usage` object
+4.2 OpenAI
+4.3 DeepSeek (OpenAI-compatible Chat Completions)
+5. Computing "context window used %" correctly
+6. Computing cost from tokens
+```
+
+=== table
+@ 4.1 Anthropic Messages API: the `usage` object · rows 1–5 of 11
+# Anthropic: the `usage` object
+| Field | Meaning |
+|---|---|
+| `input_tokens` | Input tokens **after the last cache breakpoint** (uncached). The docs say total input = `input_tokens + cache_creation_input_tokens + cache_read_input_tokens` |
+| `cache_creation_input_tokens` | Tokens written to the cache |
+| `cache_creation.ephemeral_5m_input_tokens` / `.ephemeral_1h_input_tokens` | Cache writes split by TTL (the 1h write is priced higher) |
+| `cache_read_input_tokens` | Tokens read from the cache |
+| `output_tokens` | All output, thinking included. This is the authoritative billed total |
+
+=== table
+@ 4.1 Anthropic Messages API: the `usage` object · rows 6–11 of 11
+# Anthropic: the `usage` object, continued
+| Field | Meaning |
+|---|---|
+| `output_tokens_details.thinking_tokens` | Reasoning tokens (raw, not the summarised text). Always <= output_tokens |
+| `server_tool_use.web_search_requests`, `.web_fetch_requests` (the pricing page also shows `code_execution_requests`) | Server-tool call counts. Web search is billed per call |
+| `service_tier` | `standard`, `priority` or `batch` |
+| `inference_geo` | Where inference ran (`us` costs 1.1x) |
+| `speed` | `standard` or `fast` |
+| `iterations` | Per-model-call breakdown (fallbacks, server tools). Beta, and not listed in the GA response schema **(partly unverified)** |
+
+===
+@ 4.1 Anthropic Messages API
+# Anthropic: stop reasons and streaming
+## `stop_reason` values
+```chips
+`end_turn`
+`max_tokens`
+`stop_sequence`
+`tool_use`
+`pause_turn`
+`refusal` (with `stop_details.category`)
+`model_context_window_exceeded`
+```
+- **Streaming:** `message_start` carries the initial usage. Every `message_delta.usage` field is **cumulative**, so take the last value and do not sum the deltas.
+- Server tools can make one request run several model calls, so `output_tokens` can exceed `max_tokens`.
+
+===
+@ 4.1 Anthropic Messages API
+# Anthropic: OTel mapping
+Per `docs/gen-ai/anthropic.md`:
+```
+gen_ai.usage.input_tokens = input_tokens + cache_read_input_tokens + cache_creation_input_tokens
+```
+- `reasoning.output_tokens` comes from `output_tokens_details.thinking_tokens`.
+
+===
+@ 4.1 Anthropic Messages API
+# Anthropic: token counting
+`POST /v1/messages/count_tokens` (`client.messages.count_tokens`) accepts the same body as a Messages request (system, tools, base64 images and PDFs, thinking) and returns `{input_tokens}`.
+- It is free, with its own RPM limit (5k, 10k or 20k by tier).
+- The result is an **estimate**. It may include tokens the system adds that are not billed, and it ignores caching.
+- It rejects server tools, the MCP connector, and url- or file-sourced images and documents.
+- Counts depend on the model. Claude 4.7 and later use a tokenizer that produces about 30% more tokens.
+
+===
+@ 4.1 Anthropic Messages API · context windows · 1 of 2
+# Anthropic: context windows
+- 1M tokens (the default, no beta header) on Fable 5, 5.1 and 5.2, the Mythos models, Opus 4.6 through 5.5, Sonnet 4.6, 5 and 5.5, and Haiku 5.5. Other models have 200k. Maximum output is 128k.
+- Read the window from the Models API: `client.models.retrieve(id).max_input_tokens`. There is no `context_window` field.
+- Everything counts toward the window: system, tools, messages, tool results, images, and the turn's output including thinking. Cached tokens still occupy the window.
+
+===
+@ 4.1 Anthropic Messages API · context windows · 2 of 2
+# Anthropic: context windows, continued
+- On newer models (Opus 4.5 and later, Sonnet 4.6 and later, Haiku 5.5, Fable and Mythos), thinking blocks from earlier turns are **kept** and count as input. Older models strip them.
+- Overflow: if the input alone is too big, the API returns 400 "prompt is too long". If input plus `max_tokens` is too big, the request is accepted, and if generation then reaches the window, it stops with `stop_reason: model_context_window_exceeded` (Claude 4.5 and later).
+- Only Sonnet 4.5 and Haiku 4.5 get the in-context token-budget tags ("context awareness").
+
+=== table
+@ 4.2 OpenAI
+# OpenAI: usage fields
+| API | Field | Notes |
+|---|---|---|
+| Chat Completions (`CompletionUsage`) | `prompt_tokens`, `completion_tokens`, `total_tokens` | |
+| | `prompt_tokens_details.cached_tokens`, `.cache_write_tokens`, `.audio_tokens`, `.image_tokens`, `.text_tokens` | |
+| | `completion_tokens_details.reasoning_tokens`, `.audio_tokens`, `.text_tokens`, `.accepted_prediction_tokens`, `.rejected_prediction_tokens` | Rejected prediction tokens still count toward billing and the context window |
+| Responses (`ResponseUsage`) | `input_tokens`, `output_tokens`, `total_tokens` | |
+| | `input_tokens_details.cached_tokens`, `.cache_write_tokens`, `.cache_write_tokens_details.ttl_30m_tokens` / `.ttl_12h_tokens` | |
+| | `output_tokens_details.reasoning_tokens` | |
+
+===
+@ 4.2 OpenAI
+# OpenAI: what the fields include
+- Cached tokens are **included** in `input_tokens` / `prompt_tokens`. Per OpenAI's caching guide, uncached input = `input_tokens - cached_tokens - cache_write_tokens`.
+- Reasoning tokens are included in output.
+- The OTel mapping for `openai` is direct: input_tokens maps to input_tokens, and cached_tokens maps to `cache_read`.
+- The guide also says GPT-5.6 and later charge for cache writes (1.25x for the 30-minute TTL, 2.5x for 12h) and bill cache reads at 0.1x, or 0.05x on some models. Earlier models have no write charge. **(Read through a summarising fetch. Confirm on the OpenAI pricing page before hard-coding.)**
+
+===
+@ 4.3 DeepSeek (OpenAI-compatible Chat Completions)
+# DeepSeek
+- The usage object adds `prompt_cache_hit_tokens` and `prompt_cache_miss_tokens` alongside the standard `prompt_tokens`, `completion_tokens` and `total_tokens`.
+- The guide does not say outright that hit + miss = `prompt_tokens`, though that is the obvious reading **(unverified)**.
+- The OTel mapping is `cache_read = prompt_cache_hit_tokens` and `provider.name = deepseek`.
+- Whether reasoning models return `completion_tokens_details.reasoning_tokens` is **unverified**.
+
+===
+^ 5. Context window used %
+@ 5. Computing "context window used %" correctly
+# Context window used %: for one model call
+```
+context_used = (all input tokens of this call) + output_tokens of this call
+```
+```kv
+Anthropic :: `input_tokens + cache_read_input_tokens + cache_creation_input_tokens`
+OpenAI :: `input_tokens` (`prompt_tokens` on Chat Completions; cached already included)
+DeepSeek :: `prompt_tokens`
+```
+```
+pct = context_used / max_input_tokens(model)
+```
+
+===
+@ 5. Computing "context window used %" correctly · 1 of 2
+# Context window used %: what to measure
+- Measure occupancy from the **latest** call in the loop. Each call resends the whole history, so summing input across the calls of a turn gives cumulative *spend*, not occupancy. Track two numbers: `context_tokens` (a gauge) and `tokens_spent` (a counter).
+- Add `output_tokens`, because this turn's output becomes the next call's input. Before sending, the projected peak is `count_tokens(request) + max_tokens`. This is what triggers `model_context_window_exceeded`.
+- On models that keep earlier thinking blocks, those blocks are part of the input and are already in the reported numbers. Do not try to estimate them separately.
+
+===
+@ 5. Computing "context window used %" correctly · 2 of 2
+# Context window used %: what to measure, continued
+- Never use `tiktoken` for Claude. Use `count_tokens`, or better, the actual `usage` from the last response.
+- Read the window from the Models API (`max_input_tokens`) rather than hard-coding 1M or 200k. For OpenAI and DeepSeek, keep a small table, because their model endpoints may not expose the window **(unverified)**.
+- Prompt caching changes **cost**, not occupancy.
+
+===
+^ 6. Cost from tokens
+@ 6. Computing cost from tokens
+# Cost: Anthropic
+Prices per MTok from the pricing page; `b` = base input price, `o` = output price:
+```
+cost = input_tokens*b
+     + ephemeral_5m_input_tokens*1.25*b + ephemeral_1h_input_tokens*2*b
+     + cache_read_input_tokens*hit_mult*b
+     + output_tokens*o                    (thinking included)
+     + web_search_requests*$0.01
+```
+then x1.1 if `inference_geo == "us"` (Claude 4.6+), x0.5 for batch; fast mode replaces `b` and `o`
+
+=== table
+@ 6. Computing cost from tokens
+# Cost: Anthropic prices per MTok
+| Model | b | o | hit_mult (cache read price) |
+|---|---|---|---|
+| claude-opus-5-5 | $4 | $20 | 0.05 ($0.20) |
+| claude-sonnet-5-5 | $2 | $10 | 0.05 ($0.10) |
+| claude-haiku-5-5 | $0.10 (prompts over 100k: $0.50) | $0.50 ($2.50) | 0.1 |
+| claude-fable-5-2 | $8 | $40 | 0.025 ($0.20) |
+| claude-opus-5 / 4.8 / 4.7 / 4.6 | $5 | $25 | 0.1 |
+| claude-sonnet-4-6 | $3 | $15 | 0.1 |
+
+===
+@ 6. Computing cost from tokens
+# Cost: Anthropic pricing notes
+- Fast mode prices: Opus 5.5 $8/$40, Fable 5.2 $16/$80. Cache multipliers stack on top of them.
+- Haiku 5.5's tier depends on the request's whole prompt, cache reads and writes included.
+- Using a single "cache write" price undercharges 1h writes, so use the `cache_creation` breakdown when it is present.
+- Web fetch costs only tokens. Code execution is free alongside the web tools, otherwise billed per container-hour.
+
+===
+@ 6. Computing cost from tokens
+# Cost: OpenAI and DeepSeek
+## OpenAI
+```
+(input - cached - cache_write)*in + cached*cached_rate + cache_write*write_rate + output*out
+```
+Reasoning is already inside output.
+## DeepSeek
+```
+hit*hit_price + miss*miss_price + completion*out
+```
+> Keep the price table in one data file with an "as of" date. Prices change often: Sonnet 5's planned increase was cancelled, and Opus 5.5 cut cache reads to 0.05x.
+
+=== cols2
+^ Sources
+@ Sources, in short
+# Sources for document 01
+- **OTel GenAI semconv repo**, `open-telemetry/semantic-conventions-genai` (commit c88deb2; v0.1.0 released 2026-11-21): inference, token metrics, other metrics, tool spans, agent spans, events, Anthropic mapping, OpenAI mapping, content capture and aggregation, changelog.
+- **Old location** (now a redirect notice): opentelemetry.io/docs/specs/semconv/gen-ai/. Core semconv v1.41 registry (`gen_ai.system` deprecated, `gen_ai.token.type`).
+- **Anthropic** on platform.claude.com: Messages API (usage, stop_reason), pricing, token counting, context windows.
+- **OpenAI**: usage types in `openai-python` (generated from the OpenAPI spec), prompt caching guide.
+- **DeepSeek**: context caching guide.
+> Every link is in the Sources list at the end of `01-otel-genai-conventions.md`.
+</script>
+
+<script type="text/x-deck" data-name="Observability platforms" data-doc="02-llm-observability-platforms.md">
+=== title
+$ 02
+^ Opening
+@ Document 02 · Research date 2026-12-15
+# LLM / agent observability platforms: what they measure and how they model it
+Facts are from vendor docs (see Sources).
+> Items marked *(unverified)* come from general knowledge and were not confirmed on a fetched page this round.
+```chips
+Langfuse
+LangSmith
+Arize Phoenix (OpenInference)
+Helicone
+Braintrust
+W&B Weave
+Pydantic Logfire
+Traceloop OpenLLMetry
+Datadog LLM Observability
+```
+
+===
+^ Summary
+@ Summary
+# Every product has the same model underneath
+```tree plain
+session / thread | groups traces into a conversation
+  trace | one request or agent turn
+    span | LLM call
+    span | tool call
+    span | retrieval
+    span | custom step
+```
+- **Scores/feedback** attach to a span or trace afterwards.
+- The names change (run, call, observation, span) but the structure does not.
+
+===
+@ Summary
+# The span "kind" vocabulary has settled
+It has settled on roughly:
+```tiles 3
+llm ::
+tool ::
+agent ::
+chain / workflow / task ::
+retrieval ::
+embedding ::
+```
+Plus eval/score/guardrail kinds in some products.
+
+===
+@ Summary
+# The default metrics are the same everywhere
+```tiles 5
+Tokens split by type :: input, output, cache read, cache write, reasoning
+Cost :: from a model price table, or reported by the caller
+Latency :: span, trace, and TTFT for streaming
+Error rate ::
+Counts :: by model and provider
+```
+Datadog has the fullest published metric list, including TTFT and time per output token.
+
+===
+@ Summary
+# OpenTelemetry has won as the transport.
+- Langfuse, Phoenix, Logfire, OpenLLMetry and Datadog are OTel-native or accept OTLP.
+- Braintrust accepts OTLP too.
+- Helicone is the outlier: it is a proxy or gateway that sits in front of the provider API.
+
+=== cols2
+@ Summary
+# How they differ
+- **Evals on production traces** (Braintrust, Langfuse, Phoenix, Datadog, Weave)
+- **Prompt versioning**
+- **Datasets built from traces**
+- **Cost dashboards per user or feature**
+- **Conversation-level (thread) scoring**
+- How they handle **content and PII**: client-side masking hooks, turning content capture off, Presidio redaction, or server-side scanners.
+
+===
+^ Langfuse
+@ Comparison table · product 1 of 9
+# Langfuse
+```kv
+Core entities :: Trace, Observation (span, generation, event, plus agent/tool types), Session, User, Score, Environment
+Default metrics :: Tokens per usage type, cost (ingested or inferred), latency, per user/session/model dashboards
+Content / PII :: `mask` / `mask_otel_spans` hooks on the client; retention policies
+Hosting :: Cloud, or self-host (MIT core; Postgres + ClickHouse + Redis + S3)
+Python integration :: OTel-native SDK; `@observe`; OpenAI/Anthropic wrappers; any OTLP
+```
+
+===
+@ Per-product notes · Langfuse · 1 of 2
+# Langfuse: model, usage and cost
+- **Model.** Observations nest inside a trace (shared `trace_id`). Observation types include `span`, `generation` (LLM call) and `event`; newer SDKs add agent, tool, retriever, embedding and similar types. Trace-level attributes (user_id, session_id, tags, metadata) are copied onto every observation row so queries stay fast. Sessions group the traces of one conversation. Environments, releases and versions are labels for filtering.
+- **Usage and cost.** `usage_details` holds buckets that must not overlap (input, output, plus things like cached or reasoning). Each token is counted in exactly one bucket, and the total is the sum. `cost_details` sent by the caller wins. Otherwise cost is inferred by matching the model name against a regex in a price table (project, then org, then Langfuse defaults). Price tiers can switch on conditions such as input above 200k tokens. Price changes are not applied to past data.
+
+===
+@ Per-product notes · Langfuse · 2 of 2
+# Langfuse: scores, PII, integration
+- **Scores.** Numeric, categorical or boolean values on a trace, observation or session. Sources are the API (user feedback), annotation queues, or LLM-as-judge evaluators run on live traces.
+- **Also.** Prompt management with versions and labels (prompts link to generations), datasets and experiments, a playground, and a usage/cost dashboard by user, model and tag.
+- **PII.** Client-side `mask_otel_spans` runs at export time and can rewrite any span attribute, including spans from third-party instrumentation. The legacy `mask` only covers SDK-set fields.
+- **Integration.** The SDK is built on OTel, so other instrumentation (for example OpenInference) shows up too. Short-lived processes must `flush()`.
+
+===
+^ LangSmith
+@ Comparison table · product 2 of 9
+# LangSmith
+```kv
+Core entities :: Run (typed), Trace, Thread, Project/Environment, Feedback, Dataset
+Default metrics :: Tokens, cost (auto for major providers), latency, errors, prebuilt project dashboard
+Content / PII :: Hide inputs/outputs options *(unverified detail)*; retention tiers
+Hosting :: Cloud; self-host is Enterprise only
+Python integration :: `@traceable`, `trace` context manager, RunTree; LangChain auto; OTel ingest
+```
+
+===
+@ Per-product notes · LangSmith
+# LangSmith: notes
+- **Model.** A run is a span. A trace is the runs of one operation (limit 25k runs). A thread is the traces of a multi-turn session, linked by a `thread_id` metadata key. A trajectory flattens a thread into human/AI/tool messages. Projects are tied to environments. `user_id` goes on the root run.
+- **Metrics.** Token usage and cost are recorded automatically for major providers. For custom models you set `ls_provider` and `ls_model_name`, or report `usage_metadata`. The prebuilt dashboard splits cost into input and output and shows latency, errors and feedback over time.
+- **Feedback.** A key plus a score (continuous or categorical) per run. Sources are users, annotators or online evaluators. Datasets keep data beyond trace retention.
+- **Hosting.** Cloud with retention tiers. Self-host is an enterprise license, and it still sends billing telemetry unless offline.
+
+===
+^ Arize Phoenix
+@ Comparison table · product 3 of 9
+# Arize Phoenix (OpenInference)
+```kv
+Core entities :: OTel span with OpenInference kind (LLM, CHAIN, TOOL, AGENT, RETRIEVER, EMBEDDING, RERANKER, GUARDRAIL, EVALUATOR, PROMPT); Project; Session; Annotation
+Default metrics :: Latency, tokens (incl. cache read/write), errors, cost *(unverified detail)*
+Content / PII :: `OPENINFERENCE_HIDE_INPUTS/OUTPUTS` and similar env switches
+Hosting :: Free self-host (ELv2), one container on SQLite or Postgres; Arize AX for cloud
+Python integration :: OTel-native; `openinference-instrumentation-*` packages (openai, anthropic, mcp, ...)
+```
+
+===
+@ Per-product notes · Arize Phoenix · 1 of 2
+# Arize Phoenix: model
+Plain OTel spans with an `openinference.span.kind` attribute. Attributes include:
+```chips
+`input.value` / `output.value`
+`llm.model_name`
+`llm.token_count.{prompt,completion,total}`
+`llm.token_count.prompt_details.cache_read/cache_write`
+`llm.input_messages.*`
+`tool.name` / `tool.parameters`
+`session.id`
+`user.id`
+`metadata`
+`tag.tags`
+```
+
+===
+@ Per-product notes · Arize Phoenix · 2 of 2
+# Arize Phoenix: what it shows, privacy, hosting
+- **What it shows.** Per-span latency, tokens, exceptions (rate limits), retrieved documents with scores, prompt templates and their variables, tool schemas, and messages. Projects separate apps. Sessions show the conversation view. Annotations (human or LLM-judge) attach labels and scores. It also has evals, datasets/experiments, prompt versioning and a playground.
+- **Privacy.** Environment switches on the instrumentors hide inputs, outputs, messages and images.
+- **Hosting.** Free to self-host with no feature limits (ELv2: you just cannot resell it as a service). One container, SQLite or Postgres. This makes it the easiest local backend.
+
+===
+^ Helicone
+@ Comparison table · product 4 of 9
+# Helicone
+```kv
+Core entities :: Request (log row), Session (id + path + name), User, Custom properties, Feedback/Scores
+Default metrics :: Cost, latency, tokens, TTFT, cache hits, per user and per property
+Content / PII :: `Helicone-Omit-Request/Response` headers keep metrics, drop bodies
+Hosting :: Cloud; self-host OSS *(unverified: Docker/Helm)*
+Python integration :: Change the SDK `base_url` to its gateway; headers for metadata. Not OTel-first
+```
+
+===
+@ Per-product notes · Helicone
+# Helicone: notes
+- **Model.** Each proxied request is a log row. Sessions come from headers: session id, a slash-separated **path** that encodes parent/child steps (for example `/agent/tool/search`), and a name. `Helicone-User-Id` enables per-user cost. `Helicone-Property-*` headers become filterable columns.
+- **Metrics.** Cost, latency, TTFT, tokens, cache hit rate, by model, user and property. It also offers gateway features: response caching, fallbacks, rate limits.
+- **PII.** Omit-logs headers drop request bodies, response bodies or both while keeping cost, latency and usage. The docs warn against putting PII in property values.
+- **Fit.** Not much work for a single LLM call (change the base URL), but it only sees LLM HTTP traffic, not tool calls or browser steps, unless you log those yourself.
+
+===
+^ Braintrust
+@ Comparison table · product 5 of 9
+# Braintrust
+```kv
+Core entities :: Span with type (`task`, `llm`, `tool`, `function`, `eval`, `score`, `classifier`); Logs vs Experiments; Scores; Datasets
+Default metrics :: Duration, prompt/completion tokens, `prompt_cached_tokens`, `prompt_cache_creation_tokens`, `estimated_cost` (computed at query time), TTFT
+Content / PII :: *(unverified)* masking function in SDK
+Hosting :: Cloud; hybrid (data plane in your cloud) for enterprise
+Python integration :: `wrap_openai`/`wrap_anthropic`, `@traced`; accepts OTLP and maps OpenInference
+```
+
+===
+@ Per-product notes · Braintrust
+# Braintrust: notes
+- **Model.** Spans with a type: `task` (the root in logs), `llm`, `function`, `tool`, `eval` (root in experiments), `score`, `classifier`. Each span carries input, output, metadata, metrics and scores. **Logs** are production. **Experiments** are offline eval runs with the same span shapes.
+- **Metrics.** Duration, `prompt_tokens`, `completion_tokens`, `prompt_cached_tokens`, `prompt_cache_creation_tokens` (cache hit rate = cached / prompt), TTFT for streaming. `estimated_cost` is computed at query time from `metadata.model` and a pricing registry.
+- **Differentiator.** Online scorers run on live logs and write `score` spans, so production traffic and offline evals share one schema. It has strong dataset and experiment comparison. Accepts OTLP and maps OpenInference.
+
+===
+^ W&B Weave
+@ Comparison table · product 6 of 9
+# W&B Weave
+```kv
+Core entities :: Op (versioned function), Call, Trace, Thread/Turn, Feedback, Evaluation
+Default metrics :: Tokens, cost (`query_costs`, `add_cost` for custom models), latency
+Content / PII :: `redact_pii=True` in `weave.init` (Presidio), field include/exclude lists
+Hosting :: Cloud; dedicated/self-managed for enterprise
+Python integration :: `@weave.op`; auto-patches OpenAI/Anthropic; OTel ingest *(unverified)*
+```
+
+===
+@ Per-product notes · W&B Weave
+# W&B Weave: notes
+- **Model.** `@weave.op` makes a versioned function (code + inputs + outputs captured). Each invocation is a Call (a span). Calls form Traces. Threads/turns group traces into a conversation so it can be scored as a whole.
+- **Metrics.** Token and cost per call and roll-ups (`query_costs`). `add_cost` sets pricing for custom models. Feedback is emoji reactions, notes or structured scores on calls.
+- **PII.** `redact_pii=True` runs Presidio before data leaves the process, with lists of fields to include or exclude.
+- **Differentiator.** Op versioning: every code change to a traced function is tracked, so a trace links to the exact code that produced it. Evaluations are first-class objects.
+
+===
+^ Pydantic Logfire
+@ Comparison table · product 7 of 9
+# Pydantic Logfire
+```kv
+Core entities :: Plain OTel spans, logs, metrics; LLM spans get a dedicated view
+Default metrics :: Everything OTel: LLM tokens from the response, durations, plus full app/HTTP/DB spans; SQL over all data
+Content / PII :: Built-in regex scrubbing (best effort) with `extra_patterns` and callback; docs say leave content out if it may be sensitive
+Hosting :: Cloud; enterprise self-host
+Python integration :: `logfire.configure()` + `instrument_anthropic/openai/httpx/starlette/pydantic_ai`
+```
+
+===
+@ Per-product notes · Pydantic Logfire · 1 of 2
+# Pydantic Logfire: model and metrics
+- **Model.** General OTel (spans, logs, metrics) with an LLM-aware view for model calls. It is not an LLM-only product. Agent, HTTP, DB and app spans all live in one trace.
+- **Metrics.** Anthropic/OpenAI instrumentation records the model, token counts and full conversation. Everything is queryable with SQL. Dashboards and alerts are built on top.
+
+===
+@ Per-product notes · Pydantic Logfire · 2 of 2
+# Pydantic Logfire: PII and fit
+- **PII.** Regex scrubbing before export is on by default, with `extra_patterns` and a callback to allow over-redacted values through. Docs say regexes cannot reliably catch sensitive data in LLM output and advise leaving content out instead. `instrument_anthropic` always captures content (Pydantic AI has `include_content=False`). Server-side scrubbing works through an OTel Collector with `send_to_logfire=False`.
+- **Fit.** Very close to Gandalf's stack (Python, Starlette, httpx). It can also export to any OTLP backend.
+
+===
+^ Traceloop OpenLLMetry
+@ Comparison table · product 8 of 9
+# Traceloop OpenLLMetry
+```kv
+Core entities :: OTel spans per GenAI semconv; `@workflow/@task/@agent/@tool` decorators
+Default metrics :: Whatever the backend shows; emits tokens, model, latency, finish reasons
+Content / PII :: `TRACELOOP_TRACE_CONTENT=false` turns off prompt capture *(unverified on fetched page)*
+Hosting :: Library (Apache-2.0); sends to 24+ backends or an OTel Collector
+Python integration :: `Traceloop.init()`; instruments Anthropic, OpenAI, MCP, LangChain, ...
+```
+
+===
+@ Per-product notes · Traceloop OpenLLMetry
+# Traceloop OpenLLMetry: notes
+- **What.** Apache-2.0 OTel instrumentations plus a thin SDK (`Traceloop.init()`). Covers Anthropic, OpenAI, Bedrock, Gemini, Ollama, and others, plus vector DBs, frameworks and **MCP**. Its conventions were contributed to the OTel GenAI semantic conventions.
+- **Model.** Spans per LLM call, plus `@workflow`, `@task`, `@agent`, `@tool` decorators for app structure. Association properties (user, session) propagate down the trace.
+- **Destinations.** 24+ backends (Datadog, Honeycomb, Grafana, New Relic, Sentry, an OTel Collector, and others). Use `disable_batch=True` for local runs. It no longer sends its own telemetry (v0.49.2+).
+
+===
+^ Datadog LLM Observability
+@ Comparison table · product 9 of 9
+# Datadog LLM Observability
+```kv
+Core entities :: Trace; spans of kind llm, workflow, agent, tool, task, embedding, retrieval; sessions; evaluations
+Default metrics :: `ml_obs.span.llm.{input,output,total,reasoning,cache_read,cache_write,non_cached}.tokens`, matching cost metrics (nanodollars), duration, TTFT, TPOT, span/trace error
+Content / PII :: Sensitive Data Scanner built in; prompt-injection checks
+Hosting :: SaaS only; billed per LLM span
+Python integration :: `ddtrace` auto-instruments OpenAI/Anthropic/LangChain/Bedrock; supports OTel GenAI semconv
+```
+
+===
+@ Per-product notes · Datadog LLM Observability · 1 of 2
+# Datadog: model and metrics
+- **Model.** Seven span kinds: llm, workflow, agent (these three can be roots), tool, task, embedding, retrieval. Spans carry name, duration, error, inputs/outputs, metadata, metrics and tags. Spans are grouped by app (`ml_app`) and session.
+- **Metrics.** The most complete published list: tokens split into input/output/total/reasoning/cache_read/cache_write/non_cached, a matching cost metric for each (in nanodollars), span and trace duration, **TTFT**, **time per output token**, span/trace errors, span/trace counts. Tool calls are counted by filtering spans on kind.
+
+===
+@ Per-product notes · Datadog LLM Observability · 2 of 2
+# Datadog: evals and fit
+- **Evals.** Managed quality evaluators (failure to answer, topic relevance), intent clustering ("Patterns"), security checks (prompt injection, the Sensitive Data Scanner redacts PII), and custom evals sent through the API. "Insights" finds cost and reliability problems automatically.
+- **Fit.** SaaS, priced per LLM span. Supports the OTel GenAI semconv natively. Too heavy for a personal agent, but its metric list is a good checklist.
+
+===
+^ Common denominator
+@ Common denominator (every product tracks these) · 1–4 of 12
+# Common denominator: 1–4
+1. **Trace → span tree** with ids, parent ids, start/end time, status/error, and exception details.
+2. **Span kind**: at least llm vs tool vs generic step. Most also have agent and retrieval kinds.
+3. **LLM call attributes**: provider, requested and returned model, parameters (temperature, max tokens), finish/stop reason.
+4. **Token usage split by type**: input, output, and increasingly cache read, cache write and reasoning, kept in buckets that do not overlap.
+
+===
+@ Common denominator (every product tracks these) · 5–8 of 12
+# Common denominator: 5–8
+5. **Cost**: computed from a model price table (versioned, matched by regex or name) or reported by the caller. Broken down by input/output/cache.
+6. **Latency**: per span and per trace. TTFT (and sometimes tokens/sec or TPOT) for streaming.
+7. **Errors**: rate and type (rate limit, timeout, provider error, tool exception).
+8. **Session/thread id and user id** to group traces into conversations and attribute cost.
+
+===
+@ Common denominator (every product tracks these) · 9–12 of 12
+# Common denominator: 9–12
+9. **Tags/metadata**: environment, release/version, feature, free-form key/values for filtering.
+10. **Input/output content**: messages, tool arguments and results. Always with a way to mask or turn off.
+11. **Scores/feedback** attached afterwards (human thumbs, annotations, automated evals).
+12. **Dashboards**: cost, tokens, latency, errors over time, broken down by model and by user or session.
+
+===
+^ Worth copying
+@ Worth copying for Gandalf · 1–4 of 10
+# Worth copying: 1–4
+- **Usage buckets that do not overlap** (Langfuse) plus **cost stored at write time with the price version** (Langfuse: price changes leave past data alone). Then cost totals never double-count cached tokens, and history stays stable when prices change.
+- **Datadog's metric list** as a checklist: tokens and cost per bucket, TTFT, time per output token, span/trace error.
+- **Session/conversation view** (Phoenix, LangSmith threads, Weave threads): replay a conversation turn by turn with tool calls inline. Gandalf already has threads; give trace ids the thread id.
+- **Helicone's session path** (`/turn/tool/browser.click`): a cheap way to show where in the agent a cost or failure happened, even in a flat log.
+
+===
+@ Worth copying for Gandalf · 5–7 of 10
+# Worth copying: 5–7
+- **Feedback as a score on a trace** (all products): a thumbs up/down in the web app writes a score row joined to the trace id.
+- **Evals on live traces** (Braintrust online scorers, Langfuse evaluators, Datadog managed evals): scorers run asynchronously over stored traces and write score spans/rows. Start with simple ones (tool error, loop length, task finished?).
+- **Prompt/version linkage** (Langfuse prompts, Weave op versioning): record a hash of the system prompt + tool list + git sha on each trace, so regressions can be tied to a change.
+
+===
+@ Worth copying for Gandalf · 8–10 of 10
+# Worth copying: 8–10
+- **Content capture switch + masking hook at export** (Langfuse `mask_otel_spans`, OpenInference hide flags, Helicone omit): metrics always, content optional, secrets always masked.
+- **Datasets from traces** (Braintrust, LangSmith, Langfuse): promote an interesting trace to a test case. Gandalf's fixtures could be seeded this way.
+- **SQL over telemetry** (Logfire): a local SQLite/DuckDB store lets the owner ask any question without building a dashboard for each one.
+
+=== cols2
+^ Sources
+@ Sources, in short
+# Sources for document 02
+- **Langfuse**: data model, token and cost tracking, masking, self-hosting, open source handbook.
+- **LangSmith**: observability concepts, cost tracking, self-host egress.
+- **Arize Phoenix**: tracing overview, OpenInference span kinds and semantic conventions, license.
+- **Helicone**: quick start, sessions, custom properties, omit logs.
+- **Braintrust**: traces, cache-hit-rate metrics, TTFT.
+- **W&B Weave**: tracing, PII redaction, online monitoring (costs, feedback).
+- **Pydantic Logfire**: docs, scrubbing, LLM content capture, Anthropic integration.
+- **Traceloop**: OpenLLMetry repository.
+- **Datadog**: LLM Observability overview, terms and span kinds, metrics.
+- **OTel** GenAI semantic conventions (moved repo).
+> Every link is in the Sources list at the end of `02-llm-observability-platforms.md`.
+</script>
+
+<script type="text/x-deck" data-name="Principles from top companies" data-doc="03-principles-from-top-companies.md">
+=== title
+$ 03
+^ Opening
+@ Document 03
+# Telemetry principles from top engineering orgs
+Research angle: what principles mature engineering organizations follow, and which of them matter for Gandalf (a single-developer Python agent: agent loop, LLM calls, MCP tools, browser automation, a Starlette + websocket web app, scheduled tasks).
+```chips
+1. Google SRE
+2. RED and USE
+3. Honeycomb / Charity Majors
+4. Stripe
+5. Meta, Google, Uber, Netflix, Shopify, Cloudflare
+6. OpenTelemetry
+7. The counter-argument
+Distilled principles (ranked)
+```
+
+===
+^ Summary
+@ Summary
+# The field has converged on a few ideas
+They recur across Google, Stripe, Honeycomb, Meta, Uber, Netflix and the OpenTelemetry project:
+1. **Measure what the user experiences** (golden signals, RED, SLOs), and alert only on that.
+2. **Emit one wide, structured event per unit of work** (Stripe's canonical log line, Honeycomb's wide events, Meta's Scuba rows), carrying many high-cardinality fields.
+3. **Tie everything together with a trace/correlation ID** propagated across every hop (Google Dapper, Uber Jaeger, Netflix Edgar, OTel context propagation).
+4. **Instrument once with an open standard** (OpenTelemetry API + semantic conventions) and keep the backend swappable.
+5. **Derive metrics from events, not the other way round**, and control cost with sampling and retention tiers rather than by not instrumenting.
+
+===
+@ Summary
+# "Measure everything"
+```tiles 2
+Right about *dimensions* :: record lots of context per event
+Wrong about *volume* :: keep every byte forever
+```
+Mature orgs keep 100% of interesting events (errors, slow requests, rare paths), sample the boring ones, and expire raw data quickly.
+
+===
+@ Summary
+# For an agent, the unit of work is the **turn / task run**
+- Its natural wide event carries model, tokens, cost, tool calls, latency, outcome and error type.
+- OTel's GenAI semantic conventions already name most of these fields, and they treat prompt/response content as opt-in because of privacy.
+
+===
+^ 1. Google SRE
+@ 1. Google SRE: four golden signals, SLIs/SLOs, error budgets, symptom alerting
+# Four golden signals
+```tiles 4
+Latency ::
+Traffic ::
+Errors ::
+Saturation ::
+```
+- If you can only measure four things about a user-facing system, measure these.
+- Track latency of failed requests separately from successful ones (fast errors distort averages).
+
+===
+@ 1. Google SRE
+# Use distributions, not averages
+- Bucket latencies into histograms and look at tail percentiles (p95/p99); the mean hides the slow requests users actually feel.
+
+===
+@ 1. Google SRE
+# SLI -> SLO -> error budget
+```flow
+SLI :: a ratio of good events to total events
+SLO :: a target for it over a window (e.g. 99% of turns succeed over 28 days)
+Error budget :: the remaining 1%, which tells you when to stop shipping features and fix reliability
+```
+
+===
+@ 1. Google SRE
+# Alert on symptoms, not causes
+- Page on what hurts users (error rate, latency SLO burn), not on CPU or a single failed dependency.
+- Every page should be urgent, actionable and need human judgment; anything else is a ticket or a dashboard.
+
+===
+@ 1. Google SRE
+# Burn-rate alerting (SRE Workbook)
+- Alert when the budget is being consumed too fast, using a long and a short window together (e.g. 1h and 5m) so alerts are both significant and reset quickly.
+- This replaces brittle static thresholds.
+
+===
+@ 1. Google SRE
+# Keep monitoring simple
+- Rules that rarely fire should be pruned; signals collected but never shown or alerted on are candidates for removal.
+
+===
+^ 2. RED and USE
+@ 2. RED (Tom Wilkie) and USE (Brendan Gregg)
+# RED, for request-driven services
+```tiles 3
+Rate :: requests/s
+Errors :: failed requests/s
+Duration :: latency distribution
+```
+- Same three for every service gives uniform dashboards and lets anyone read any service.
+- It is essentially the golden signals minus saturation.
+
+===
+@ 2. RED (Tom Wilkie) and USE (Brendan Gregg)
+# USE, for resources
+For every resource (CPU, memory, disk, network, connection pool, queue, thread pool), check:
+```tiles 3
+Utilization ::
+Saturation :: queued work
+Errors ::
+```
+- It is a checklist for finding bottlenecks quickly rather than guessing.
+
+===
+@ 2. RED (Tom Wilkie) and USE (Brendan Gregg)
+# They are complementary
+- RED tells you the user is suffering; USE tells you which resource is the cause.
+- Wilkie recommends both, and alerting on RED symptoms.
+
+===
+@ 2. RED (Tom Wilkie) and USE (Brendan Gregg)
+# Agent mapping
+```tiles 2
+RED fits :: LLM calls, tool calls, HTTP routes, websocket messages and scheduled jobs.
+USE fits :: the less obvious "resources" an agent owns: LLM rate-limit headroom, token/context window usage, browser instances, MCP server processes, the task queue, and the spend budget.
+```
+
+===
+^ 3. Honeycomb / Charity Majors
+@ 3. Honeycomb / Charity Majors: observability 2.0 and wide events
+# Observability 1.0 and 2.0
+```tiles 2
+Observability 1.0 = three pillars :: (metrics, logs, traces) in separate tools, each a separate source of truth, joined by a human eyeballing timestamps.
+Observability 2.0 = one source of truth :: arbitrarily wide structured events, from which metrics, traces and dashboards are derived.
+```
+
+===
+@ 3. Honeycomb / Charity Majors
+# Wide events
+- One event per unit of work per service, with dozens to hundreds of fields (IDs, versions, feature flags, user, inputs, timings, outcome).
+- Add fields freely; width is cheap, extra events are not.
+
+===
+@ 3. Honeycomb / Charity Majors
+# High cardinality and dimensionality are the point
+- The fields most useful in debugging (user ID, request ID, build SHA, model name, tool name) are exactly the ones metrics systems forbid as labels.
+- Being able to group and filter by any of them, in any combination, is what lets you answer questions you did not predict ("unknown unknowns").
+
+===
+@ 3. Honeycomb / Charity Majors
+# Why metrics-only fails
+- Pre-aggregated metrics discard the context at write time; you can see that p99 rose but not which users, inputs or versions caused it.
+- Each new question requires new instrumentation and a deploy.
+
+===
+@ 3. Honeycomb / Charity Majors
+# Cost model and dynamic sampling
+- **Cost model**: since events are the source of truth, control cost by sampling events (with the sample rate recorded on each event so counts can be re-weighted), not by stripping fields.
+- **Dynamic sampling**: keep rare and failing events at 100%, sample common successful ones heavily, adjusting rates per key (route, status, customer) to hit a target volume.
+
+===
+^ 4. Stripe
+@ 4. Stripe: canonical log lines
+# One extra log line
+At the end of every request, middleware emits **one extra log line** that summarizes the whole request as key=value pairs:
+```chips
+method
+path
+status
+user/account
+auth type
+request ID
+rate-limit state
+durations
+counts of DB queries and time spent in them
+and so on
+```
+
+===
+@ 4. Stripe: canonical log lines
+# Canonical, and hardened
+- It is **canonical** because it is the single authoritative record for that request; the ordinary chatty logs still exist but are rarely needed.
+- The emitter is **hardened to fire even when the request crashes**, so failures are never missing from the record (the failures are what you most want).
+
+===
+@ 4. Stripe: canonical log lines
+# What the lines power, and the lesson
+- Because the lines are uniform and dense, they power ad hoc queries during incidents (e.g. "error rate by API version for this account"), dashboards, and cheap long-term archival in a warehouse for product analytics.
+- Lesson: you can get most of the value of wide events with a plain structured logger and one well-designed line per unit of work. No vendor needed.
+
+===
+^ 5. Meta, Google, Uber, Netflix, Shopify, Cloudflare
+@ 5. Meta (Scuba), Google (Dapper), Uber, Netflix, Shopify, Cloudflare
+# Meta Scuba
+- An in-memory store of raw rows with arbitrary columns, queried ad hoc in under a second, used for regression analysis, performance debugging and revenue monitoring.
+- Data is expired aggressively (short retention) and sampled at ingest, with sample weights so aggregates stay correct.
+- This is the original "wide events + sampling + short retention" design; the 2022 Kraken redesign kept the model and added a durable source of truth.
+
+===
+@ 5. Meta (Scuba), Google (Dapper), Uber, Netflix, Shopify, Cloudflare
+# Google Dapper
+- Tracing must be ubiquitous and low overhead to be useful, so it is built into shared RPC libraries (instrument the framework, not every call site).
+- It uses sampling (as low as 1 in 1024) at Google scale, while still catching common problems.
+
+===
+@ 5. Meta (Scuba), Google (Dapper), Uber, Netflix, Shopify, Cloudflare
+# Uber (Jaeger, M3)
+- Tracing grew out of the need to follow a request through thousands of microservices; context propagation in shared libraries made it pervasive.
+- On the metrics side, Uber's M3 work documents that unbounded tag cardinality is the main cost and stability threat to a metrics system, which led to cardinality limits and aggregation tiers.
+
+===
+@ 5. Meta (Scuba), Google (Dapper), Uber, Netflix, Shopify, Cloudflare
+# Netflix Edgar
+- Traces alone are not enough for troubleshooting.
+- Edgar joins traces with logs, account metadata and service context into one view keyed by session/request ID, and biases capture toward 100% of "interesting" traces instead of uniform random sampling.
+
+===
+@ 5. Meta (Scuba), Google (Dapper), Uber, Netflix, Shopify, Cloudflare
+# Shopify
+- After years of ad hoc structured logging, it built first-class structured events into Rails itself, and consolidated metrics, logs, traces and exceptions onto one columnar store (ClickHouse).
+- Pattern: standardize the event shape in the framework, then one store.
+
+===
+@ 5. Meta (Scuba), Google (Dapper), Uber, Netflix, Shopify, Cloudflare
+# Cloudflare
+- Reports that more than 99% of logs written are never read, yet the fraction that is read is critical.
+- Its answers: columnar storage (ClickHouse), and **ABR analytics**, which stores data at several sample resolutions (100%, 10%, 1%) and picks one per query so queries stay fast; reservoir sampling for live log tails while preserving statistics.
+
+===
+^ 6. OpenTelemetry
+@ 6. OpenTelemetry: the open standard
+# Signals
+```tiles 5
+Traces :: spans with parent/child structure
+Metrics :: counters, histograms, gauges
+Logs ::
+Events :: named, structured log records
+Profiles :: newest signal
+```
+They share one context, so a log or metric exemplar can point at the span that produced it.
+
+===
+@ 6. OpenTelemetry: the open standard
+# Context propagation
+- A trace ID and span ID flow across process and network boundaries (W3C `traceparent` header) and across async tasks (Python `contextvars`).
+- Without it, the signals cannot be correlated; this is the single most important thing to get right.
+
+===
+@ 6. OpenTelemetry: the open standard
+# Resource attributes
+- Describe *who* emitted the telemetry once, not on every record: `service.name`, `service.version`, `deployment.environment`, host, process.
+- Version on every event is what makes "did my last change break this?" answerable.
+
+===
+@ 6. OpenTelemetry: the open standard
+# Semantic conventions
+- Standard attribute names (`http.request.method`, `http.response.status_code`, `error.type`, `db.*`, and `gen_ai.*`) so tools understand your data without custom mapping.
+- Use the standard name whenever one exists.
+
+===
+@ 6. OpenTelemetry: the open standard
+# GenAI conventions (still Development status)
+- Spans for inference, embeddings, tool execution and agent invocation.
+- Attributes such as `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens` / `output_tokens` (plus cache and reasoning tokens), `gen_ai.conversation.id`.
+- Prompt, output, system-instruction and tool-definition content is **opt-in** because it may contain PII.
+
+===
+@ 6. OpenTelemetry: the open standard
+# Instrument once, export anywhere
+- Code depends only on the vendor-neutral API; the SDK and exporters (OTLP to a collector, console, file, any vendor) are configuration.
+- You can start with a local file or SQLite and move to a hosted backend without touching call sites.
+
+===
+@ 6. OpenTelemetry: the open standard
+# Head vs tail sampling
+```tiles 2
+Head sampling :: decides at trace start (cheap, but blind to outcome)
+Tail sampling :: decides after the trace completes in a collector (can keep all errors and slow traces, but needs buffering)
+```
+Common practice layers both.
+
+===
+^ 7. The counter-argument
+@ 7. The counter-argument: why not literally "measure everything" · 1 of 2
+# Cost and noise
+- **Cost**: telemetry volume grows faster than traffic; vendors bill per GB or per series, and high-cardinality metric labels can multiply series count combinatorially. Industry practitioners regularly report observability bills that rival the infrastructure itself.
+- **Noise**: dashboards and alerts nobody reads train people to ignore all of them. Google's guidance is to delete rarely used signals and alerts; Cloudflare's 99%-unread finding says the same about logs.
+
+===
+@ 7. The counter-argument: why not literally "measure everything" · 2 of 2
+# Privacy, security and performance
+- **Privacy and security**: telemetry is a data store like any other. Prompts, page contents, emails, tool arguments and credentials leak easily into logs and traces. OTel makes GenAI content opt-in; mature orgs redact at the source, allow-list fields, and keep sensitive telemetry on shorter retention.
+- **Performance**: synchronous logging and per-call metric updates in hot paths add latency; Dapper's rule is that overhead must be negligible or teams turn it off.
+
+===
+@ 7. The counter-argument · how mature orgs decide what to keep · 1 of 2
+# How mature orgs decide what to keep
+- Keep **wide context, few events**: add fields generously to one event per unit of work instead of emitting many small logs.
+- **Sample by value**: 100% of errors, slow and rare events; a fraction of routine success, with the sample rate stored so counts can be reconstructed.
+- **Derive metrics from events** (or keep a small set of low-cardinality RED counters), rather than inventing a metric per question.
+
+===
+@ 7. The counter-argument · how mature orgs decide what to keep · 2 of 2
+# How mature orgs decide what to keep, continued
+- **Retention tiers**: raw events for days to weeks, aggregates for months to years, archives (warehouse/object storage) for audit or analytics.
+- **Cardinality budgets** for metrics: never put unbounded values (user ID, prompt text, URL with IDs) in metric labels; put them in events/spans instead.
+- **Every alert maps to an SLO** and every dashboard to a question someone actually asks.
+
+=== cols2
+^ Distilled principles (ranked)
+@ Distilled principles for a single-developer personal agent (ranked)
+# Distilled principles, in the document's ranking
+1. One wide event per unit of work.
+2. Correlate everything with one trace/session ID.
+3. Use the OpenTelemetry API and its semantic conventions (especially `gen_ai.*`) from day one, but export to something trivial.
+4. Privacy by default.
+5. Measure what you experience: RED per operation plus cost.
+6. Define two or three SLOs and alert only on them.
+7. High cardinality in events, low cardinality in metrics.
+8. Derive metrics and dashboards from the events.
+9. Keep it cheap: sample by value, expire by tier.
+10. Stamp every event with resource context.
+11. Prune ruthlessly.
+
+=== rank
+$ 1
+@ Distilled principles · ranked 1 of 11
+# One wide event per unit of work.
+- For Gandalf the units are: agent turn, LLM call, tool call (MCP or native), browser action, HTTP request / websocket message, scheduled task run.
+- Emit one structured record at the end of each with everything known: IDs, model, tokens, cost, duration, outcome, `error.type`, tool name, version.
+- Harden it to emit on exceptions (Stripe). This alone answers most questions.
+
+=== rank
+$ 2
+@ Distilled principles · ranked 2 of 11
+# Correlate everything with one trace/session ID.
+- Turn ID -> LLM calls -> tool calls -> browser steps should nest as spans under one trace, propagated through `asyncio` with `contextvars`, including into scheduled jobs and websocket handlers.
+- Uncorrelated telemetry is mostly useless.
+
+=== rank
+$ 3
+@ Distilled principles · ranked 3 of 11
+# Use the OpenTelemetry API and its semantic conventions (especially `gen_ai.*`) from day one,
+- but export to something trivial (JSONL or SQLite locally).
+- Instrument once; the backend can change later without touching code.
+
+=== rank
+$ 4
+@ Distilled principles · ranked 4 of 11
+# Privacy by default.
+- Prompt/response text, page content, emails, Strong Box values and tool arguments are opt-in, redacted or hashed, and never in metric labels.
+- A personal agent sees the owner's whole life; its telemetry must not become the leakiest store in it.
+
+=== rank
+$ 5
+@ Distilled principles · ranked 5 of 11
+# Measure what you experience: RED per operation plus cost.
+- Rate, errors, duration (as histograms with p50/p95/p99) for turns, LLM calls and tools, plus tokens and dollars per turn/day.
+- For an LLM agent, cost and token usage are first-class golden signals.
+
+=== rank
+$ 6
+@ Distilled principles · ranked 6 of 11
+# Define two or three SLOs and alert only on them.
+- E.g. "95% of turns finish without error", "scheduled tasks run on time", "daily spend under budget".
+- Notify on burn, not on individual failures. One person cannot triage noise.
+
+=== rank
+$ 7
+@ Distilled principles · ranked 7 of 11
+# High cardinality in events, low cardinality in metrics.
+- Events/spans may hold conversation ID, URL, tool arguments (redacted).
+- Counters/histograms get only bounded labels (model, tool name, outcome).
+
+=== rank
+$ 8
+@ Distilled principles · ranked 8 of 11
+# Derive metrics and dashboards from the events
+- instead of maintaining a parallel metrics pipeline.
+- At personal scale, a SQL query over a week of events beats a metrics stack.
+
+=== rank
+$ 9
+@ Distilled principles · ranked 9 of 11
+# Keep it cheap: sample by value, expire by tier.
+- At personal volume you can likely keep 100% of events; still set retention (e.g. raw 30 days, daily rollups forever) and keep errors longer than successes.
+- Write telemetry asynchronously so it never slows the agent.
+
+=== rank
+$ 10
+@ Distilled principles · ranked 10 of 11
+# Stamp every event with resource context:
+- `service.version` (git SHA), environment, host, and config such as active model/mind.
+- "What changed?" is the first debugging question.
+
+=== rank
+$ 11
+@ Distilled principles · ranked 11 of 11
+# Prune ruthlessly.
+- If a field, chart or alert has not helped answer a question in a few months, delete it.
+- Measuring everything is only valuable if someone can still find the signal.
+
+=== cols2
+^ Sources
+@ Sources, in short
+# Sources for document 03
+- **Google SRE Book and Workbook**: monitoring distributed systems, service level objectives, implementing SLOs, alerting on SLOs.
+- **Tom Wilkie**, The RED Method. **Brendan Gregg**, The USE Method.
+- **Honeycomb and Charity Majors**: observability 2.0, dynamic sampling, Refinery sampling methods.
+- **Stripe** (Brandur Leach): canonical log lines.
+- **Meta**: Scuba (VLDB 2013) and the next-generation platform (VLDB 2022).
+- **Google**: Dapper. **Uber**: distributed tracing, M3.
+- **Netflix**: Edgar, lessons from building observability tools.
+- **Shopify**: observability at global scale, structured event reporting in Rails.
+- **Cloudflare**: log analytics using ClickHouse, ABR analytics, sampling.
+- **OpenTelemetry**: signals, context propagation, resources, semantic conventions, sampling, tail sampling, GenAI semantic conventions.
+- **Prometheus**: instrumentation best practices (label cardinality).
+> Every link is in the Sources list at the end of `03-principles-from-top-companies.md`.
+</script>
+
+<script type="text/x-deck" data-name="Agent telemetry" data-doc="04-agent-telemetry.md">
+=== title
+$ 04
+^ Opening
+@ Document 04 · Gathered December 2026
+# How agent builders instrument agents
+Research for Gandalf telemetry. Angle: what people who build agents actually measure, and the span, metric and event names they use.
+```chips
+1. Claude Code
+2. OpenAI Agents SDK tracing
+3. OpenTelemetry GenAI semantic conventions
+4. Google ADK / Vertex AI agents
+5. Microsoft Semantic Kernel and AutoGen
+6. LangGraph / LangSmith
+7. Anthropic engineering guidance
+8. Loop and stuck detection
+9. Browser / computer-use agents
+Agent metrics catalogue
+```
+
+===
+^ Summary
+@ Summary
+# Everyone converges on the same three-level tree
+```flow
+One turn (root) ::
+Model calls ::
+Tool calls ::
+```
+Claude Code, OpenAI Agents SDK, Google ADK, AutoGen, Semantic Kernel and the OpenTelemetry GenAI conventions all draw it that way, with different names.
+
+===
+@ Summary
+# Tokens are recorded per model call and split four ways
+```tiles 4
+Fresh input ::
+Output ::
+Cache read ::
+Cache write ::
+```
+- Totals and cost are derived from those.
+- OpenTelemetry says the "input tokens" total should *include* cache reads and writes; Anthropic's API reports them separately, so you must add them up yourself.
+
+===
+@ Summary
+# Context-window use is not a span attribute anywhere
+- Claude Code derives it from the last response's usage (input + cache read + cache write, over the window size) and shows it as `used_percentage`.
+- Compaction is logged as its own event with tokens before/after.
+
+===
+@ Summary
+# Approval decisions are first-class telemetry in Claude Code
+- Every tool call gets an accept/reject event with *who* decided (config, hook, user), plus a separate span for time spent waiting on the human.
+
+===
+@ Summary
+# Anthropic's eval guidance adds the quality layer
+- Success rate per task, turns and tool calls per task, tokens and cost per task, latency (TTFT, tokens/s), tool errors, plus pass@k vs pass^k.
+- Their research-agent post found token use alone explained about 80% of performance variance on a browsing benchmark.
+
+===
+@ Summary
+# Browser-agent tooling
+- Browser-agent tooling (Stagehand, Browserbase, Laminar) mostly gives tokens per operation plus session replay.
+- Per-step action success and selector failures are left to custom instrumentation, which is where Gandalf's forge and runes fit.
+
+===
+^ 1. Claude Code
+@ 1. Claude Code (OpenTelemetry metrics, events, traces)
+# Claude Code
+- Opt-in with `CLAUDE_CODE_ENABLE_TELEMETRY=1`; standard `OTEL_*` exporter variables pick OTLP, Prometheus or console.
+- Content (prompts, tool args, tool output, raw API bodies) is redacted unless separate `OTEL_LOG_*` flags are set.
+- A good model for privacy defaults.
+
+=== table
+@ 1. Claude Code · Metrics (counters, meter `com.anthropic.claude_code`)
+# Claude Code: metrics
+| Metric | Unit | Notable attributes |
+|---|---|---|
+| `claude_code.session.count` | count | `start_type` (fresh, resume, continue) |
+| `claude_code.token.usage` | tokens | `type` = input / output / cacheRead / cacheCreation; `model`; `query_source` (main, subagent, compact…); agent/skill/MCP server/MCP tool names |
+| `claude_code.cost.usage` | USD | same attribution as tokens; documented as an approximation |
+| `claude_code.lines_of_code.count` | count | `type` added/removed |
+| `claude_code.commit.count`, `claude_code.pull_request.count` | count | — |
+| `claude_code.code_edit_tool.decision` | count | `tool_name`, `decision` accept/reject, `source`, `language` |
+| `claude_code.active_time.total` | s | `type` user vs cli |
+
+===
+@ 1. Claude Code · Metrics
+# Claude Code: design notes worth copying
+- `query_source` separates the main loop's spend from side calls (compaction, subagents, classifiers).
+- `prompt.id` is put on events but deliberately *not* on metrics, to keep metric cardinality bounded.
+
+=== kvcode
+@ 1. Claude Code · Events (OTel log records) · 1 of 3
+# Claude Code: events, 1 of 3
+All carry `session.id`, `prompt.id` (ties everything in one user turn together), `event.sequence` and a timestamp.
+```kv
+`user_prompt` :: prompt length (text only if opted in).
+`api_request` :: model, `cost_usd`, `duration_ms`, `ttft_ms`, input/output/cache-read/cache-creation tokens (cache writes split 5-minute vs 1-hour), `query_source`.
+`api_error` :: status code, error, `attempt`. Emitted only when retries are exhausted, so it is a terminal signal; the docs suggest checking whether a later `api_request` exists to tell a recovered session from a stalled one.
+`api_refusal` :: model refused, with optional category.
+`assistant_response` :: response length.
+```
+
+=== kvcode
+@ 1. Claude Code · Events (OTel log records) · 2 of 3
+# Claude Code: events, 2 of 3
+```kv
+`tool_result` :: `tool_name`, `success`, `duration_ms`, `error_type`, decision type and source, `tool_input_size_bytes`, `tool_result_size_bytes`, MCP server scope.
+`tool_decision` :: `decision` accept/reject, `source` (config rule, hook, user, classifier), `permission_mode`, `classifier_verdict`.
+`permission_mode_changed` :: from/to mode and trigger.
+`compaction` :: `trigger` (auto/manual), `pre_tokens`, `post_tokens`, error, whether a precomputed summary was reused.
+```
+
+=== kvcode
+@ 1. Claude Code · Events (OTel log records) · 3 of 3
+# Claude Code: events, 3 of 3
+```kv
+`subagent_completed` :: agent type, `total_tool_uses`, `duration_ms`, model and whether the model was swapped mid-run (fallback).
+`mcp_server_connection` :: connect / disconnect / failure, transport, error code.
+`hook_execution_start` / `hook_execution_complete` :: `num_blocking` etc.
+```
+```chips
+`skill_activated`
+`api_retries_exhausted`
+`internal_error`
+`auth`
+```
+
+===
+@ 1. Claude Code · Traces (beta)
+# Claude Code: traces
+```tree
+claude_code.interaction | one per user prompt; duration, sequence, prompt length
+  claude_code.llm_request | tokens (4 kinds), ttft_ms, first_content_ms, duration_ms (incl. retries), success, status_code, attempt, stop_reason
+  claude_code.hook
+  claude_code.tool | tool_name, duration_ms, result_tokens
+    claude_code.tool.blocked_on_user | time waiting for a permission decision
+    claude_code.tool.execution | success, duration_ms, error_class
+```
+
+===
+@ 1. Claude Code · Traces (beta)
+# Two ideas stand out for Gandalf
+- `result_tokens` on the tool span (how much context a tool result costs).
+- The separate `blocked_on_user` span, which keeps human wait time out of tool latency.
+
+===
+@ 1. Claude Code · Status line JSON (live context gauge)
+# Claude Code: status line JSON
+The status-line feed exposes:
+```chips
+`context_window.context_window_size`
+`context_window.used_percentage`
+`current_usage` (input, output, cache creation, cache read from the most recent response)
+`cost.total_cost_usd`
+`cost.total_duration_ms`
+`cost.total_api_duration_ms` (time waiting on the model)
+prompt-cache hit ratio
+rate-limit percentages
+```
+> "Context used" is defined as input + cache creation + cache read of the latest response. This is exactly the number Gandalf's owner is asking for.
+
+===
+^ 2. OpenAI Agents SDK
+@ 2. OpenAI Agents SDK tracing
+# OpenAI Agents SDK: traces and spans
+- A **trace** is one workflow run (`workflow_name`, `trace_id`, optional `group_id` linking traces from the same conversation, `metadata`).
+- **Spans** have start/end, parent id and typed `span_data`.
+
+=== table
+@ 2. OpenAI Agents SDK tracing
+# OpenAI Agents SDK: span types
+| Span type | Records |
+|---|---|
+| `agent` | agent name, tools, handoffs, output type |
+| `task` / `turn` | runner invocation / each model turn, with `usage` (can be switched off for a flatter tree) |
+| `generation` | model, model config, input, output, `usage`, tools offered |
+| `response` | Responses API id and `usage` |
+| `function` | tool name, input, output, `mcp_data` |
+| `mcp_tools` | MCP server and the tool list it returned |
+| `guardrail` | guardrail name, `triggered` boolean |
+| `handoff` | from agent, to agent |
+| `custom` | anything you add |
+| transcription / speech | voice pipelines |
+
+===
+@ 2. OpenAI Agents SDK tracing
+# OpenAI Agents SDK: sensitive capture and takeaways
+- Sensitive capture (`trace_include_sensitive_data`) defaults on; when off, inputs and outputs are dropped, and approval-gated function spans show only a generic rejection text.
+- Takeaways: a `turn` span per model step maps one-to-one to Gandalf's "move", and a guardrail span with `triggered` maps to Gandalf's gate.
+
+===
+^ 3. OTel GenAI conventions
+@ 3. OpenTelemetry GenAI semantic conventions (the vendor-neutral target)
+# OTel GenAI: operations and span names
+Status: Development, now in its own repo (`semantic-conventions-genai`).
+```kv
+`invoke_agent {agent}` :: LLM drives control flow
+`invoke_workflow` :: app drives control flow
+`create_agent` ::
+`plan` ::
+`execute_tool {tool}` ::
+`chat {model}` / `generate_content` :: the inference span
+```
+
+=== cols2
+@ 3. OpenTelemetry GenAI semantic conventions (the vendor-neutral target)
+# OTel GenAI: key attributes
+- `gen_ai.operation.name`
+- `gen_ai.provider.name`
+- `gen_ai.request.model`
+- `gen_ai.response.model`
+- `gen_ai.response.finish_reasons`
+- `gen_ai.conversation.id` (only if a real id exists)
+- `gen_ai.agent.name` (low cardinality)
+- `gen_ai.agent.invocation.root`
+- `gen_ai.tool.name`
+- `gen_ai.tool.call.id`
+- `gen_ai.tool.type`
+- `error.type`
+
+===
+@ 3. OpenTelemetry GenAI semantic conventions (the vendor-neutral target)
+# OTel GenAI: usage and content
+- **Usage**: `gen_ai.usage.input_tokens` (includes cached), `gen_ai.usage.output_tokens` (includes reasoning), `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` (older name `cache_creation`).
+- **Content** (opt-in): `gen_ai.input.messages`, `gen_ai.output.messages`, `gen_ai.system_instructions`, `gen_ai.tool.definitions`.
+
+===
+@ 3. OpenTelemetry GenAI semantic conventions (the vendor-neutral target)
+# OTel GenAI: metrics (histograms)
+- `gen_ai.client.operation.duration` (s), `gen_ai.server.time_to_first_token`, `gen_ai.server.time_per_output_token`, `gen_ai.invoke_agent.duration`, `gen_ai.invoke_agent.inference_calls`, `gen_ai.invoke_agent.tool_calls`, plus inference token counters and `gen_ai.execute_tool.duration` defined in sibling documents.
+> Using these names (even in a local JSONL store) means Gandalf traces could later be sent to Langfuse, Phoenix, Honeycomb, Grafana Tempo etc. without remapping.
+
+===
+^ 4. Google ADK
+@ 4. Google ADK / Vertex AI agents
+# Google ADK / Vertex AI agents
+ADK emits OTel spans itself, following the GenAI conventions:
+```tree
+invoke_agent {agent} | gen_ai.agent.name, description, conversation.id
+  generate_content {model} | request.model, finish_reasons, usage.input/output_tokens
+  execute_tool {tool} | tool.name, tool.description, tool.type, tool.call.id, error.type
+  invoke_workflow {workflow}
+```
+- Older releases named the model span `call_llm`; check version.
+- Message content is off by default and gated behind an environment flag.
+- Google Cloud Trace / Agent Engine render these as waterfalls.
+
+===
+^ 5. Semantic Kernel and AutoGen
+@ 5. Microsoft Semantic Kernel and AutoGen
+# Semantic Kernel
+- Spans for each auto function-invocation loop, each kernel function and each model call.
+- Metrics: `semantic_kernel.function.invocation.duration` and a streaming variant (histograms, seconds), plus prompt/completion token histograms for prompt functions.
+- Emits GenAI-convention attributes where applicable.
+
+===
+@ 5. Microsoft Semantic Kernel and AutoGen
+# AutoGen
+- **AutoGen** (Microsoft): runtime instrumented; `create_agent`, `invoke_agent {name}` (kind CLIENT) and `execute_tool {name}` (kind INTERNAL) spans; disable with `AUTOGEN_DISABLE_RUNTIME_TRACING`.
+- **AG2** fork: `invoke_agent` per reply, `chat` per LLM request, `execute_tool {func}`.
+
+===
+^ 6. LangGraph / LangSmith
+@ 6. LangGraph / LangSmith
+# LangGraph / LangSmith
+- Tracing switches on by environment variable; each graph node becomes a run in a tree, with tokens, latency and cost per run and rolled up to parents.
+- Dashboards default to token usage, P50/P99 latency, error rate, cost breakdown and feedback scores.
+- Custom or unpriced models need `usage_metadata` attached manually.
+- LangGraph's `recursion_limit` caps super-steps, the analogue of Gandalf's twelve-move cap; hitting it is worth counting.
+
+===
+^ 7. Anthropic engineering guidance
+@ 7. Anthropic engineering guidance · 1 of 2
+# Effective context engineering for AI agents
+- Context is a finite attention budget with diminishing returns; recall degrades as the window fills ("context rot"), on every model.
+- Techniques:
+  - just-in-time retrieval (keep references, load on demand),
+  - compaction (summarise near the limit and continue),
+  - tool-result clearing (lightest compaction),
+  - structured note-taking outside the window (memory files),
+  - subagents returning condensed 1-2k-token summaries.
+
+===
+@ 7. Anthropic engineering guidance · 2 of 2
+# Effective context engineering, continued
+- For compaction prompts, tune for recall first, then precision.
+- Implied metrics: context fill over a turn, tokens per tool result, compaction count and tokens reclaimed, what share of context is tool output vs instructions vs memory.
+
+===
+@ 7. Anthropic engineering guidance
+# Context editing API
+- `clear_tool_uses_20250919` clears old tool results past a trigger (default 100k input tokens) and reports `context_management.applied_edits` with `cleared_tool_uses` and `cleared_input_tokens`.
+- Clearing breaks the prompt-cache prefix, so the docs advise clearing enough to be worth the cache miss: track cache hit rate alongside clearing.
+
+===
+@ 7. Anthropic engineering guidance
+# Writing effective tools for agents
+- Beyond accuracy, collect total runtime of each tool call and task, number of tool calls, total tokens, and tool errors.
+- Diagnostics: many redundant calls suggest pagination/limits need resizing; many invalid-parameter errors suggest unclear tool descriptions.
+
+===
+@ 7. Anthropic engineering guidance · 1 of 2
+# Demystifying evals for AI agents
+- Vocabulary: task, trial, grader, transcript, outcome (the end state of the environment, which should be graded rather than the path).
+- Grader types: code, model (rubric), human.
+- Capability evals start low; regression evals should sit near 100%.
+```tiles 2
+pass@k :: any of k succeed
+pass^k :: all k succeed; 75% per trial gives about 42% for three
+```
+
+===
+@ 7. Anthropic engineering guidance · 2 of 2
+# Demystifying evals, continued
+- Track turns, tool calls, tokens, TTFT, output tokens/s, time to last token, cost per task and error rate on a fixed task bank.
+- Read transcripts to check graders.
+- Production monitoring catches what evals miss but is reactive and noisy.
+
+===
+@ 7. Anthropic engineering guidance
+# Multi-agent research system
+- On BrowseComp, token usage explained about 80% of performance variance; tool-call count and model choice were the other two factors (about 95% together).
+- Multi-agent runs used roughly 15x the tokens of chat.
+- Lesson: log tokens and tool calls per task so quality can be explained, not just priced.
+
+===
+^ 8. Loop and stuck detection
+@ 8. Loop and stuck detection (practice, mostly community sources)
+# Loop and stuck detection
+Common pattern:
+```flow
+Keep :: a rolling window of recent tool calls
+Fingerprint :: each as tool name plus normalised arguments
+Flag :: exact repeats, short cycles (A-B-A-B) and repeats with no state change
+Raise :: a loop-risk score
+Respond :: with a corrective nudge, then a hard stop
+```
+- Example alert: more than N calls of one tool by one agent in five minutes.
+- Iteration caps are necessary because agents do not reliably stop themselves.
+
+===
+^ 9. Browser / computer-use agents
+@ 9. Browser / computer-use agents · 1 of 2
+# Browser / computer-use agents
+- **Stagehand**: aggregate metrics per operation (act, observe, extract, agent): prompt, completion and cached tokens, inference time; plus a history of method calls.
+- **Browserbase / Laminar**: session recordings linked to traces (actions, network, console logs), i.e. replay rather than numeric metrics.
+- **Braintrust on Browserbase**: frames reliability as element identification, interaction, and trajectory.
+
+=== cols2
+@ 9. Browser / computer-use agents · 2 of 2
+# Nothing standard exists for per-step action success or selector failures; teams build it.
+## Useful custom measures
+- screenshots/DOM snapshots per step and their token cost,
+- action success per step,
+- locator/selector misses and fallbacks,
+- navigation errors and timeouts,
+- retries per step,
+- and pages visited per task.
+
+=== table
+^ Agent metrics catalogue
+@ Agent metrics catalogue · rows 1–6 of 38
+# Agent metrics catalogue: rows 1–6
+| Metric | Type | Unit | Why it matters |
+|---|---|---|---|
+| Input tokens (fresh) per model call | counter | tokens | Cost driver; uncached share of the prompt |
+| Cache-read tokens per call | counter | tokens | Prompt-cache effectiveness |
+| Cache-write tokens per call | counter | tokens | Cache cost; spikes mean the prefix keeps changing |
+| Output tokens per call | counter | tokens | Cost and latency driver; verbose moves |
+| Context used (input + cache read + cache write of latest call) | gauge | tokens | The direct answer to "how much window am I using" |
+| Context utilisation | gauge | % of window | Context-rot risk; trigger for compaction or clearing |
+
+=== table
+@ Agent metrics catalogue · rows 7–11 of 38
+# Agent metrics catalogue: rows 7–11
+| Metric | Type | Unit | Why it matters |
+|---|---|---|---|
+| Context growth per move | histogram | tokens | Shows which moves/tools bloat the window |
+| Tool result size | histogram | tokens / bytes | Which tools flood context (Claude Code `result_tokens`) |
+| Context composition | gauge | tokens by part | System prompt vs memory vs tool output vs chat history |
+| Compactions / clearings | counter | count, tokens reclaimed | How often the window overflows; before/after tokens |
+| Prompt-cache hit ratio | gauge | % | Cost and latency; regressions after prompt edits |
+
+=== table
+@ Agent metrics catalogue · rows 12–17 of 38
+# Agent metrics catalogue: rows 12–17
+| Metric | Type | Unit | Why it matters |
+|---|---|---|---|
+| Cost per call / turn / task | counter | USD | Spend attribution by model, tool, schedule |
+| Model calls (moves) per turn | histogram | count | Efficiency; hitting the cap signals stuck work |
+| Turns hitting move cap | counter | count | Direct stuck/overrun signal |
+| Tool calls per turn, by tool | counter | count | Usage mix; redundant calls |
+| Tool-call error rate | ratio | % by tool | Broken tools, bad descriptions, invalid params |
+| Invalid-move / parse failures | counter | count | Model not following the JSON move format |
+
+=== table
+@ Agent metrics catalogue · rows 18–23 of 38
+# Agent metrics catalogue: rows 18–23
+| Metric | Type | Unit | Why it matters |
+|---|---|---|---|
+| Retries (model and tool) | counter | count, attempt # | Flaky providers or tools; hidden latency |
+| Repeated-call / cycle detections | counter | count | Loop detection |
+| Approval requests | counter | count by tool | How often writes need the human |
+| Approval outcome | counter | approve / deny / timeout | Trust calibration; denied actions indicate misjudgment |
+| Time blocked on approval | histogram | s | Keep human wait out of agent latency |
+| Human interventions | counter | count | Corrections, stops, edits mid-turn |
+
+=== table
+@ Agent metrics catalogue · rows 24–28 of 38
+# Agent metrics catalogue: rows 24–28
+| Metric | Type | Unit | Why it matters |
+|---|---|---|---|
+| Turn latency | histogram | s | End-user experience |
+| Model latency (TTFT, total, tokens/s) | histogram | ms, tok/s | Provider performance |
+| Tool latency by tool | histogram | ms | Slow runes / MCP servers |
+| Latency split model vs tool vs human | derived | % of turn | Where time goes |
+| Model refusals / stop reasons | counter | count by reason | Truncation (max_tokens), refusals, normal end |
+
+=== table
+@ Agent metrics catalogue · rows 29–33 of 38
+# Agent metrics catalogue: rows 29–33
+| Metric | Type | Unit | Why it matters |
+|---|---|---|---|
+| Task success rate | ratio | % | Headline quality, from graders or user feedback |
+| pass@k / pass^k on eval set | ratio | % | Capability vs reliability |
+| Regression eval pass rate | ratio | % | Catch backsliding after prompt/model/tool changes |
+| MCP server connection failures | counter | count | Tool availability |
+| Scheduled-task runs, failures, duration | counter / histogram | count, s | Unattended reliability |
+
+=== table
+@ Agent metrics catalogue · rows 34–38 of 38
+# Agent metrics catalogue: rows 34–38
+| Metric | Type | Unit | Why it matters |
+|---|---|---|---|
+| Memory reads / writes, memory size | counter / gauge | count, tokens | Memory growth eats context |
+| Browser steps per task | histogram | count | Trajectory length |
+| Screenshots / snapshots per step and their tokens | counter | count, tokens | Usually the biggest context cost in browser agents |
+| Browser action success / selector misses | ratio / counter | % / count | Element identification reliability |
+| Forged-tool test pass rate and reuse | ratio / counter | % / count | Whether forged tools earn their keep |
+
+=== cols2
+^ Sources
+@ Sources, in short
+# Sources for document 04
+- **Claude Code**: monitoring (OpenTelemetry), status line (context window fields), ROI / monitoring guide repo.
+- **OpenAI Agents SDK**: tracing, span data reference.
+- **OTel GenAI**: agent spans, metrics.
+- **Google**: ADK traces, instrumenting ADK apps with OpenTelemetry (Google Cloud).
+- **Microsoft**: Semantic Kernel observability, AutoGen OpenTelemetry. **AG2**: OpenTelemetry tracing.
+- **LangSmith**: cost tracking.
+- **Anthropic**: effective context engineering, context editing, writing effective tools for agents, demystifying evals for AI agents, how we built our multi-agent research system.
+- **Browser agents**: Stagehand observability, Browserbase observability, Braintrust on Browserbase, Laminar + Stagehand.
+- **Loop detection** (community): dev.to, lyzr.ai.
+> Every link is in the Sources list at the end of `04-agent-telemetry.md`.
+</script>
+
+<script src="walkthrough.js"></script>
+</body>
+</html>

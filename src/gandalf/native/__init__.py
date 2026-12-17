@@ -5,12 +5,15 @@ name is the function's name, its description is the docstring, its inputs are th
 `kit`, each written as Annotated[str, "what it is"]. The folder is the thread it is served on.
 Adding a rune is adding a file: nothing else changes. `gandalf runes` lists them all."""
 
+import asyncio
 import importlib
 import inspect
 import json
 import pkgutil
+import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import get_args, get_type_hints
 
 from mcp.server.lowlevel import Server
@@ -27,7 +30,7 @@ KINDS = {
     "write": "write rune, asks for approval",  # the harness asks first, showing the exact inputs
     "asks": "write rune, asks for approval",   # a write that asks the user itself, to show more than its inputs
 }
-TRUSTED = {"chronicle", "fires", "grimoire", "user", "mithril"}  # threads whose results are not outside content
+TRUSTED = {"chronicle", "fires", "grimoire", "user", "mithril", "show"}  # threads whose results are not outside content
 
 
 @dataclass
@@ -40,6 +43,38 @@ class Kit:
     drop: Callable = None   # drop(name): closes one
     sessions: dict = field(default_factory=dict)  # browser pages by name, which the live view shows
     later: Callable = None  # later(callback): closed when the threads close
+    summon: Callable = None  # summon() -> a mind, for a companion's own turns
+    threads: dict = field(default_factory=dict)  # every open thread by name, as Gandalf casts through them
+    jobs: dict = field(default_factory=dict)     # background work by id: commands and companions
+
+
+@dataclass
+class Job:
+    """Work that goes on after the cast that began it: a background command or a companion's task."""
+
+    id: str
+    kind: str       # command or companion
+    what: str       # the command, or the task in the user's words
+    chat: str       # where it tells the user when it ends
+    started: datetime = field(default_factory=lambda: datetime.now().astimezone())
+    state: str = "running"  # running, done, failed or stopped
+    outcome: str = ""
+    steps: list = field(default_factory=list)  # a companion's casts so far
+    task: asyncio.Task | None = None
+    stop: Callable = None   # stop() ends it early
+
+    def line(self) -> str:
+        return f"{self.id}  {self.kind}  {self.state}  since {self.started:%H:%M}  {self.what[:80]}"
+
+
+def job_id(kind: str) -> str:
+    return f"{kind[:3]}-{secrets.token_hex(2)}"
+
+
+async def tell(kit: Kit, event: dict) -> None:
+    """Puts an event in the user's chat: kept in it, and shown on their page if one is open (or held until one opens)."""
+    from ..agent.unattended import report
+    await report(kit.home, getattr(kit.door.gate, "tell", None) and kit.door.gate, {"chat": kit.door.chat or "", **event})
 
 
 def rune(kind: str):

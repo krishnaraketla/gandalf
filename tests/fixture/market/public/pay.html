@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Secure card entry</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; font: 14px/1.4 -apple-system, system-ui, sans-serif; color: #1d2621; background: #fff; }
+  .row { display: flex; gap: 10px; }
+  label { display: block; flex: 1; margin-bottom: 10px; font-weight: 600; font-size: 12px; color: #4a5650; }
+  input { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid #c9d1cc; border-radius: 8px; font: inherit; }
+  input:focus { outline: 2px solid #2f7a57; border-color: transparent; }
+  button { width: 100%; padding: 10px; border: 0; border-radius: 8px; background: #1f4d3a; color: #fff; font: 600 14px system-ui; cursor: pointer; }
+  .lock { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12px; color: #4a5650; }
+  #problem { min-height: 18px; margin: 8px 0 0; color: #b3261e; font-size: 12px; }
+  #done { display: none; padding: 10px; border-radius: 8px; background: #e7f4ec; color: #1f4d3a; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="lock">🔒 Secured by Ent Pay. The shop never sees your card number.</div>
+<form id="card" autocomplete="off">
+  <label>Card number <input id="number" inputmode="numeric" placeholder="1234 1234 1234 1234"></label>
+  <div class="row">
+    <label>Expiry <input id="expiry" placeholder="MM / YY"></label>
+    <label>CVC <input id="cvc" inputmode="numeric" placeholder="123"></label>
+  </div>
+  <label>Name on card <input id="holder" placeholder="As it appears on the card"></label>
+  <button type="submit">Use this card</button>
+  <p id="problem" role="alert"></p>
+</form>
+<div id="done" role="status"></div>
+<script>
+  const digits = v => v.replace(/\D/g, "");
+  const luhn = n => [...n].reverse().reduce((sum, d, i) => sum + (i % 2 ? ((d * 2) % 10) + Math.floor((d * 2) / 10) : +d), 0) % 10 === 0;
+  document.getElementById("card").addEventListener("submit", event => {
+    event.preventDefault();
+    const number = digits(document.getElementById("number").value), expiry = document.getElementById("expiry").value.trim();
+    const cvc = digits(document.getElementById("cvc").value), holder = document.getElementById("holder").value.trim();
+    const problem = document.getElementById("problem");
+    const [mm, yy] = expiry.split("/").map(part => parseInt(part, 10));
+    if (number.length < 13 || !luhn(number)) return (problem.textContent = "That card number isn't valid. Try 4242 4242 4242 4242.");
+    if (!(mm >= 1 && mm <= 12) || !(yy >= 0)) return (problem.textContent = "Give the expiry as MM / YY.");
+    if (cvc.length < 3) return (problem.textContent = "The CVC is the 3 digits on the back.");
+    if (!holder) return (problem.textContent = "Add the name on the card.");
+    const brand = number.startsWith("4") ? "Visa" : number.startsWith("5") ? "Mastercard" : "Card";
+    const token = "tok_" + Math.random().toString(36).slice(2, 12);
+    parent.postMessage({ type: "ent-pay", token, brand, last4: number.slice(-4) }, "*");
+    document.getElementById("card").style.display = "none";
+    const done = document.getElementById("done");
+    done.style.display = "block";
+    done.textContent = `✓ ${brand} ending ${number.slice(-4)} added`;
+  });
+</script>
+</body>
+</html>
