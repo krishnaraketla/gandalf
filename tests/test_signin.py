@@ -124,6 +124,10 @@ async def test_the_owner_types_the_client_once_and_a_customer_only_signs_in(home
     assert usher.wanted == {}  # nothing to type: she only signs in
     mine, hers = (json.loads(box.get("mail", KEPT)) for box in (home.strongbox, ana.strongbox))
     assert mine["access_token"] != hers["access_token"] and CLIENT["client_secret"] not in json.dumps(hers)
+    house = home.strongbox.house.names()
+    assert house and all(name in CLIENT for _, name in house)
+    assert home.strongbox.house.get(house[0][0], "client_secret") == CLIENT["client_secret"]
+    assert home.strongbox.names() == [("mail", KEPT)] and ana.strongbox.names() == [("mail", KEPT)]
     assert [card.name for card in ana.threads.all()] == ["mail"] and ana.record.path != home.record.path
 
 

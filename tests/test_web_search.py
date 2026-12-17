@@ -16,7 +16,8 @@ async def test_search_asks_for_a_key_when_there_is_none(home):
 
 
 async def test_search_posts_the_query_with_the_key_and_lists_results(home, monkeypatch):
-    home.strongbox.put("web", "tavily_key", "tvly-test")
+    home.strongbox.house.put("web", "tavily_key", "tvly-test")
+    assert ("web", "tavily_key") not in home.strongbox.names()
     seen = {}
 
     def answer(request: httpx.Request) -> httpx.Response:

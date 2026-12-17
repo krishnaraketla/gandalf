@@ -7,6 +7,7 @@ import uvicorn
 from pydantic import ValidationError
 
 from ..customers import Customers
+from ..strongbox import belongs_to_house
 from ..gate import Doorkeeper, FixedGate, TerminalGate
 from ..home import home
 from ..keyhole import ClosedKeyhole, TerminalKeyhole
@@ -64,10 +65,11 @@ def customers():
 
 async def keyhole(app: str, name: str, forget: bool = False):
     """Put a secret in the Strong Box by hand (it is not echoed), or --forget one."""
+    box = home.strongbox.house if belongs_to_house(app, name) else home.strongbox
     if forget:
-        return home.strongbox.forget(app, name)
+        return box.forget(app, name)
     if secret := await TerminalKeyhole().ask(app, name, "typed here, kept in the Strong Box"):
-        home.strongbox.put(app, name, secret)
+        box.put(app, name, secret)
 
 
 def runes():

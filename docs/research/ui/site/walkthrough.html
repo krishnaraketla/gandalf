@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gandalf UI research: visual system, shell, motion</title>
+<link rel="stylesheet" href="walkthrough.css">
+</head>
+<body>
+
+<header class="bar">
+  <span class="bar__mark">G</span>
+  <span class="bar__title"><b>Gandalf UI research</b> · <span id="bar-name">Opening</span></span>
+  <span class="bar__sp"></span>
+  <span class="bar__count" id="bar-count"></span>
+  <button class="btn btn--ghost" id="open-palette" type="button">Jump to… <kbd>⌘K</kbd></button>
+  <button class="btn" id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</header>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+
+<main class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide" data-name="Opening">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>UI research</b> December 2026</p>
+      <h1>A quieter shell, so the conversation leads.</h1>
+      <p class="lede">What the research found for Gandalf’s web app: a warm neutral token system, an inset app shell, a ⌘K palette, motion rules, and cards. Every slide is a live specimen, and this deck is built on the proposed tokens.</p>
+      <p class="tryit">Arrow keys move · ⌘K jumps · the Dark button flips the whole deck</p>
+    </div>
+    <div class="hero" aria-hidden="true">
+      <div class="hero__app">
+        <div class="hero__side"><div class="sk" style="width:60%"></div><div class="sk sk--on"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:55%"></div><div class="sk" style="width:75%"></div></div>
+        <div class="hero__pane"><p class="hero__hello">Good evening, Krishna</p><div class="sk" style="width:70%"></div><div class="sk" style="width:52%"></div><div class="hero__input"></div></div>
+      </div>
+      <div class="hero__palette"><div class="sk"></div><div class="sk sk--on"></div><div class="sk" style="width:64%"></div><div class="sk" style="width:72%"></div></div>
+      <div class="hero__toast"><i></i>Saved to the Chronicle</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide slide--stack" data-name="How far to trust this">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>Before we start</b> How far to trust this</p>
+      <h2>Tested in one browser. The rest comes from documentation.</h2>
+    </div>
+    <div class="trust">
+      <article><span class="chip" data-tone="success">Tested</span><h3>Run in Chrome 156</h3>
+        <ul><li>The token block parses</li><li>Dialog entry and exit</li><li>The typed view transition</li><li>The toast stack: expand, expiry, hover pause</li><li>The dark toggle</li></ul></article>
+      <article><span class="chip" data-tone="info">Computed</span><h3>Worked out, not measured</h3>
+        <ul><li>Contrast figures are WCAG 2 ratios computed for the token pairs</li><li>The spring curves were generated from a damped-spring equation, 0.3% maximum error against the analytic curve</li></ul></article>
+      <article><span class="chip" data-tone="warning">Not verified</span><h3>From docs, or not found</h3>
+        <ul><li>Safari and Firefox behaviour comes from documentation, not testing</li><li>No readable primary write-ups for the Raycast, Arc, Notion, ChatGPT, Perplexity or Claude shells, so nothing is attributed to them</li><li>Shell guidance rests on Linear, Vercel’s guidelines, shadcn’s sidebar, Sonner and Vaul</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-name="Surfaces">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>1</b> Token system · surfaces</p>
+      <h2>Five surfaces in a warm gray.</h2>
+      <ul class="points">
+        <li><b>Warm neutrals:</b> hue 85, chroma 0.006 or less. Linear’s 2026 refresh moved from cool blue-gray to a warmer, less saturated gray and dimmed the sidebar so content leads.</li>
+        <li><b>Five levels:</b> <code>app</code> is the recessed chrome, <code>surface</code> the main pane, <code>raised</code> cards, <code>overlay</code> menus and toasts, <code>sunken</code> inputs.</li>
+        <li><b>Elevation changes by theme:</b> shadow in light mode. In dark mode, a lighter surface plus a 6% white top-edge highlight.</li>
+      </ul>
+    </div>
+    <div class="duo" data-duo>
+      <div class="layers">
+        <b>app</b><span class="tok">--bg-app</span>
+        <div class="layers__surface"><b>surface</b><span class="tok">--bg-surface</span>
+          <div class="layers__raised"><b>raised</b><span class="tok">--bg-raised</span>
+            <div class="layers__sunken"><b>sunken</b><span class="tok">--bg-sunken</span></div>
+          </div>
+          <div style="height:44px"></div>
+        </div>
+        <div class="layers__overlay"><b>overlay</b><span class="tok">--bg-overlay</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-name="Text">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>1</b> Token system · text</p>
+      <h2>Three text levels, each with a contrast floor.</h2>
+      <ul class="points">
+        <li><b>Text-1</b> is at least 15:1, <b>text-2</b> at least 7:1, <b>text-3</b> at least 4.5:1.</li>
+        <li>Those floors hold on <code>app</code>, <code>surface</code> and <code>raised</code>, in both themes.</li>
+        <li>The ratios are computed for the token pairs, not measured on screen.</li>
+      </ul>
+    </div>
+    <div class="duo" data-duo>
+      <div>
+        <div class="textrow"><p class="t1">Text-1 carries titles and body</p><span class="ratio">≥ 15:1</span></div>
+        <div class="textrow"><p class="t2">Text-2 carries meta and icons</p><span class="ratio">≥ 7:1</span></div>
+        <div class="textrow"><p class="t3">Text-3 carries hints and group labels</p><span class="ratio">≥ 4.5:1</span></div>
+        <div class="onsurf">
+          <div style="background:var(--bg-app)"><span class="t1">app</span><br><span class="t3">text-3</span></div>
+          <div style="background:var(--bg-surface)"><span class="t1">surface</span><br><span class="t3">text-3</span></div>
+          <div style="background:var(--bg-raised)"><span class="t1">raised</span><br><span class="t3">text-3</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-name="Hairlines and shadows">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>1</b> Token system · edges</p>
+      <h2>Hairlines are rings. Shadows come in three layered levels.</h2>
+      <ul class="points">
+        <li><b>Hairlines:</b> translucent ink, drawn as a <code>0 0 0 1px</code> box-shadow ring so they stack with shadows and cost no layout.</li>
+        <li><b>Shadows:</b> each level is a ring, a tight contact shadow and a wide ambient one, with negative spread and tinted ink in place of black.</li>
+        <li><b>Use:</b> level 1 for cards and the main pane, level 2 for menus and toasts, level 3 for the dialog and palette.</li>
+      </ul>
+      <p class="cite">The ring idea comes from third-party reconstructions of Geist, not its official docs.</p>
+    </div>
+    <div class="duo" data-duo>
+      <div>
+        <div class="elev">
+          <div class="e1">Shadow 1<small>cards, pane</small></div>
+          <div class="e2">Shadow 2<small>menus, toasts</small></div>
+          <div class="e3">Shadow 3<small>dialog, palette</small></div>
+        </div>
+        <div class="hair">
+          <div class="ringed">Ring hairline<br><span class="tok">translucent ink</span></div>
+          <div class="bordered">Solid gray border<br><span class="tok">for comparison</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-name="Colour">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>1</b> Token system · colour</p>
+      <h2>One indigo-violet accent. Amber only for attention.</h2>
+      <ul class="points">
+        <li><b>Accent:</b> hue 275. White text on the fill is at least 4.5:1 in both themes.</li>
+        <li><b>Secondary accent:</b> amber, hue 70 to 75, for unread dots and highlights only.</li>
+        <li><b>Semantic:</b> success 150, warning 70, danger 25, info 245. Chips sit on a 10% tint of their tone.</li>
+        <li><b>Mix in oklab, not oklch:</b> against a near-neutral, oklch drifts the hue and muddies the tint. Compare the two tints on the right.</li>
+      </ul>
+    </div>
+    <div class="duo" data-duo>
+      <div>
+        <div class="swatches">
+          <div class="sw" style="background:var(--accent)">accent</div>
+          <div class="sw" style="background:var(--accent-hover)">hover</div>
+          <div class="sw" style="background:var(--accent-2);color:oklch(0.25 0.02 85)">amber</div>
+          <div class="sw" style="background:var(--bg-raised);color:var(--accent-text);box-shadow:var(--ring)">text</div>
+        </div>
+        <div class="accentrow">
+          <button class="btn btn--accent" type="button">Connect</button>
+          <span class="link">Read the Record</span>
+          <span class="unread"><i></i>Unread chat</span>
+        </div>
+        <div class="accentrow">
+          <span class="chip" data-tone="success">Active</span><span class="chip" data-tone="warning">Limited</span><span class="chip" data-tone="danger">Failed</span><span class="chip" data-tone="info">Info</span>
+        </div>
+        <div class="mix"><div class="lab">in oklab</div><div class="lch">in oklch</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-name="Shape and space">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>1</b> Token system · shape</p>
+      <h2>Five radii, nine spacing steps, one nesting rule.</h2>
+      <ul class="points">
+        <li><b>Radius:</b> 6, 8, 12, 16 and full.</li>
+        <li><b>Nesting:</b> inner radius equals outer radius minus padding. The left pair follows it; the right pair does not.</li>
+        <li><b>Spacing:</b> 4, 8, 12, 16, 20, 24, 32, 40, 48.</li>
+      </ul>
+    </div>
+    <div class="spec">
+      <div class="radii">
+        <div style="border-radius:6px">6</div><div style="border-radius:8px">8</div><div style="border-radius:12px">12</div><div style="border-radius:16px">16</div><div style="border-radius:999px">full</div>
+      </div>
+      <div class="nest">
+        <figure class="good"><div class="outer"><div class="inner"></div></div><p class="cap">Outer 16, padding 8, inner 8. The curves stay parallel.</p></figure>
+        <figure class="bad"><div class="outer"><div class="inner"></div></div><p class="cap">Outer 16, padding 8, inner 16. The corner gap bulges.</p></figure>
+      </div>
+      <div class="space" id="space"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-name="Type">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>1</b> Token system · type</p>
+      <h2>System sans for work. A serif only at display sizes.</h2>
+      <ul class="points">
+        <li><b>UI stack:</b> the system font. Chrome text is 13/20, chat body is 15/24. Weights 400, 500, 600.</li>
+        <li><b>Display serif:</b> Iowan Old Style, Palatino Linotype or P052, only at 20px and up: the new-chat greeting, page titles, empty-state headlines. Weight 400, tracking -0.02em.</li>
+        <li><b>Numbers:</b> <code>tabular-nums</code> on times, counts and next-run, so columns don’t jitter.</li>
+        <li><code>text-wrap: balance</code> on headings, <code>pretty</code> on body.</li>
+      </ul>
+    </div>
+    <div class="spec">
+      <div class="scale">
+        <div><span>28 · display</span><p style="font:400 28px/34px var(--font-display);letter-spacing:-0.02em">Good evening, Krishna</p></div>
+        <div><span>20 · title</span><p style="font:600 20px/28px var(--font-ui)">Signal Fires</p></div>
+        <div><span>17</span><p style="font:17px/24px var(--font-ui)">Three fires are lit for this week</p></div>
+        <div><span>15 · chat body</span><p style="font:15px/24px var(--font-ui)">The dentist is on the 16th at ten. I’ve added it to Soon.</p></div>
+        <div><span>14</span><p style="font:500 14px/20px var(--font-ui)">Water the tulips</p></div>
+        <div><span>13 · chrome</span><p style="font:13px/20px var(--font-ui);color:var(--text-2)">Weekdays 9:00, next in 3h</p></div>
+        <div><span>12</span><p style="font:500 12px/16px var(--font-ui);color:var(--text-2)">Active</p></div>
+        <div><span>11 · group</span><p style="font:500 11px/16px var(--font-ui);color:var(--text-3)">Yesterday</p></div>
+      </div>
+      <div class="nums">
+        <div><small>Proportional figures</small>11:11<br>10:08<br>9:41</div>
+        <div class="tab"><small>tabular-nums</small>11:11<br>10:08<br>9:41</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-name="Easing">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>4</b> Motion · timing</p>
+      <h2>Four durations, and a spring for things that move.</h2>
+      <ul class="points">
+        <li><b>120ms</b> for hover and press, <b>180ms</b> for menus and the palette, <b>240ms</b> for toasts and panels, <b>500ms</b> for the spring.</li>
+        <li><b>Ease-out</b> for enter and exit. <b>Ease-in-out</b> for things already on screen that move.</li>
+        <li><b>The spring</b> is only for positional moves: the sidebar pill, the toast stack, card lift. Never on opacity.</li>
+        <li>The sheet curve is what Vaul uses at 0.5s.</li>
+      </ul>
+      <button class="btn btn--accent" id="play" type="button" style="margin-top:20px">Play all five</button>
+    </div>
+    <div class="spec">
+      <div class="ease" id="ease"></div>
+      <p class="cap">Curves are drawn from the token values. The bouncy spring overshoots 9.5%, so the report says to use it sparingly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide slide--stack" data-name="Motion rules">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>4</b> Motion · rules</p>
+      <h2>Animate transform and opacity, keep it under 300ms.</h2>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <h3>Press feedback is scale 0.97</h3>
+        <div class="stagebox"><button class="btn btn--accent" type="button">Press and hold me</button></div>
+        <p>120ms. Things used many times a day get little motion or none.</p>
+      </div>
+      <div class="rule">
+        <h3>Cards lift on the spring</h3>
+        <div class="stagebox"><div class="lift">Hover me</div></div>
+        <p>Translate 2px up plus shadow 2. Position gets the spring; the shadow gets ease-out.</p>
+      </div>
+      <div class="rule">
+        <h3>Enter from 0.93 or above <span class="chip verdict" data-tone="success">Do</span></h3>
+        <div class="stagebox"><div class="pop good" id="pop-good">Menu</div></div>
+        <button class="btn" type="button" data-replay="pop-good" style="justify-self:start">Replay</button>
+        <p>Opacity plus a small scale, 180ms ease-out, origin set to the trigger.</p>
+      </div>
+      <div class="rule">
+        <h3>Never enter from scale(0) <span class="chip verdict" data-tone="danger">Avoid</span></h3>
+        <div class="stagebox"><div class="pop bad" id="pop-bad">Menu</div></div>
+        <button class="btn" type="button" data-replay="pop-bad" style="justify-self:start">Replay</button>
+        <p>Also avoid: bounce on everything, fades of 400ms or more, animating width or height, looping ambient motion.</p>
+      </div>
+    </div>
+    <ul class="points" style="grid-template-columns:1fr 1fr;margin:0">
+      <li><b>Exits are shorter than entries:</b> 120 to 200ms.</li>
+      <li><b>Stagger</b> only first-load lists, 20 to 30ms a step, capped around six items.</li>
+      <li><b>Skeletons:</b> delay showing by 150 to 300ms, then keep them up at least 300 to 500ms.</li>
+      <li><b>Reduced motion:</b> keep a short fade, drop the movement.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide slide--stack" data-name="App shell">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>2</b> App shell</p>
+      <h2>The main pane floats inside a dimmed frame.</h2>
+      <p class="lede" style="max-width:70ch">Sidebar on <code>app</code>, pane on <code>surface</code> with an 8px margin, 12px radius and shadow 1. This is shadcn’s inset variant plus Linear’s dimmed sidebar.</p>
+      <p class="tryit">Click a chat: the pill slides on the spring and only the pane transitions · scroll the pane for the header hairline · try both buttons in the header</p>
+    </div>
+    <div class="shell" id="shell">
+      <aside class="sb">
+        <div class="sb__top"><span class="sb__logo">G</span><b>Gandalf</b><span class="grow"></span>
+          <button class="icon-btn" id="sb-collapse" type="button" title="Collapse sidebar" aria-label="Collapse sidebar"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg></button></div>
+        <nav class="sb__list" id="sb-list" aria-label="Chats"><span class="sb__pill" id="sb-pill"></span></nav>
+        <div class="sb__user"><span class="sb__avatar">K</span><span>Krishna</span></div>
+      </aside>
+      <section class="pane" id="pane">
+        <div class="pane__scroll" id="pane-scroll">
+          <header class="pane__head"><span class="pane__title" id="pane-title"></span><span style="flex:1"></span>
+            <button class="icon-btn" id="dock-toggle" type="button" title="Toggle the Record panel" aria-label="Toggle the Record panel"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M10 3v10"/></svg></button></header>
+          <div class="pane__body" id="pane-body"></div>
+        </div>
+      </section>
+      <aside class="dock" id="dock">
+        <h3><span class="live"></span>Seeing-stone Record</h3>
+        <ul><li>chronicle.remember <time>9:41</time></li><li>fires.light <time>9:40</time></li><li>chats.search <time>9:38</time></li><li>web.search <time>9:37</time></li><li>approval <time>9:36</time></li></ul>
+        <p class="cap">Docked and non-modal on desktop, 360 to 420px wide in the real app. It slides in with translate, 240ms ease-out. On phones it becomes a sheet.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide slide--stack" data-name="Shell anatomy">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>2</b> App shell · anatomy</p>
+      <h2>The measurements behind that shell.</h2>
+    </div>
+    <div class="anat">
+      <article>
+        <h3>Sidebar row</h3>
+        <div class="demo-row">
+          <p class="sb__group" style="margin-top:2px">Today</p>
+          <div class="sb__row" aria-current="true" style="background:var(--active)"><span class="sb__name">Plan the garden beds</span></div>
+          <div class="sb__row" data-unread><span class="sb__name">Dentist and the vet this week</span><i class="sb__dot"></i><span class="sb__more">···</span></div>
+        </div>
+        <dl>
+          <dt>Width</dt><dd>240 to 256px</dd>
+          <dt>Row</dt><dd>30 to 32px tall, 13px text, 8px inline padding, radius 6 to 8</dd>
+          <dt>Group header</dt><dd>11px, weight 500, text-3, sentence case, 16px above, 4px below, no dividers</dd>
+          <dt>Active</dt><dd>active fill plus text-1 at weight 500. No left bar</dd>
+          <dt>Unread</dt><dd>6px amber dot at the trailing edge. On hover it swaps for a “more” button</dd>
+          <dt>Long titles</dt><dd>truncate with a mask fade, not an ellipsis</dd>
+          <dt>Collapse</dt><dd>⌘B or Ctrl+B, to off-canvas or a 48px icon rail. Persist the state</dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Header, panels and screenshots</h3>
+        <dl style="margin-top:0">
+          <dt>Header</dt><dd>44 to 48px, no border at rest. A hairline appears only once content scrolls under it</dd>
+          <dt>Background</dt><dd>80% surface with blur(16px) saturate(140%)</dd>
+          <dt>Title</dt><dd>looks like text. Hover shows a fill; click swaps to an input with identical metrics</dd>
+          <dt>Icon buttons</dt><dd>28 to 32px. Delay the first tooltip; later ones in the group are instant</dd>
+          <dt>Record and browser</dt><dd>docked inset panels on desktop, a bottom or full sheet on phones (sheet curve, 400 to 500ms)</dd>
+          <dt>Screenshots</dt><dd>crossfade at 150ms with a 2px blur to hide the seam, a skeleton that mirrors the frame, and a small “live” dot</dd>
+          <dt>Phones</dt><dd>flat and full-bleed. The sidebar becomes an off-canvas sheet (shadcn uses 18rem)</dd>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-name="Toasts">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>2</b> App shell · toasts</p>
+      <h2>A stack that peeks, and expands when you hover.</h2>
+      <ul class="points">
+        <li>Each toast behind the front one is lifted one gap and scaled down 0.05.</li>
+        <li>Timers pause on hover, on focus and when the tab is hidden.</li>
+        <li>Transitions, not keyframes, so a toast can change course mid-flight.</li>
+        <li><code>aria-live="polite"</code>, with an Undo action. Bottom-center on phones.</li>
+      </ul>
+      <p class="cite">Constants come from Sonner’s source. A modal dialog’s backdrop covers a z-indexed toast list, so the list needs <code>popover="manual"</code> to sit above modals.</p>
+    </div>
+    <div class="spec">
+      <div class="consts">
+        <div><b>356</b><small>px wide</small></div><div><b>3</b><small>visible</small></div><div><b>14</b><small>px gap</small></div><div><b>4s</b><small>life</small></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn--accent" type="button" data-toast="Saved to the Chronicle" data-undo>Send a toast</button>
+        <button class="btn" type="button" id="toast-three">Send three</button>
+      </div>
+      <p class="cap">They appear bottom-right. Send three, then hover the stack: it expands and the timers pause.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-name="Command palette">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>3</b> Command palette</p>
+      <h2>⌘K opens it, ⌘K closes it.</h2>
+      <ul class="points">
+        <li><b>Shell:</b> a <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>: focus trap, Esc and top layer for free. 640px wide, 14vh from the top.</li>
+        <li><b>Entry:</b> opacity, scale 0.97 and an 8px rise over 180ms.</li>
+        <li><b>Empty query:</b> sections. <b>Typing:</b> one ranked list, scored on word starts and consecutive runs.</li>
+        <li><b>Rows</b> show their shortcut, which teaches it. Arrows wrap; hover moves the selection only on real pointer movement.</li>
+      </ul>
+      <button class="btn btn--accent" id="open-palette-2" type="button" style="margin-top:20px">Open the palette</button>
+      <p class="cite">The toggle and focus-return rule is Superhuman’s. This palette is real: it jumps between these slides.</p>
+    </div>
+    <div>
+      <div class="palmock" aria-hidden="true">
+        <div class="palette__in" style="display:flex;align-items:center;color:var(--text-3)">Search or jump to…</div>
+        <div class="palette__list">
+          <div class="palette__sec">Suggested</div>
+          <div class="palette__row" aria-selected="true"><i>＋</i><span>New chat</span><kbd>⌘N</kbd></div>
+          <div class="palette__row"><i>◐</i><span>Toggle theme</span><small>dark, light</small></div>
+          <div class="palette__sec">Navigation</div>
+          <div class="palette__row"><i>→</i><span>Signal Fires</span></div>
+        </div>
+        <div class="palette__foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+      </div>
+      <div class="callouts">
+        <div><b>Input row</b>48 to 52px, no border, one hairline below</div>
+        <div><b>Rows</b>36 to 40px, 16px icon, alias in text-3, shortcut right-aligned</div>
+        <div><b>Footer</b>key hints in 11px kbd chips; list capped near 360px</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-name="Cards and lists">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>5</b> Cards and list pages</p>
+      <h2>Lists by default. Cards once there are enough to browse.</h2>
+      <ul class="points">
+        <li><b>Structure:</b> one raised container with rows split by inset hairlines. A card grid for connected apps only past about eight.</li>
+        <li><b>Row anatomy:</b> a 36 to 40px logo tile, title at 14/500, one line of meta, then a status chip and a “more” menu.</li>
+        <li><b>Signal Fires:</b> a human schedule plus next run in tabular figures. Chips are Active, Paused or Failed, with a toggle.</li>
+        <li><b>Connected apps:</b> show the account, last used, and Limited or Error states with the reason. One primary action per card.</li>
+        <li><b>Empty states:</b> a 40px muted tile, a one-line headline, one sentence, one action. No large illustration.</li>
+      </ul>
+      <p class="tryit">Flip a toggle · hover a card</p>
+    </div>
+    <div>
+      <div class="group">
+        <div class="item"><span class="tile">☼</span><div><b>Morning plan</b><small>Weekdays 9:00, next in 3h</small></div><span class="chip" data-tone="success">Active</span><button class="switch" role="switch" aria-checked="true" aria-label="Morning plan" type="button"></button></div>
+        <div class="item"><span class="tile">❀</span><div><b>Water the tulips</b><small>Every 3 days 18:30, next in 2d</small></div><span class="chip">Paused</span><button class="switch" role="switch" aria-checked="false" aria-label="Water the tulips" type="button"></button></div>
+        <div class="item"><span class="tile">✉</span><div><b>Inbox digest</b><small>Daily 7:30 · sign-in expired</small></div><span class="chip" data-tone="danger">Failed</span><button class="switch" role="switch" aria-checked="true" aria-label="Inbox digest" type="button"></button></div>
+      </div>
+      <div class="apps">
+        <div class="app"><div class="app__top"><span class="tile">N</span><div><b>Notes</b><small>krishna@example</small></div></div><p>Last used 2h ago</p><div><span class="chip" data-tone="success">Connected</span></div><button class="btn" type="button">Manage</button></div>
+        <div class="app"><div class="app__top"><span class="tile">M</span><div><b>Mail</b><small>krishna@example</small></div></div><p>Read only: send was not granted</p><div><span class="chip" data-tone="warning">Limited</span></div><button class="btn" type="button">Manage</button></div>
+        <div class="app"><div class="app__top"><span class="tile">C</span><div><b>Calendar</b><small>Not connected</small></div></div><p>See what’s on your Horizon</p><div><span class="chip chip--plain">Available</span></div><button class="btn btn--accent" type="button">Connect</button></div>
+      </div>
+      <div class="empty"><span class="tile">☼</span><h3>No Signal Fires yet</h3><p>Ask Gandalf to remind you of something, and it will show up here.</p><button class="btn btn--accent" type="button">Light a fire</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide slide--stack" data-name="Browser support">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>6</b> Browser support</p>
+      <h2>Everything degrades to something plain.</h2>
+      <p class="lede" style="max-width:70ch">Numbers are the first version with support. Red cells have no support, so the fallback column is what those users get.</p>
+    </div>
+    <div class="spec support"><table><thead><tr><th>Feature</th><th>Chrome</th><th>Safari</th><th>Firefox</th><th>Fallback</th></tr></thead><tbody><tr><td><code>oklch()</code>, <code>color-mix()</code></td><td>yes</td><td>yes</td><td>yes</td><td>none needed (versions not re-checked)</td></tr><tr><td><code>light-dark()</code></td><td>123</td><td>17.5</td><td>120</td><td>widely available since Nov 2026</td></tr><tr><td>Relative color</td><td>125</td><td>18</td><td>128</td><td>precomputed tokens</td></tr><tr><td><code>linear()</code></td><td>113</td><td>17.2</td><td>112</td><td>cubic-bezier via <code>@supports</code></td></tr><tr><td><code>@starting-style</code></td><td>117</td><td>17.5</td><td>129</td><td>no entry animation</td></tr><tr><td><code>overlay</code></td><td>117</td><td>no</td><td>no</td><td>instant close (guard in 7C)</td></tr><tr><td>Same-document view transitions</td><td>111</td><td>18</td><td>144</td><td>helper runs the update directly</td></tr><tr><td>View transition types</td><td>125</td><td>not checked</td><td>147</td><td>helper falls back to callback form</td></tr><tr><td>Popover</td><td>116</td><td>17 (iOS 18.3)</td><td>125</td><td>none needed</td></tr><tr><td><code>dialog closedby</code></td><td>134</td><td>no</td><td>141</td><td>backdrop click handler</td></tr><tr><td>Anchor positioning</td><td>see below</td><td>see below</td><td>see below</td><td>static background via <code>@supports (position-anchor: --a)</code></td></tr><tr><td><code>interpolate-size</code></td><td>129</td><td>no</td><td>no</td><td><code>grid-template-rows: 0fr</code> to <code>1fr</code></td></tr><tr><td>Scroll-driven animations</td><td>115</td><td>26</td><td>159</td><td>static hairline</td></tr><tr><td><code>text-wrap: balance</code></td><td>114</td><td>17.5</td><td>121</td><td>none needed</td></tr><tr><td><code>text-wrap: pretty</code></td><td>117</td><td>26</td><td>no</td><td>harmless</td></tr><tr><td><code>backdrop-filter</code></td><td>76</td><td>18 unprefixed</td><td>103</td><td><code>-webkit-</code> prefix plus 95%-opaque background</td></tr></tbody></table><ul class="notes"><li><b>Custom-property fallbacks:</b> "declare a plain value first" does not work inside custom properties, because an unsupported value only fails at use time. Use <code>@supports</code>, as 7A does for the spring.</li><li><b>Exit animations:</b> Firefox accepts <code>allow-discrete</code> but does not transition <code>display</code>, so it closes instantly. Safari transitions <code>display</code> without <code>overlay</code>, so a dialog jumps as it closes. Hence the guard in 7C.</li><li><b>Anchor positioning:</b> sources conflict. web.dev's January 2026 post says Firefox 147 made it Baseline. The web-features explorer lists the full feature as Baseline only from 2026-12-08 (Chrome 157, Safari 27, Firefox 162). Treat it as an enhancement.</li><li><b>View transitions:</b> only one runs at a time, names must be unique, and rendering freezes during the update callback, so keep it synchronous and short.</li></ul></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide slide--stack" data-name="Snippets and sources">
+  <div class="slide__in">
+    <div class="say">
+      <p class="kicker"><b>7 and 8</b> Appendix</p>
+      <h2>The code behind the specimens, and where it came from.</h2>
+      <p class="lede" style="max-width:70ch">Six snippets, as the report gives them. The toasts, palette entry, view transition and fuzzy filter in this deck run on this code.</p>
+    </div>
+    <div class="snips"><details><summary><b>7A</b>Tokens<small>Tested with the theme rules and <code>@supports</code> nested inside <code>:root</code>; flattened here.</small></summary><pre>:root {
+  color-scheme: light dark;
+  --bg-app:     light-dark(oklch(0.965 0.004 85), oklch(0.165 0.004 85)); /* sidebar, window */
+  --bg-surface: light-dark(oklch(0.993 0.002 85), oklch(0.205 0.004 85)); /* main pane */
+  --bg-raised:  light-dark(oklch(1 0 0),          oklch(0.24 0.005 85));  /* cards */
+  --bg-overlay: light-dark(oklch(1 0 0),          oklch(0.27 0.005 85));  /* menus, dialog, toast */
+  --bg-sunken:  light-dark(oklch(0.975 0.004 85), oklch(0.145 0.004 85)); /* inputs, code */
+  --hover:  color-mix(in oklab, var(--text-1) 5%, transparent);
+  --active: color-mix(in oklab, var(--text-1) 9%, transparent);
+  --text-1: light-dark(oklch(0.21 0.006 85), oklch(0.95 0.004 85));
+  --text-2: light-dark(oklch(0.44 0.006 85), oklch(0.74 0.006 85));
+  --text-3: light-dark(oklch(0.53 0.006 85), oklch(0.65 0.006 85));
+  --border:        light-dark(oklch(0.21 0.006 85 / 0.09), oklch(1 0 0 / 0.08));
+  --border-strong: light-dark(oklch(0.21 0.006 85 / 0.16), oklch(1 0 0 / 0.14));
+  --accent:       light-dark(oklch(0.52 0.19 275), oklch(0.54 0.19 275)); /* fills; swap hue to rebrand */
+  --accent-hover: light-dark(oklch(0.47 0.19 275), oklch(0.57 0.19 275));
+  --accent-text:  light-dark(oklch(0.48 0.19 275), oklch(0.76 0.12 275)); /* links, icons */
+  --on-accent:    oklch(0.99 0 0);
+  --accent-2:     light-dark(oklch(0.76 0.14 70), oklch(0.80 0.13 75));   /* unread dot, highlights */
+  --success: light-dark(oklch(0.52 0.14 150), oklch(0.76 0.15 150));
+  --warning: light-dark(oklch(0.53 0.11 70),  oklch(0.80 0.13 75));
+  --danger:  light-dark(oklch(0.53 0.19 25),  oklch(0.72 0.17 25));
+  --info:    light-dark(oklch(0.52 0.13 245), oklch(0.74 0.12 245));
+  --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-4: 16px; --r-full: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+  --sh: light-dark(oklch(0.25 0.02 85 / 0.07), oklch(0 0 0 / 0.36));
+  --ring: 0 0 0 1px var(--border);
+  --shadow-1: var(--ring), 0 1px 2px -1px var(--sh), 0 2px 4px var(--sh);                                   /* cards, main pane */
+  --shadow-2: var(--ring), 0 2px 4px -1px var(--sh), 0 6px 14px -4px var(--sh), 0 14px 28px -8px var(--sh);  /* menus, toasts */
+  --shadow-3: var(--ring), 0 4px 8px -2px var(--sh), 0 16px 32px -8px var(--sh), 0 32px 64px -16px var(--sh); /* dialog, palette */
+  --edge: inset 0 1px 0 light-dark(oklch(1 0 0 / 0.8), oklch(1 0 0 / 0.06));
+  --font-ui: ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI Variable Text&quot;, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, sans-serif;
+  --font-display: &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, &quot;URW Palladio L&quot;, P052, serif;
+  --font-mono: ui-monospace, &quot;Cascadia Code&quot;, &quot;Source Code Pro&quot;, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, monospace;
+  --t-xs: 11px/16px var(--font-ui); --t-sm: 12px/16px var(--font-ui); --t-md: 13px/20px var(--font-ui);
+  --t-base: 14px/20px var(--font-ui); --t-body: 15px/24px var(--font-ui); --t-lg: 17px/24px var(--font-ui);
+  --t-title: 600 20px/28px var(--font-ui); --t-display: 400 28px/34px var(--font-display);
+  --dur-1: 120ms; --dur-2: 180ms; --dur-3: 240ms; --dur-spring: 500ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring: cubic-bezier(0.3, 1.25, 0.4, 1);        /* fallback, about 2% overshoot */
+  --spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:root[data-theme=&quot;light&quot;] { color-scheme: light; }
+:root[data-theme=&quot;dark&quot;]  { color-scheme: dark; }
+.chip { --tone: var(--text-2); color: var(--tone); background: color-mix(in oklab, var(--tone) 10%, var(--bg-raised)); }
+.chip[data-tone=&quot;success&quot;] { --tone: var(--success); }  /* likewise warning, danger, info */</pre></details>
+<details><summary><b>7B</b>Springs<small>The first is damping 0.8: 1.5% overshoot, on target at 48% of the duration, so use 450 to 550ms. The second is damping 0.6: 9.5% overshoot, use 600 to 700ms, sparingly.</small></summary><pre>@supports (transition-timing-function: linear(0, 1)) { :root {
+  --spring: linear(0, 0.0064 1.4%, 0.0248 2.8%, 0.0553 4.3%, 0.1001 5.9%, 0.1984 9%, 0.4314 15.4%, 0.5359 18.5%, 0.6349 21.7%, 0.7185 24.8%, 0.7882 27.9%, 0.8467 30.9%, 0.8951 34.2%, 0.9346 37.5%, 0.9656 41.2%, 0.9883 45.1%, 1.0036 49.5%, 1.0123 54.5%, 1.0147 63.6%, 1);
+  --spring-bouncy: linear(0, 0.0076 1.1%, 0.0302 2.3%, 0.0686 3.5%, 0.1253 4.9%, 0.2481 7.3%, 0.5311 12.3%, 0.6516 14.6%, 0.7644 17%, 0.855 19.1%, 0.9313 21.4%, 0.9912 23.6%, 1.0372 26%, 1.0692 28.4%, 1.0831 30.1%, 1.0917 32%, 1.0924 36.1%, 1.0792 39.9%, 1.016 52.6%, 1.0015 57.5%, 0.9935 62.5%, 0.9912 69.8%, 1);
+} }</pre></details>
+<details><summary><b>7C</b>Dialog and popover entry/exit<small>Works for <code>&lt;dialog&gt;</code> and <code>[popover]</code>.</small></summary><pre>.palette {
+  opacity: 0; scale: 0.97; translate: 0 -8px;                 /* closed and exit state */
+  transition: opacity var(--dur-2) var(--ease-out), scale var(--dur-2) var(--ease-out), translate var(--dur-2) var(--ease-out),
+              overlay var(--dur-2) allow-discrete, display var(--dur-2) allow-discrete;
+}
+.palette:is([open], :popover-open) { opacity: 1; scale: 1; translate: 0; }
+@starting-style { .palette:is([open], :popover-open) { opacity: 0; scale: 0.97; translate: 0 -8px; } } /* must follow the open rule */
+.palette::backdrop { background: oklch(0 0 0 / 0); transition: background-color var(--dur-2), overlay var(--dur-2) allow-discrete, display var(--dur-2) allow-discrete; }
+.palette[open]::backdrop { background: oklch(0 0 0 / 0.32); }
+@starting-style { .palette[open]::backdrop { background: oklch(0 0 0 / 0); } }
+@supports not (overlay: auto) { .palette:not([open], :popover-open) { transition: none; } } /* Safari, Firefox: instant close */
+@media (prefers-reduced-motion: reduce) { .palette { scale: 1; translate: 0; } }</pre><pre>dialog.addEventListener(&#x27;click&#x27;, e =&gt; { if (e.target === dialog) dialog.close(); }); // light dismiss where closedby is missing</pre></details>
+<details><summary><b>7D</b>View transition helper<small></small></summary><pre>export function viewTransition(update, types = []) {
+  const reduced = matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
+  if (!document.startViewTransition || reduced) {
+    const done = Promise.resolve(update());
+    return { ready: done, finished: done, updateCallbackDone: done, skipTransition() {} };
+  }
+  try { return document.startViewTransition({ update, types }); }  // typed form
+  catch { return document.startViewTransition(update); }           // older callback-only form
+}</pre><pre>.main-pane { view-transition-name: main; }          /* only the pane animates */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(main) { animation: vt-out 120ms var(--ease-out) both; }
+  ::view-transition-new(main) { animation: vt-in 220ms var(--ease-out) 40ms both; }
+}
+::view-transition { pointer-events: none; }         /* keep the page clickable */
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 6px; } }</pre></details>
+<details><summary><b>7E</b>Toast stack<small>Markup is <code>&lt;ol class="toasts" aria-live="polite"&gt;&lt;/ol&gt;</code>.</small></summary><pre>.toasts { position: fixed; right: 24px; bottom: 24px; z-index: 60; width: min(356px, 100vw - 32px); display: grid; margin: 0; padding: 0; list-style: none; }
+.toast {
+  grid-area: 1 / 1; align-self: end; position: relative; box-sizing: border-box; overflow: clip;
+  height: var(--front-h, auto); padding: 14px 16px; border-radius: var(--r-3);
+  background: var(--bg-overlay); color: var(--text-1); font: var(--t-md); box-shadow: var(--shadow-2);
+  transform-origin: 50% 100%;
+  translate: 0 calc(var(--i) * -14px); scale: calc(1 - var(--i) * 0.05);   /* collapsed: peek and shrink */
+  transition: translate var(--dur-spring) var(--spring), scale var(--dur-spring) var(--spring), opacity var(--dur-3) var(--ease-out), height var(--dur-3) var(--ease-out);
+}
+.toast::after { content: &quot;&quot;; position: absolute; inset: 100% 0 auto; height: 15px; }  /* bridges the gap so hover holds */
+.toast &gt; * { transition: opacity var(--dur-2); }
+.toast:not([data-front]) &gt; * { opacity: 0; }
+.toast[data-hidden] { opacity: 0; pointer-events: none; }
+.toasts:is(:hover, :focus-within) .toast { translate: 0 calc(var(--offset) * -1); scale: 1; height: var(--h); opacity: 1; pointer-events: auto; overflow: visible; }
+.toasts:is(:hover, :focus-within) .toast &gt; * { opacity: 1; }
+@starting-style { .toast { translate: 0 100%; opacity: 0; } }
+.toasts .toast[data-out] { translate: 0 40%; opacity: 0; pointer-events: none; transition-duration: 200ms; transition-timing-function: var(--ease-out); }
+@media (max-width: 600px) { .toasts { left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: auto; } }
+@media (prefers-reduced-motion: reduce) { .toast { transition: opacity var(--dur-1); } }</pre><pre>const GAP = 14, MAX_VISIBLE = 3, LIFE = 4000;
+const list = document.querySelector(&#x27;.toasts&#x27;);
+let pausedAt = 0;
+
+function layout() {
+  let offset = 0;
+  [...list.children].filter(t =&gt; !(&#x27;out&#x27; in t.dataset)).reverse().forEach((t, i) =&gt; {
+    t.style.setProperty(&#x27;--i&#x27;, i);
+    t.style.setProperty(&#x27;--offset&#x27;, `${offset}px`);
+    t.toggleAttribute(&#x27;data-front&#x27;, i === 0);
+    t.toggleAttribute(&#x27;data-hidden&#x27;, i &gt;= MAX_VISIBLE);
+    if (i === 0) list.style.setProperty(&#x27;--front-h&#x27;, `${t.h}px`);
+    offset += t.h + GAP;
+  });
+}
+export function dismiss(t) {
+  if (&#x27;out&#x27; in t.dataset) return;
+  t.dataset.out = &#x27;&#x27;;
+  layout();
+  Promise.allSettled(t.getAnimations().map(a =&gt; a.finished)).then(() =&gt; t.remove());
+}
+export function toast(message, { life = LIFE } = {}) {
+  const t = document.createElement(&#x27;li&#x27;);
+  t.className = &#x27;toast&#x27;;
+  t.append(Object.assign(document.createElement(&#x27;span&#x27;), { textContent: message }));
+  t.style.height = &#x27;auto&#x27;;
+  list.append(t);
+  t.h = t.offsetHeight;                 // natural height, measured once
+  t.style.height = &#x27;&#x27;;
+  t.style.setProperty(&#x27;--h&#x27;, `${t.h}px`);
+  t.expires = Date.now() + life;
+  layout();
+  return t;
+}
+const pause = () =&gt; { pausedAt ||= Date.now(); };
+const resume = () =&gt; {
+  if (!pausedAt || list.matches(&#x27;:hover, :focus-within&#x27;) || document.hidden) return;
+  for (const t of list.children) t.expires += Date.now() - pausedAt;
+  pausedAt = 0;
+};
+list.addEventListener(&#x27;pointerenter&#x27;, pause);
+list.addEventListener(&#x27;pointerleave&#x27;, resume);
+list.addEventListener(&#x27;focusin&#x27;, pause);
+list.addEventListener(&#x27;focusout&#x27;, () =&gt; setTimeout(resume));
+document.addEventListener(&#x27;visibilitychange&#x27;, () =&gt; (document.hidden ? pause() : resume()));
+setInterval(() =&gt; { if (!pausedAt) for (const t of [...list.children]) if (Date.now() &gt; t.expires) dismiss(t); }, 250);</pre></details>
+<details><summary><b>7F</b>Palette fuzzy scorer<small>Checked in Node against sample commands. 0 means no match; sort descending; take the max over title and aliases.</small></summary><pre>export function fuzzy(query, text) {
+  const q = query.toLowerCase().replace(/\s+/g, &#x27;&#x27;), t = text.toLowerCase();
+  let score = 0, from = 0, streak = 0;
+  for (const ch of q) {
+    const at = t.indexOf(ch, from);
+    if (at &lt; 0) return 0;
+    streak = at === from &amp;&amp; from &gt; 0 ? streak + 1 : 0;
+    const boundary = at === 0 || /[\s\-_\/]/.test(t[at - 1]);
+    score += 1 + streak * 2 + (boundary ? 4 : 0) - Math.min(at - from, 4) * 0.25;
+    from = at + 1;
+  }
+  return Math.max(score, 0.01);
+}</pre></details></div>
+    <div class="spec sources"><h3>Product and design systems</h3><ul><li><a href="https://linear.app/now/how-we-redesigned-the-linear-ui">https://linear.app/now/how-we-redesigned-the-linear-ui</a></li><li><a href="https://linear.app/now/behind-the-latest-design-refresh">https://linear.app/now/behind-the-latest-design-refresh</a></li><li><a href="https://linear.app/changelog/2026-03-12-ui-refresh">https://linear.app/changelog/2026-03-12-ui-refresh</a></li><li><a href="https://linear.app/now/linear-liquid-glass">https://linear.app/now/linear-liquid-glass</a></li><li><a href="https://vercel.com/design/guidelines">https://vercel.com/design/guidelines</a></li><li><a href="https://vercel.com/geist">https://vercel.com/geist</a></li><li><a href="https://ui.shadcn.com/docs/components/sidebar">https://ui.shadcn.com/docs/components/sidebar</a></li><li><a href="https://blog.superhuman.com/how-to-build-a-remarkable-command-palette/">https://blog.superhuman.com/how-to-build-a-remarkable-command-palette/</a></li></ul>
+<h3>Toasts, drawers, animation craft</h3><ul><li><a href="https://emilkowal.ski/ui/building-a-toast-component">https://emilkowal.ski/ui/building-a-toast-component</a></li><li><a href="https://github.com/emilkowalski/sonner">https://github.com/emilkowalski/sonner</a> (src/index.tsx, src/styles.css)</li><li><a href="https://github.com/emilkowalski/vaul">https://github.com/emilkowalski/vaul</a> (src/style.css)</li><li><a href="https://emilkowal.ski/ui/7-practical-animation-tips">https://emilkowal.ski/ui/7-practical-animation-tips</a></li><li><a href="https://emilkowal.ski/ui/good-vs-great-animations">https://emilkowal.ski/ui/good-vs-great-animations</a></li></ul>
+<h3>CSS techniques</h3><ul><li><a href="https://joshwcomeau.com/animation/linear-timing-function">https://joshwcomeau.com/animation/linear-timing-function</a></li><li><a href="https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/physics-based-easing">https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/physics-based-easing</a></li><li><a href="https://www.joshwcomeau.com/css/designing-shadows/">https://www.joshwcomeau.com/css/designing-shadows/</a></li><li><a href="https://www.joshwcomeau.com/css/backdrop-filter/">https://www.joshwcomeau.com/css/backdrop-filter/</a></li><li><a href="https://evilmartians.com/chronicles/oklch-in-css-why-quit-rgb-hsl">https://evilmartians.com/chronicles/oklch-in-css-why-quit-rgb-hsl</a></li><li><a href="https://web.dev/articles/light-dark">https://web.dev/articles/light-dark</a></li><li><a href="https://github.com/system-fonts/modern-font-stacks">https://github.com/system-fonts/modern-font-stacks</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style">https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog">https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog</a></li><li><a href="https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/animate-to-from-top-layer">https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/animate-to-from-top-layer</a></li><li><a href="https://developer.chrome.com/docs/web-platform/view-transitions/same-document">https://developer.chrome.com/docs/web-platform/view-transitions/same-document</a></li><li><a href="https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/anchor-positioning-tab-underline">https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/anchor-positioning-tab-underline</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/interpolate-size">https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/interpolate-size</a></li></ul>
+<h3>Browser support</h3><ul><li><a href="https://web-platform-dx.github.io/web-features-explorer/features/">https://web-platform-dx.github.io/web-features-explorer/features/</a> (pages: interpolate-size, anchor-positioning, scroll-driven-animations, view-transitions, light-dark, text-wrap-pretty, text-wrap-balance, starting-style, linear-easing, popover, dialog-closedby, overlay, relative-color, backdrop-filter)</li><li><a href="https://web.dev/blog/web-platform-01-2026">https://web.dev/blog/web-platform-01-2026</a></li><li><a href="https://web.dev/baseline/2026.md.txt">https://web.dev/baseline/2026.md.txt</a></li><li><a href="https://web.dev/blog/baseline-entry-animations">https://web.dev/blog/baseline-entry-animations</a></li></ul>
+<h3>Cards and empty states (common practice from vendor blogs, not standards)</h3><ul><li><a href="https://www.saasframe.io/blog/saas-integration-ux-examples">https://www.saasframe.io/blog/saas-integration-ux-examples</a></li><li><a href="https://www.shadcnblocks.com/block/settings-integrations3a">https://www.shadcnblocks.com/block/settings-integrations3a</a></li><li><a href="https://www.sap.com/design-system/fiori-design-web/v1-136/foundations/best-practices/global-patterns/designing-for-empty-states">https://www.sap.com/design-system/fiori-design-web/v1-136/foundations/best-practices/global-patterns/designing-for-empty-states</a></li><li><a href="https://www.canva.dev/docs/apps/design-guidelines/empty-states">https://www.canva.dev/docs/apps/design-guidelines/empty-states</a></li></ul></div>
+  </div>
+</section>
+
+</main>
+
+<ol class="toasts" id="toasts" aria-live="polite"></ol>
+
+<dialog class="palette" id="palette" aria-label="Command palette">
+  <input class="palette__in" id="palette-in" type="text" placeholder="Search or jump to…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palette-list">
+  <ul class="palette__list" id="palette-list" role="listbox"></ul>
+  <div class="palette__foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+</dialog>
+
+<script src="walkthrough.js"></script>
+</body>
+</html>

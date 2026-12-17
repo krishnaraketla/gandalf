@@ -51,7 +51,7 @@ async def sign_in(card: Thread, desk: dict, strongbox, usher) -> None:
     house, at = strongbox.house, urlsplit(ends[0]).netloc
     known = {name: kept for name in CLIENT if (kept := house.get(at, name))}
     wanted, problem = ({} if known or desk.get("registration_endpoint") else OWN), ""
-    if wanted and house is not strongbox:
+    if wanted and not getattr(strongbox, "may_install", house is strongbox):
         raise GaveUp(f"this Gandalf has no client for {at} yet; whoever runs it sets that up first")
     while (typed := await usher.details(card.name, wanted, problem)) is not None:
         try:
