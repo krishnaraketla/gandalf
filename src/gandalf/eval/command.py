@@ -28,7 +28,7 @@ def show(*, open_dashboard: bool = False) -> None:
     typer.echo(f"Dashboard shell: {path}")
     if open_dashboard:
         typer.echo(f"Serving live ledger at http://127.0.0.1:{DASH_PORT}/  (Ctrl-C to stop)")
-        dashboard.serve(LEDGER, REPORT.parent, port=DASH_PORT, open_browser=True, block=True)
+        dashboard.serve(LEDGER, REPORT.parent, port=DASH_PORT, open_browser=True, block=True, runs_dir=RUNS)
     else:
         typer.echo(f"Open live view: gandalf eval report --open  →  http://127.0.0.1:{DASH_PORT}/")
 

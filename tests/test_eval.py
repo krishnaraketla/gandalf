@@ -131,8 +131,9 @@ def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
     assert "data-failures=" in page and "data-tasks=" in page
     assert "failures_pass1" in page and "renderFailures" in page and "renderTasks" in page
     assert "applies to family chart, failures, and the task grid" in page
+    assert "data-inspect-run" in page and "/api/inspect.json" in page and "wireInspect" in page
     # Live JSON endpoint reads the ledger on each request — not a baked snapshot
-    server = dashboard.serve(path, tmp_path, port=18765, open_browser=False, block=False)
+    server = dashboard.serve(path, tmp_path, port=18765, open_browser=False, block=False, runs_dir=tmp_path / "runs")
     try:
         with urllib.request.urlopen("http://127.0.0.1:18765/api/report.json") as resp:
             payload = json.loads(resp.read())
@@ -242,6 +243,56 @@ def test_eval_help_lists_the_sweep():
     assert result.exit_code == 0
     assert "sweep" in result.stdout and "finalists" in result.stdout
     assert "report" in result.stdout
+
+
+def test_eval_strongbox_copies_house_web_keys(monkeypatch):
+    from gandalf.eval.runner import eval_strongbox
+    from gandalf.strongbox import MemoryStrongbox
+
+    house = MemoryStrongbox()
+    house.put("web", "tavily_key", "tvly-test")
+    house.put("hevy", "api-key", "should-not-copy")
+
+    class Fake:
+        def __init__(self):
+            self.house = house
+
+    monkeypatch.setattr("gandalf.eval.runner.Strongbox", Fake)
+    box = eval_strongbox()
+    assert box.house.get("web", "tavily_key") == "tvly-test"
+    assert box.get("web", "tavily_key") is None
+    assert box.house.get("hevy", "api-key") is None
+    assert box.get("hevy", "api-key") is None
+
+
+def test_inspect_task_reads_casting_and_workspace(tmp_path):
+    import json
+
+    from gandalf.eval import dashboard
+
+    run_id = "full-paste-openai-test"
+    home = tmp_path / "runs" / run_id / "0-mail-summarize"
+    home.mkdir(parents=True)
+    (home / "workspace").mkdir()
+    (home / "workspace" / "note.txt").write_text("hi")
+    (home / "record.jsonl").write_text(
+        json.dumps({
+            "event": "casting", "request": "Read my inbox.",
+            "wove": ["mailbox.list_messages"], "answer": "Two messages.",
+        }) + "\n"
+    )
+    path = tmp_path / "ledger.db"
+    ledger.add(path, trial_row("mail.summarize", "mail", 300, run_id=run_id, trial=0,
+                               status="pass", passed=1, checklist=1.0))
+    found = dashboard.inspect_task(tmp_path / "runs", path, run_id, "mail.summarize")
+    assert found["task"] == "mail.summarize"
+    assert len(found["trials"]) == 1
+    trial = found["trials"][0]
+    assert trial["answer"] == "Two messages."
+    assert trial["wove"] == ["mailbox.list_messages"]
+    assert trial["request"] == "Read my inbox."
+    assert trial["files"] == ["note.txt"]
+    assert trial["missing"] is False
 
 
 class Bill:

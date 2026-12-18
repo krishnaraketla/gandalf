@@ -4,6 +4,7 @@ from openai import AsyncOpenAI
 
 from .. import watch
 from ..errors import MindFailed
+from .cache import gemini_messages
 
 
 class GeminiMind:
@@ -17,10 +18,11 @@ class GeminiMind:
         self.client = AsyncOpenAI(api_key=os.environ.get("GEMINI_API_KEY"), base_url=self.BASE_URL)
 
     async def ask(self, system: str, prompt: str, shape):
+        # system role → systemInstruction; Gemini includes it in the implicitly cached prefix.
         with watch.model_call("gcp.gemini", self.model) as answered:
             reply = await self.client.chat.completions.parse(
                 model=self.model,
-                messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                messages=gemini_messages(self.model, system, prompt),
                 response_format=shape,  # the reply is constrained to this schema by the API itself
             )
             choice = reply.choices[0]

@@ -24,7 +24,7 @@ from ..agent.threads import open_threads
 from ..gate import Doorkeeper, FixedGate
 from ..home import Home
 from ..minds.scripted import ScriptedMind
-from ..strongbox import MemoryStrongbox
+from ..strongbox import HOUSE_KEYS, MemoryStrongbox, Strongbox
 from .. import watch
 from ..watch.stamp import facts
 from . import ledger
@@ -35,6 +35,19 @@ from tests.fixture.mailbox.server import build as mailbox
 
 CEILING = 5.0
 APPS = {"mailbox": mailbox, "calendar": calendar, "contacts": contacts}
+
+
+def eval_strongbox() -> MemoryStrongbox:
+    """One trial's vault. Empty except for house web-search keys from this install's keychain."""
+    box = MemoryStrongbox()
+    try:
+        house = Strongbox().house
+    except Exception:
+        return box
+    for app, name in HOUSE_KEYS:
+        if value := house.get(app, name):
+            box.house.put(app, name, value)
+    return box
 
 
 def wire(move: dict) -> str:
@@ -60,7 +73,7 @@ async def sweep(root, ledger_path, tasks: list[Task], *, provider: str, model: s
                 if can_stop and spent >= ceiling:
                     ledger.add(ledger_path, blank(run_id, task, trial, provider, model, harness, "not_run"))
                     continue
-                home = Home(root / run_id / f"{trial}-{task.id.replace('.', '-')}", MemoryStrongbox())
+                home = Home(root / run_id / f"{trial}-{task.id.replace('.', '-')}", eval_strongbox())
                 row = await one(task, home, trial, run_id, provider, model, harness, mind_for, scripted)
                 ledger.add(ledger_path, row)
                 if row["dollars"] is None:

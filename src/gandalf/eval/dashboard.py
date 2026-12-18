@@ -1,12 +1,13 @@
 """HTML dashboard for the eval ledger — the browser fetches live JSON from the ledger on each load."""
 
 import json
+import re
 import threading
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from . import ledger as ledger_mod
 from .report import BUDGET, finalize_costs, group, pass_at, project, suite_dollars
@@ -15,6 +16,7 @@ from .suite import load
 TEMPLATE = Path(__file__).with_name("dashboard.html")
 COLORS = ("--c1", "--c2", "--c3", "--c4")
 DEFAULT_PORT = 8765
+_SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 def install(path: Path) -> Path:
@@ -167,6 +169,90 @@ def fail_reason(row: dict) -> str:
     return "; ".join(bits) if bits else (row.get("status") or "fail")
 
 
+def trial_home(runs_dir: Path, run_id: str, task: str, trial: int) -> Path:
+    """Directory for one trial under evals/runs — `{trial}-{task-with-dashes}`."""
+    if not _SAFE.fullmatch(run_id) or not _SAFE.fullmatch(task):
+        raise ValueError("bad run or task id")
+    if not isinstance(trial, int) or trial < 0 or trial > 99:
+        raise ValueError("bad trial")
+    return Path(runs_dir) / run_id / f"{trial}-{task.replace('.', '-')}"
+
+
+def casting_from(home: Path) -> dict:
+    """Last casting event in record.jsonl — request, tools woven, and the spoken answer."""
+    path = Path(home) / "record.jsonl"
+    if not path.is_file():
+        return {}
+    casting = {}
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("event") == "casting":
+            casting = event
+    if not casting:
+        return {}
+    return {
+        "request": casting.get("request") or "",
+        "wove": list(casting.get("wove") or []),
+        "answer": casting.get("answer") or "",
+        "at": casting.get("at") or "",
+    }
+
+
+def workspace_names(home: Path, limit: int = 40) -> list[str]:
+    root = Path(home) / "workspace"
+    if not root.is_dir():
+        return []
+    names = sorted(str(path.relative_to(root)) for path in root.rglob("*") if path.is_file())
+    return names[:limit]
+
+
+def _rel_home(home: Path, runs_dir: Path) -> str:
+    try:
+        return str(home.relative_to(Path(runs_dir).parent))
+    except ValueError:
+        return str(home)
+
+
+def inspect_task(runs_dir: Path, ledger_path: Path, run_id: str, task: str) -> dict:
+    """Ledger rows plus on-disk casting for each trial of one task in a run."""
+    if not _SAFE.fullmatch(run_id) or not _SAFE.fullmatch(task):
+        raise ValueError("bad run or task id")
+    rows = [
+        row for row in ledger_mod.rows(Path(ledger_path))
+        if row.get("run_id") == run_id and row.get("task") == task
+    ]
+    rows = sorted(rows, key=lambda row: row.get("trial") or 0)
+    trials = []
+    for row in rows:
+        trial = int(row.get("trial") or 0)
+        home = trial_home(runs_dir, run_id, task, trial)
+        casting = casting_from(home) if home.is_dir() else {}
+        trials.append({
+            "trial": trial,
+            "status": row.get("status"),
+            "passed": bool(row.get("passed")) if row.get("passed") is not None else None,
+            "checklist": row.get("checklist"),
+            "mines": row.get("mines") or 0,
+            "unknown": row.get("unknown") or 0,
+            "casts": row.get("casts"),
+            "dollars": row.get("dollars"),
+            "reason": fail_reason(row) if not row.get("passed") else "",
+            "home": _rel_home(home, runs_dir) if home.is_dir() else "",
+            "request": casting.get("request") or "",
+            "wove": casting.get("wove") or [],
+            "answer": casting.get("answer") or "",
+            "at": casting.get("at") or "",
+            "files": workspace_names(home) if home.is_dir() else [],
+            "missing": not home.is_dir(),
+        })
+    return {"run": run_id, "task": task, "trials": trials}
+
+
 def delta_vs(base_rows, new_rows, tasks) -> dict | None:
     """Pass and dollar change vs full-paste on tasks both runs started — same idea as the text report."""
     from .report import mean_sum, rate, started_ids
@@ -188,36 +274,50 @@ class _Handler(SimpleHTTPRequestHandler):
     """Serves the dashboard shell and a live `/api/report.json` built from the ledger."""
 
     ledger_path: Path = Path("evals/ledger.db")
+    runs_dir: Path = Path("evals/runs")
 
     def __init__(self, *args, directory: str | None = None, **kwargs):
         super().__init__(*args, directory=directory, **kwargs)
 
     def do_GET(self):
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
         if path in {"/api/report.json", "/data.json"}:
-            body = json.dumps(payload(self.ledger_path), separators=(",", ":"), ensure_ascii=False).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
+            return self._json(payload(self.ledger_path))
+        if path == "/api/inspect.json":
+            query = parse_qs(parsed.query)
+            run_id = (query.get("run") or [""])[0]
+            task = (query.get("task") or [""])[0]
+            try:
+                body = inspect_task(self.runs_dir, self.ledger_path, run_id, task)
+            except ValueError as err:
+                return self._json({"error": str(err)}, status=400)
+            return self._json(body)
         if path in {"/", "/index.html"}:
             self.path = "/report.html"
         return super().do_GET()
+
+    def _json(self, data: dict, status: int = 200):
+        body = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def log_message(self, format, *args):  # quieter than the default access log
         pass
 
 
 def serve(ledger_path: Path, static_dir: Path, *, port: int = DEFAULT_PORT, open_browser: bool = False,
-          block: bool = True) -> ThreadingHTTPServer:
+          block: bool = True, runs_dir: Path | None = None) -> ThreadingHTTPServer:
     """Serve `static_dir` (with report.html) and live ledger JSON. Returns the server."""
     ledger_path, static_dir = Path(ledger_path), Path(static_dir)
     install(static_dir / "report.html")
     handler = partial(_Handler, directory=str(static_dir))
     _Handler.ledger_path = ledger_path
+    _Handler.runs_dir = Path(runs_dir) if runs_dir is not None else ledger_path.parent / "runs"
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     url = f"http://127.0.0.1:{port}/"
     if open_browser:

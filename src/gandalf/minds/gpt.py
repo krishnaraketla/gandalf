@@ -2,6 +2,7 @@ from openai import AsyncOpenAI
 
 from .. import watch
 from ..errors import MindFailed
+from .cache import openai_messages
 
 
 class GptMind:
@@ -11,10 +12,12 @@ class GptMind:
         self.model, self.client = model, AsyncOpenAI()
 
     async def ask(self, system: str, prompt: str, shape):
+        # GPT-6.2+ never caches top-level `instructions` — the table routes those to a developer message.
+        routed = openai_messages(self.model, system, prompt)
         with watch.model_call("openai", self.model) as answered:
             reply = await self.client.responses.parse(
-                model=self.model, instructions=system, input=prompt,
-                text_format=shape,  # the reply is constrained to this schema by the API itself
+                model=self.model, text_format=shape,  # shape constrained by the API itself
+                **routed,
             )
             answered(reply.usage, reply.model, reply.status)
             if reply.output_parsed is None:

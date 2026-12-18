@@ -2,6 +2,7 @@ from anthropic import AsyncAnthropic
 
 from .. import watch
 from ..errors import MindFailed
+from .cache import claude_system
 
 
 class ClaudeMind:
@@ -11,11 +12,12 @@ class ClaudeMind:
         self.model, self.client = model, AsyncAnthropic()
 
     async def ask(self, system: str, prompt: str, shape):
+        # Claude caches tools → system → messages only when cache_control marks the static prefix.
         with watch.model_call("anthropic", self.model) as answered:
             reply = await self.client.beta.messages.parse(
                 model=self.model,
                 max_tokens=16000,
-                system=system,
+                system=claude_system(self.model, system),
                 messages=[{"role": "user", "content": prompt}],
                 output_format=shape,  # the reply is constrained to this schema by the API itself
                 output_config={"effort": "high"},

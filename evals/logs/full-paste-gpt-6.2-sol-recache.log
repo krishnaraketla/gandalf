@@ -1,0 +1,49 @@
+[12/17/26 16:43:37] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.483021   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.934773   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/17/26 16:43:39] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+[12/17/26 16:43:40] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.418222   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.794126   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/17/26 16:43:42] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+[12/17/26 16:43:43] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.406115   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.830758   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/17/26 16:43:45] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+[12/17/26 16:43:46] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.393100   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 429 Too Many Requests"                   
+                    INFO     Retrying request in 0.807428   _base_client.py:2124
+                             seconds (retry 2 of 2)                             

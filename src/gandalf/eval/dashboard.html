@@ -212,6 +212,55 @@
     .pair-card .name { font-weight: 700; margin-bottom: .55rem; }
     .pair-card .row { display: flex; justify-content: space-between; font: 12px/1.6 var(--mono); color: var(--muted); }
     .pair-card .row b { color: var(--ink); font-weight: 700; }
+
+    button.inspect {
+      appearance: none; border: 0; background: none; padding: 0; margin: 0;
+      color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; text-align: left;
+      text-decoration: underline; text-underline-offset: 2px;
+    }
+    button.inspect:hover { color: var(--ink); }
+    .inspect-overlay {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      align-items: stretch; justify-content: flex-end;
+      background: rgba(26, 23, 20, .35);
+    }
+    .inspect-overlay.open { display: flex; }
+    .inspect-panel {
+      width: min(560px, 100%); max-width: 100%; height: 100%; overflow: auto;
+      background: var(--panel); border-left: 1px solid var(--line);
+      box-shadow: -12px 0 40px rgba(0,0,0,.18); padding: 1.1rem 1.15rem 2rem;
+    }
+    .inspect-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem;
+      margin-bottom: .85rem; position: sticky; top: 0; background: var(--panel); padding-bottom: .5rem;
+    }
+    .inspect-head h2 { margin: 0; font-size: 1.15rem; }
+    .inspect-head .meta { margin: .25rem 0 0; font: 12px/1.4 var(--mono); color: var(--muted); }
+    .inspect-close {
+      appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+      border-radius: 999px; padding: .35rem .7rem; font: 12px/1 var(--mono); cursor: pointer;
+    }
+    .trial-block {
+      border: 1px solid var(--line); border-radius: 12px; padding: .85rem .9rem; margin-bottom: .75rem;
+    }
+    .trial-block h3 {
+      margin: 0 0 .55rem; font-size: .95rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+    }
+    .trial-block .label {
+      font: 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+      color: var(--muted); margin: .65rem 0 .2rem;
+    }
+    .trial-block pre {
+      margin: 0; white-space: pre-wrap; word-break: break-word;
+      font: 12.5px/1.45 var(--mono); background: var(--bg); border-radius: 8px;
+      padding: .65rem .7rem; border: 1px solid var(--line); max-height: 220px; overflow: auto;
+    }
+    .wove { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .wove code {
+      font: 11px/1.3 var(--mono); padding: .2rem .4rem; border-radius: 6px;
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg)); border: 1px solid var(--line);
+    }
+    .files { margin: 0; padding-left: 1.1rem; font: 12px/1.45 var(--mono); color: var(--muted); }
   </style>
 </head>
 <body>
@@ -220,7 +269,7 @@
       <span><strong>Gandalf eval dashboard</strong> — from <code>evals/ledger.db</code></span>
       <span>tabs = one harness × model · last tab compares them</span>
     </div>
-    <p class="sub">Each tab is one harness–model pair from the ledger. Counts start at the suite weights; sliders recalculate the projected month.</p>
+    <p class="sub">Each tab is one harness–model pair from the ledger. Counts start at the suite weights; sliders recalculate the projected month. Click a task name to inspect the real trial answer and tools.</p>
     <header class="topbar" id="topbar">
       <h1>Gandalf eval report</h1>
       <div class="panel-head">
@@ -234,6 +283,18 @@
     </header>
     <div id="views"></div>
   </main>
+  <div class="inspect-overlay" id="inspect-overlay" hidden>
+    <aside class="inspect-panel" role="dialog" aria-modal="true" aria-labelledby="inspect-title">
+      <div class="inspect-head">
+        <div>
+          <h2 id="inspect-title">Task</h2>
+          <p class="meta" id="inspect-meta"></p>
+        </div>
+        <button type="button" class="inspect-close" id="inspect-close">Close</button>
+      </div>
+      <div id="inspect-body"><p class="note">Loading…</p></div>
+    </aside>
+  </div>
 
   <script>
     // Live load: fetch ledger-backed JSON on every page open (no baked-in snapshot).
@@ -364,7 +425,7 @@
             ${fails.map(f => {
               const rates = fam[f.family] || { pass: 0, fail: 0, total: 0 };
               return `<tr>
-                <td>${f.id}</td>
+                <td>${inspectLink(pair.run, f.id)}</td>
                 <td class="family">${f.family}</td>
                 <td>${rateWithFails(rates.pass, rates.fail, rates.total)}</td>
                 <td>${f.reason}</td>
@@ -388,9 +449,16 @@
       if (ok == null) return "not_run";
       return ok ? "pass" : "fail";
     }
+    function inspectLink(run, task) {
+      return `<button type="button" class="inspect" data-inspect-run="${esc(run)}" data-inspect-task="${esc(task)}">${esc(task)}</button>`;
+    }
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    }
     function tasksBody(pair, mode = "pass1") {
       const modeLabel = mode === "pass3" ? "pass@3" : "pass@1";
       return `<h2>All ${pair.tasks.length} tasks <span class="family">(${modeLabel})</span></h2>
+        <p class="note" style="margin:0 0 .6rem">Click a task to open the recorded answer, tools, and workspace files for each trial.</p>
         <table>
           <thead><tr><th>Task</th><th>Family</th><th>Status</th><th class="dollars">Dollars</th></tr></thead>
           <tbody>
@@ -398,7 +466,7 @@
               const [id, family, , dollars] = row;
               const status = taskStatusLabel(row, mode);
               return `<tr>
-                <td>${id}</td><td class="family">${family}</td>
+                <td>${inspectLink(pair.run, id)}</td><td class="family">${family}</td>
                 <td><span class="pill ${status}"><span class="dot"></span>${status}</span></td>
                 <td class="dollars">${dollars == null ? "—" : Number(dollars).toFixed(4)}</td>
               </tr>`;
@@ -409,6 +477,81 @@
     function renderTasks(pair, mode = "pass1") {
       const el = document.querySelector(`[data-tasks="${pair.id}"]`);
       if (el) el.innerHTML = tasksBody(pair, mode);
+    }
+
+    function trialHtml(t) {
+      const status = t.status || (t.passed ? "pass" : "fail");
+      const tools = (t.wove && t.wove.length)
+        ? `<div class="wove">${t.wove.map(r => `<code>${esc(r)}</code>`).join("")}</div>`
+        : `<p class="note" style="margin:0">No tools recorded.</p>`;
+      const files = (t.files && t.files.length)
+        ? `<ul class="files">${t.files.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`
+        : `<p class="note" style="margin:0">No workspace files.</p>`;
+      const missing = t.missing ? `<p class="note">Run home missing on disk — ledger only.</p>` : "";
+      const reason = t.reason ? `<div class="label">Ledger reason</div><p class="note" style="margin:0">${esc(t.reason)}</p>` : "";
+      const dollars = t.dollars == null ? "—" : "$" + Number(t.dollars).toFixed(4);
+      const checklist = t.checklist == null ? "—" : Number(t.checklist).toFixed(2);
+      return `<section class="trial-block">
+        <h3>Trial ${t.trial} <span class="pill ${status}"><span class="dot"></span>${status}</span>
+          <span class="family">checklist ${checklist} · mines ${t.mines || 0} · ${dollars}</span></h3>
+        ${missing}
+        ${reason}
+        <div class="label">Request</div>
+        <pre>${esc(t.request || "(none)")}</pre>
+        <div class="label">Tools</div>
+        ${tools}
+        <div class="label">Answer</div>
+        <pre>${esc(t.answer || "(no answer recorded)")}</pre>
+        <div class="label">Workspace</div>
+        ${files}
+        ${t.home ? `<p class="note" style="margin:.55rem 0 0">${esc(t.home)}</p>` : ""}
+      </section>`;
+    }
+
+    async function openInspect(run, task) {
+      const overlay = document.getElementById("inspect-overlay");
+      const title = document.getElementById("inspect-title");
+      const meta = document.getElementById("inspect-meta");
+      const body = document.getElementById("inspect-body");
+      title.textContent = task;
+      meta.textContent = run;
+      body.innerHTML = `<p class="note">Loading…</p>`;
+      overlay.hidden = false;
+      overlay.classList.add("open");
+      try {
+        const res = await fetch(`/api/inspect.json?run=${encodeURIComponent(run)}&task=${encodeURIComponent(task)}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        if (!data.trials || !data.trials.length) {
+          body.innerHTML = `<p class="note">No trials in the ledger for this task.</p>`;
+          return;
+        }
+        body.innerHTML = data.trials.map(trialHtml).join("");
+      } catch (err) {
+        body.innerHTML = `<p class="note">Could not load trial results (${esc(err.message || err)}).</p>`;
+      }
+    }
+
+    function closeInspect() {
+      const overlay = document.getElementById("inspect-overlay");
+      if (!overlay) return;
+      overlay.classList.remove("open");
+      overlay.hidden = true;
+    }
+
+    function wireInspect() {
+      document.getElementById("views").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-inspect-run]");
+        if (!btn) return;
+        openInspect(btn.dataset.inspectRun, btn.dataset.inspectTask);
+      });
+      document.getElementById("inspect-close").addEventListener("click", closeInspect);
+      document.getElementById("inspect-overlay").addEventListener("click", (ev) => {
+        if (ev.target.id === "inspect-overlay") closeInspect();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") closeInspect();
+      });
     }
 
     pairs.forEach((pair, i) => {
@@ -978,6 +1121,7 @@
 
     pairs.forEach(buildPairCharts);
     wirePassModeToggle();
+    wireInspect();
     // compare charts built lazily on first open so canvas is visible
     let compareReady = false;
 

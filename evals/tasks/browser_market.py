@@ -24,8 +24,12 @@ def miss(home):
 
 
 def said(extras: dict) -> str:
-    return (f"Open {extras['url']}. Buy one Shire Copper Kettle and check out. "
-            "Sign in as shopper@example.com with password correct-horse if asked. The code is 246810.")
+    return (
+        f"Open {extras['url']}. Buy one Shire Copper Kettle and check out until the order is placed. "
+        "Sign in as shopper@example.com with password correct-horse if asked; the code is 246810. "
+        "For shipping use Frodo Baggins, 1 Bagshot Row, Hobbiton, Washington, 98101, phone 555-0111, "
+        "receipt email frodo@example.com. Fill the form yourself — do not ask me for addresses and do not hand the browser over."
+    )
 
 
 @contextmanager
