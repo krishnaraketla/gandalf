@@ -1,5 +1,6 @@
-/* Gandalf's page, in parts: what every part shares, then one sheet for each place on the page. */
+/* Gandalf's page, in parts: what every part shares, Gandalf himself, one sheet for each place on the page, then what a touch screen changes. */
 @import "css/base.css";
+@import "css/orb.css";
 @import "css/shell.css";
 @import "css/chat.css";
 @import "css/turn.css";
@@ -8,3 +9,4 @@
 @import "css/watch.css";
 @import "css/feedback.css";
 @import "css/made.css";
+@import "css/touch.css";

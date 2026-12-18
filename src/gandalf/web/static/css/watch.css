@@ -1,63 +1,65 @@
-/* The Watch page: tiles, alerts, bars and tables, in the one stone palette. A bar's size is its --share, set by watch.js.
-   Model time is the stone, rune time a softer stone, and waiting for the user the ember, as everywhere a thing waits on them. */
-#watch { --model: var(--accent-ink); --rune: color-mix(in oklab, var(--accent-ink) 45%, var(--raised)); --wait: var(--ember); --own: var(--line2); }
-#watch .sub { margin-top: 2.2rem; }
+/* The Watch page: tiles, alerts, bars and tables. A bar's size is its --share, set by watch.js.
+   Model time is the accent, rune time a softer accent, and waiting for the user orange, as everywhere a thing waits on them. */
+#watch { container-type: inline-size; --model: var(--accent); --rune: color-mix(in oklab, var(--accent) 40%, var(--pane)); --wait: var(--ember); --own: var(--fill2); }
+#watch > .sub:first-child { margin-top: 0; }
 
-.watch-alerts { display: grid; gap: .4rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
-.watch-alerts li { display: flex; align-items: flex-start; gap: .55rem; padding: .6rem .8rem; border-radius: var(--r3); font-size: 13.5px; color: var(--ember-ink); background: var(--ember-tint); }
+.watch-alerts { display: grid; gap: .4rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.watch-alerts li { display: flex; align-items: flex-start; gap: .6rem; padding: .7rem .95rem; border-radius: var(--r3); font-size: 14px; color: var(--ember-ink); background: var(--ember-tint); }
 .watch-alerts [data-icon] { margin-top: 2px; }
 
-.watch-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
-.watch-tile { display: grid; align-content: start; gap: .15rem; padding: .8rem .9rem; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow1); }
-.watch-tile small { font-size: 12px; color: var(--faint); }
-.watch-tile b { font: 400 26px/1.2 var(--serif); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.watch-meter { display: block; height: 4px; margin-top: .45rem; border-radius: 99px;
-  background: linear-gradient(to right, var(--accent-ink) calc(var(--share) * 100%), var(--hover) 0); }
+.watch-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.watch-tile { display: grid; align-content: start; gap: .1rem; padding: .9rem 1rem; border-radius: 14px; background: var(--group); }
+.watch-tile small { font-size: 12.5px; color: var(--soft); }
+.watch-tile small + b ~ small { color: var(--faint); }
+.watch-tile b { font: 600 28px/1.2 var(--round); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.watch-meter { display: block; height: 4px; margin-top: .5rem; border-radius: 99px;
+  background: linear-gradient(to right, var(--accent) calc(var(--share) * 100%), var(--fill2) 0); }
 .watch-meter.over { background: var(--bad); }
 
 /* The daily cost chart: thirty columns that grow from the floor */
-.watch-chart { padding: .9rem 1rem .6rem; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow1); }
+.watch-chart { padding: 1rem 1rem .7rem; border-radius: 14px; background: var(--group); }
 .watch-bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; border-bottom: 1px solid var(--line); }
-.watch-bars > span { flex: 1; height: max(calc(var(--share) * 100%), 1px); border-radius: 3px 3px 0 0; background: var(--model); opacity: .85; transition: opacity var(--fast); }
-.watch-bars > span:hover { opacity: 1; background: var(--ink); }
-.watch-chart figcaption { display: flex; justify-content: space-between; margin-top: .4rem; font-size: 11.5px; color: var(--faint); }
+.watch-bars > span { flex: 1; height: max(calc(var(--share) * 100%), 1px); border-radius: 3px 3px 0 0; background: var(--model); transition: opacity var(--fast); }
+.watch-bars:hover > span:not(:hover) { opacity: .45; }
+.watch-chart figcaption { display: flex; justify-content: space-between; margin-top: .45rem; font-size: 12px; color: var(--faint); }
 
-/* What fills the window: one stacked bar, a shade of stone for each part */
-.watch-stack { display: flex; height: 14px; overflow: hidden; border-radius: 99px; background: var(--hover); }
-.watch-stack > span { flex: var(--share) 0 0; background: color-mix(in oklab, var(--accent-ink) var(--tint), var(--raised)); }
-.watch-stack > span + span { border-left: 1px solid var(--raised); }
-.watch-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .6rem 0 1rem; padding: 0; list-style: none; font-size: 12.5px; color: var(--soft); }
-.watch-legend li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: .4rem; border-radius: 3px;
-  background: color-mix(in oklab, var(--accent-ink) var(--tint, 100%), var(--raised)); }
+/* What fills the window: one stacked bar, a shade of the accent for each part */
+.watch-stack { display: flex; height: 12px; overflow: hidden; border-radius: 99px; background: var(--fill); }
+.watch-stack > span { flex: var(--share) 0 0; background: color-mix(in oklab, var(--accent) var(--tint), var(--pane)); }
+.watch-stack > span + span { border-left: 1.5px solid var(--pane); }
+.watch-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .65rem 0 1rem; padding: 0; list-style: none; font-size: 12.5px; color: var(--soft); }
+.watch-legend li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .4rem; border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) var(--tint, 100%), var(--pane)); }
 .watch-legend.keys .model::before { background: var(--model); }
 .watch-legend.keys .rune::before { background: var(--rune); }
 .watch-legend.keys .wait::before { background: var(--wait); }
 .watch-legend.keys .own::before { background: var(--own); }
 
-/* Recent turns: when, a bar as long as the turn split by where its time went, and how long and how much */
-.watch-turns { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
-.watch-turns li { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 7.5rem; align-items: center; gap: .8rem; font-size: 12.5px; color: var(--soft); }
-.watch-turns li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Recent turns: when, a bar as long as the turn split by where its time went, and how long and how much.
+   The list is one grid, so the widest label sets where every bar begins */
+.watch-turns { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .4rem .8rem; margin: 0; padding: 0; list-style: none; }
+.watch-turns li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; row-gap: .3rem; font-size: 12.5px; color: var(--soft); }
+.watch-turns li > span:first-child { max-width: 17rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .watch-turns li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .watch-turns li.bad > span:first-child { color: var(--bad); }
-.watch-track { display: flex; width: max(calc(var(--share) * 100%), 4px); height: 10px; overflow: hidden; border-radius: 99px; }
+.watch-track { display: flex; width: max(calc(var(--share) * 100%), 4px); height: 8px; overflow: hidden; border-radius: 99px; }
 .watch-track > span { flex: var(--share) 0 0; }
 .watch-track > .model { background: var(--model); }
 .watch-track > .rune { background: var(--rune); }
 .watch-track > .wait { background: var(--wait); }
 .watch-track > .own { background: var(--own); }
 
-/* Tables: a raised card that scrolls sideways when the page is narrow */
-.watch-table { margin-top: .6rem; overflow-x: auto; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow1); }
-.watch-table table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-.watch-table th { padding: .55rem .8rem; font: 500 12px/1.2 var(--sans); color: var(--faint); text-align: right; white-space: nowrap; }
-.watch-table td { padding: .5rem .8rem; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
-.watch-table :is(th, td):first-child { text-align: left; font-family: var(--mono); font-size: 12.5px; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
-.watch-table th:first-child { font: 500 12px/1.2 var(--sans); color: var(--faint); }
-#watch > .kv { padding: .8rem 1rem; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow1); }
+/* Tables: a group that scrolls sideways when the page is narrow */
+.watch-table { margin-top: .6rem; overflow-x: auto; border-radius: 14px; background: var(--group); }
+.watch-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.watch-table th { padding: .7rem 1rem .5rem; font: 500 12px/1.2 var(--sans); color: var(--faint); text-align: right; white-space: nowrap; }
+.watch-table td { padding: .6rem 1rem; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.watch-table :is(th, td):first-child { text-align: left; }
+.watch-table td:first-child { font-weight: 500; white-space: normal; overflow-wrap: anywhere; }
+#watch > .kv { padding: .9rem 1rem; border-radius: 14px; background: var(--group); }
 
-@media (max-width: 640px) {
+@container (max-width: 600px) {  /* a phone, or a tablet with the sidebar open: by the room the page has, not the window */
   .watch-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .watch-turns li { grid-template-columns: minmax(0, 1fr) auto; }
+  .watch-turns { grid-template-columns: minmax(0, 1fr) auto; row-gap: .8rem; }
   .watch-turns li > .watch-track { grid-column: 1 / -1; grid-row: 2; }
 }

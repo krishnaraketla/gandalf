@@ -1,0 +1,19 @@
+/* On a touch screen: nothing waits for a hover, there are no keys to name, and whatever is pressed is big enough for a finger. */
+@media (hover: none) {
+  .tools, :is(.saved-card, .thread, .note) > .icon-only, .fire > button, .chat.on > button { opacity: 1; }
+  .chat:not(.on, .asking) > button { display: none; }  /* a chat is deleted from its own row, once it is the open one */
+  kbd:not(.options kbd), .palette footer { display: none; }  /* only a question's numbers stay, as its list */
+
+  .nav, .chat { height: 40px; font-size: 15px; }
+  .search { height: 36px; font-size: 15px; }
+  .chat.asking button, #record-kinds .chip, .fire > button, .confirm button { height: 32px; }
+  .choices button, .widget-options .chip { height: 38px; padding: 0 1.15rem; font-size: 15px; }
+  button.chip, a.chip { height: 34px; padding: 0 .95rem; font-size: 14.5px; }
+  :is(.palette, .menu, .options) .option { min-height: 44px; }
+  .field, .secret input, .desk input, .spell-row input { font-size: 16px; }  /* under 16px an iPhone zooms the page in when a field is tapped */
+  .spell-row input { padding: .45rem 0; }
+
+  /* Whatever is drawn small still answers from 44px around its middle (:where, so a button placed by its own rule stays where it is) */
+  :where(.icon-only, .tools button, .tick, .key > button, #send, #spells, .latest, .turn-head, .runes summary, .fire > button, :is(.confirm, .asking, .spell-row) button) { position: relative;
+    &::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; } }
+}

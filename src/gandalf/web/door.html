@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";</script>
+  <script>document.documentElement.dataset.theme = { light: "light", dark: "dark" }[localStorage.getItem("theme")] || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
   <title>Gandalf</title>
   <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">

@@ -56,7 +56,7 @@ export function approval(put, send, text, done) {
   return made;
 }
 
-// A question with choices: click one, press its number, or type an answer of one's own in the message box.
+// A question with choices: click or tap one, press its number, or type an answer of one's own in the message box.
 export function choice(put, send, { text, options }, done) {
   const made = card(put, "Gandalf asks", "question", text);
   const list = made.body.appendChild(Object.assign(el("div", "options"), { role: "radiogroup", ariaLabel: text }));
@@ -68,7 +68,7 @@ export function choice(put, send, { text, options }, done) {
     return row;
   });
   const skip = Object.assign(el("button", "ghost", "Skip"), { type: "button", onclick: () => answer("") });
-  made.body.appendChild(el("div", "choices")).append(el("span", "card-hint", "Press a number, or type your own answer below."), skip);
+  made.body.appendChild(el("div", "choices")).append(el("span", "card-hint", "Choose one, or type your own answer below."), skip);
   made.node.onkeydown = key => {
     const at = rows.indexOf(document.activeElement), step = { ArrowDown: 1, ArrowUp: -1 }[key.key];
     if (key.key === "Escape") { key.stopPropagation(); answer(""); }

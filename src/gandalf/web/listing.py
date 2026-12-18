@@ -57,6 +57,13 @@ def routes(seats, own_page) -> list[Route]:
         home.chats.rename(chat, str((await request.json()).get("title", "")))
         return JSONResponse({"ok": True})
 
+    async def pin(request):
+        home, chat = await seated(request), request.path_params["chat"]
+        if not home or not home.chats.has(chat):
+            return JSONResponse({"ok": False}, 404)
+        home.chats.pin(chat, bool((await request.json()).get("on")))
+        return JSONResponse({"ok": True})
+
     async def delete(request):
         """The page asks the user before it calls this, so the click is their yes."""
         home, chat = await seated(request), request.path_params["chat"]
@@ -147,6 +154,7 @@ def routes(seats, own_page) -> list[Route]:
         Route("/chats/{chat}", chat),
         Route("/chats/{chat}/title", rename, methods=["POST"]),
         Route("/chats/{chat}/seen", seen, methods=["POST"]),
+            Route("/chats/{chat}/pin", pin, methods=["POST"]),
         Route("/chats/{chat}/delete", delete, methods=["POST"]),
         Route("/search", search, methods=["POST"]),
         Route("/shots/{name}", shot),

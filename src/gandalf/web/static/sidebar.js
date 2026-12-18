@@ -17,10 +17,16 @@ export function sidebar({ go, gone }) {
 
   function row(chat) {
     const link = Object.assign(el("a", chat.id === current ? "chat on" : "chat"), { href: `/?chat=${chat.id}`, title: chat.title });
-    const trash = button("trash", "Delete this chat");
+    const pin = button("pin", chat.pinned ? "Unpin this chat" : "Pin this chat"), trash = button("trash", "Delete this chat");
+    pin.setAttribute("aria-pressed", String(Boolean(chat.pinned)));
     link.dataset.state = busy.chat === chat.id ? busy.state : chat.unread ? "unread" : "";
-    link.append(el("span", "", chat.title), el("i", "dot"), trash);
+    link.append(el("span", "", chat.title), el("i", "dot"), pin, trash);
     link.onclick = click => { click.preventDefault(); go({ chat: chat.id }); };
+    pin.onclick = click => {  // the chat moves to the Pinned section, or back to its day
+      click.preventDefault();
+      click.stopPropagation();
+      json(`/chats/${chat.id}/pin`, { on: !chat.pinned }).then(() => refresh());
+    };
     trash.onclick = click => {  // asked first, in the row itself
       click.preventDefault();
       click.stopPropagation();
@@ -43,8 +49,13 @@ export function sidebar({ go, gone }) {
     current = now;
     list.replaceChildren();
     if (!chats.length) return list.append(el("div", "empty", "Your chats will appear here."));
+    const pinned = chats.filter(chat => chat.pinned), days = chats.filter(chat => !chat.pinned);
+    if (pinned.length) {  // the section is there only while a chat is pinned
+      list.append(el("h3", "", "Pinned"));
+      for (const chat of pinned) list.append(row(chat));
+    }
     let heading = "";
-    for (const chat of chats) {
+    for (const chat of days) {
       if (groupOf(chat.at) !== heading) list.append(el("h3", "", heading = groupOf(chat.at)));
       list.append(row(chat));
     }

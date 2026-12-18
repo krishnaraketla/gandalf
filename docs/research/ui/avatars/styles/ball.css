@@ -1,0 +1,21 @@
+/* Magic ball: a crystal ball on its stand, in line. A gold star lives inside the glass. */
+.av[data-style="ball"] {
+  .body { transform-box: view-box; transform-origin: 50px 87px; }
+  .shine, .sweep, .orbit { transform-box: view-box; transform-origin: 50px 41px; }
+  .shine { stroke-width: 2; opacity: .5; transition: opacity .3s; }
+  .mist { stroke: var(--soft); stroke-width: 2; stroke-dasharray: .34 .66; opacity: 0; transition: opacity .4s; }
+  .sweep { stroke: var(--gold); stroke-dasharray: .2 .8; opacity: 0; transition: opacity .3s; }
+  .spark { transition: translate .6s var(--ease), scale .4s var(--ease), opacity .3s; }
+  &.small { .shine, .mist { opacity: 0; } .spark { scale: 1.5; } }
+
+  &[data-state="idle"] { .spark { animation: av-twinkle 4.2s ease-in-out infinite; } .shine { animation: ball-shine 6s ease-in-out infinite; } }
+  &[data-state="thinking"] { .mist { opacity: 1; animation: av-flow 2.6s linear infinite; } .orbit { animation: av-turn 4.8s linear infinite; } .spark { translate: 8px 5px; scale: .7; } }
+  &[data-state="working"] { .sweep { opacity: 1; animation: av-flow 1.25s linear infinite; } .spark { animation: av-beat 1.25s ease-in-out infinite; } }
+  &[data-state="casting"] { .body { animation: ball-cast var(--cast) var(--ease) infinite; } .spark { animation: av-flash var(--cast) var(--ease) infinite; } }
+  &[data-state="forging"] { .spark { animation: av-beat .8s ease-in-out infinite; } .glass { animation: ball-gild var(--forge) ease-in-out infinite; } }
+  &[data-state="signal"] { .spark { opacity: 0; scale: .2; } .glass { animation: ball-warm var(--kindle) ease-in-out infinite; } }
+}
+@keyframes ball-shine { 0%, 100% { rotate: -5deg; } 50% { rotate: 9deg; } }
+@keyframes ball-cast { 0%, 100% { transform: none; } 22% { transform: scale(1.04, .95); } 40% { transform: scale(.97, 1.05); } 58% { transform: none; } }
+@keyframes ball-gild { 0%, 55%, 100% { stroke: currentColor; } 68% { stroke: var(--gold); } }
+@keyframes ball-warm { 0%, 100% { stroke: currentColor; } 30%, 88% { stroke: var(--fire); } }

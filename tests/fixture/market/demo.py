@@ -115,7 +115,7 @@ def main(port: int = 8800):
     home = Home(Path(tempfile.mkdtemp(prefix="market-demo-")), MemoryStrongbox())
     home.strongbox.put("mirkwood", "password", SHOPPER["password"])
     (home.workspace / "images").mkdir(parents=True)
-    shutil.copy(Path(__file__).parents[3] / "src/gandalf/web/static/gandalf.png", home.workspace / "images/staff.png")
+    shutil.copy(Path(__file__).with_name("staff.png"), home.workspace / "images/staff.png")
     with serve(8020):
         print(f"Mirkwood Market on {MARKET}; Gandalf on http://127.0.0.1:{port}. Send him any message to start.")
         uvicorn.run(build(home, Shopping, titler=lambda said: None), host="127.0.0.1", port=port)

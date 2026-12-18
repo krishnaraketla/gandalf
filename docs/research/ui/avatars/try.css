@@ -1,0 +1,19 @@
+/* Demo only: where the drawn avatar stands in the app's page, and the small picker that changes it. */
+:root[data-avatar] :is(.brand > gandalf-orb, #mood, .welcome .portrait) { display: none !important; }  /* the page's own orbs */
+.brand span.av { margin-right: .45rem; }
+.welcome .av, .bar .av { view-transition-name: gandalf; }
+.bar .av { position: absolute; z-index: 2; left: 50%; top: 6px; translate: -50% 0; font-size: 92px; pointer-events: none; transition: font-size var(--long) var(--spring); }
+.bar:has(.status[data-state="working"]) .av { font-size: 92px; }
+#main:has(.view.fresh) .bar .av { display: none; }
+
+
+/* The picker: a small button at the window's right edge that opens into two choices */
+.try { position: fixed; right: 10px; top: 50%; z-index: 40; display: flex; flex-direction: row-reverse; align-items: center; gap: .4rem; translate: 0 -50%; border-radius: 99px; font: 500 12px/1 var(--sans); }
+.try summary { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; list-style: none; cursor: pointer; color: var(--soft); }
+.try summary::-webkit-details-marker { display: none; }
+.try, .try[open] { background: var(--over); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: var(--shadow1); }
+.try[open] { padding-left: .5rem; box-shadow: var(--shadow2); }
+.try div { display: flex; align-items: center; gap: .4rem; }
+.try select { height: 24px; padding: 0 .3rem; border: 0; border-radius: 99px; background: var(--fill); color: var(--ink); font: inherit; }
+.try a { padding: 0 .2rem; color: var(--soft); text-decoration: none; white-space: nowrap; }
+@media (max-width: 820px) { .try:not([open]) { right: 0; border-radius: 99px 0 0 99px; } .try:not([open]) summary { width: 22px; } }

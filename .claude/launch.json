@@ -47,6 +47,16 @@
         "8792"
       ],
       "port": 8792
+    },
+    {
+      "name": "gandalf-ui",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/s/339156529342/scratchpad/ui_demo.py",
+        "/private/tmp/claude-501/s/339156529342/scratchpad/ui-home",
+        "8722"
+      ],
+      "port": 8722
     }
   ]
 }

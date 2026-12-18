@@ -26,7 +26,7 @@ export function palette({ actions, chats, go }) {
     rows.forEach((row, i) => { row.ariaSelected = String(i === at); });
     rows[at]?.scrollIntoView({ block: "nearest" });
   };
-  const asChat = chat => ({ id: chat.id, icon: "scroll", label: chat.title, about: chat.said, run: () => go({ chat: chat.id }) });
+  const asChat = chat => ({ id: chat.id, icon: "scroll", label: chat.title, about: chat.said?.replace(/\*\*|`/g, ""), run: () => go({ chat: chat.id }) });  // what was said, without its Markdown marks
   const can = () => actions.filter(action => !action.when || action.when());
 
   function draw(sections) {

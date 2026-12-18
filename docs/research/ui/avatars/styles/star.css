@@ -1,0 +1,19 @@
+/* Star: the four-pointed star already in the app's icon, with a small gold companion. */
+.av[data-style="star"] {
+  .turn, .orbit { transform-box: view-box; transform-origin: 50px 50px; }
+  .big { transition: fill .3s, opacity .3s; }
+  .little { transition: opacity .3s; }
+
+  &[data-state="idle"] { .big { animation: star-rest 5s ease-in-out infinite; } .little { animation: star-blink 5s ease-in-out infinite; } }
+  &[data-state="thinking"] { .turn { animation: star-tick 3.2s cubic-bezier(.7, 0, .3, 1) infinite; } .orbit { animation: av-turn 3.2s linear infinite; } }
+  &[data-state="working"] { .turn { animation: star-work 1.8s cubic-bezier(.65, 0, .35, 1) infinite; } .little { animation: star-blink 1.8s ease-in-out infinite; } }
+  &[data-state="casting"] { .turn { animation: star-cast var(--cast) var(--ease) infinite; } .little { opacity: 0; } }
+  &[data-state="forging"] { .big { fill: var(--gold); animation: star-rest .8s ease-in-out infinite; } .little { opacity: 0; } }
+  &[data-state="signal"] { .turn { animation: star-fall var(--kindle) var(--ease) infinite; } .little { opacity: 0; } }
+}
+@keyframes star-rest { 0%, 100% { scale: 1; rotate: 0deg; } 50% { scale: .93; rotate: 6deg; } }
+@keyframes star-blink { 0%, 100% { opacity: .25; scale: .6; } 50% { opacity: 1; scale: 1.1; } }
+@keyframes star-tick { 0% { rotate: 0deg; scale: 1; } 18% { scale: .86; } 35%, 50% { rotate: 45deg; scale: 1; } 68% { scale: .86; } 85%, 100% { rotate: 90deg; scale: 1; } }
+@keyframes star-work { 0% { rotate: 0deg; scale: 1; } 50% { scale: .82; } 100% { rotate: 180deg; scale: 1; } }
+@keyframes star-cast { 0%, 100% { scale: 1; rotate: 0deg; } 30% { scale: .45; rotate: -45deg; } 42% { scale: 1.22; rotate: 0deg; } 72% { scale: 1; } }
+@keyframes star-fall { 0% { scale: 1; opacity: 1; } 10%, 90% { scale: .2; opacity: 0; } 100% { scale: 1; opacity: 1; } }

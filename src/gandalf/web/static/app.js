@@ -1,6 +1,8 @@
 // Gandalf's page: one connection, a sidebar of chats, and the views: a chat, the Signal Fires, the mithril
 // threads or the Chronicle. The open view lives in the address (?chat=ID or ?view=NAME); the # is kept for the personal link's key.
 import "./enter.js";
+import "./orb.js";
+import * as sounds from "./sounds.js";
 import { $, copied, icons, json, moved } from "./dom.js";
 import { attention } from "./attention.js";
 import { chatView } from "./chat.js";
@@ -25,8 +27,6 @@ icons();
 const state = { view: "chat", chat: "", turn: "", working: false, waits: "", cards: [], name: "", mood: "", lighting: false };
 const PAGES = { fires: "Signal Fires", threads: "Mithril threads", spells: "Spells", strongbox: "Strong Box", horizon: "Horizon", chronicle: "Chronicle", watch: "Watch" };
 const STATUS = { ready: "Ready", working: "Working", needs: "Needs you", offline: "Reconnecting", connecting: "Connecting" };
-// Gandalf's picture in the top bar: still while he is idle or waiting, a small animation while he works.
-const MOODS = { thinking: "gandalf-thinking.gif", working: "gandalf-working.gif", casting: "gandalf-casting.gif", forging: "gandalf-forging.gif", signal: "gandalf-signal.gif", idle: "gandalf-idle.gif" };
 const FORGE = "save_spell";  // the rune that saves a spell: Gandalf forges it
 const SIGNAL = "fires.light";  // the rune that lights a Signal Fire: once it is approved, he kindles the flame
 const CARDS = { approval: "Gandalf needs your approval", choice: "Gandalf has a question", keyhole: "Gandalf needs a key", signin: "Gandalf needs you to sign in",
@@ -39,7 +39,7 @@ const startChat = text => go({ chat: "" }).then(() => box.draft(text));  // a ne
 const notice = attention();
 const box = composer({ submit, stop: () => send({ stop: true }) });
 const live = liveView();
-const chat = chatView({ send, live, say: text => box.say(text), needs: kind => { state.waits = kind; if (!kind) state.cards = []; look(); } });
+const chat = chatView({ send, live, say: text => box.say(text), needs: kind => { state.waits = kind; if (!kind) state.cards = []; if (kind) sounds.play("needs"); look(); } });
 const side = sidebar({ go, gone: () => go({ chat: "" }) });
 const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), horizon: horizonView({ idea: startChat, badge: due => count("horizon", due) }), chronicle: chronicleView({ idea: startChat }), watch: watchView() };
 const record = recordDrawer(), meter = gauge();
@@ -56,11 +56,11 @@ function look(now = !state.working ? "ready" : state.waits ? "needs" : "working"
   side.mark(state.working ? state.turn : "", state.waits ? "needs" : "working");
   box.waits(here() ? state.waits : "");
   box.busy(state.working);
-  const pic = $("#mood"), file = state.working && !state.waits ? MOODS[state.mood] ?? MOODS.working : MOODS.idle;  // not working: he smokes his pipe
+  const pic = $("#mood");
+  pic.dataset.state = state.working && !state.waits ? state.mood || "working" : "idle";  // at rest while idle or waiting on the user
   const typing = $("#title").isContentEditable;  // a chat's title shows in the bar only while it is being renamed
   pic.hidden = state.view !== "chat" || typing;
   $("#title").hidden = state.view === "chat" && !typing;  // in a chat, Gandalf stands in the middle of the top bar instead
-  if (!pic.src.endsWith(file)) pic.src = `/static/${file}`;
 }
 
 // The palette renames the open chat: its title shows in the bar while it is typed, and hides again once kept.
@@ -72,7 +72,7 @@ function renameHere() {
   look();
 }
 
-// A spell being cast shows on his picture for the length of its animation, then he is back to working.
+// A spell being cast shows on Gandalf for the length of its animation, then he is back to working.
 function casting(mood = "casting", ms = 1800) {
   Object.assign(state, { mood });
   look();
@@ -85,6 +85,7 @@ function submit(text) {  // what the message box sends: the answer to a waiting 
   Object.assign(state, { turn: state.chat, working: true, mood: "thinking" });
   look();
   send({ text, chat: state.chat });
+  sounds.play("send");
   return true;
 }
 
@@ -182,7 +183,10 @@ async function receive(event) {
     Object.assign(state, { working: false, waits: "", cards: [] });
     live.stop();
     side.refresh();
-    if (event.type !== "stopped") notice.flag(event.type === "say" ? "Gandalf has answered" : "Gandalf ran into a problem", event.text);
+    if (event.type !== "stopped") {
+      notice.flag(event.type === "say" ? "Gandalf has answered" : "Gandalf ran into a problem", event.text);
+      sounds.play(event.type === "say" ? "done" : "error");
+    }
     look();
   }
   record.refresh();

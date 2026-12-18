@@ -16,7 +16,7 @@ const REACTIONS = ["👍", "❤️", "😂", "😮", "🙏", "🔥", "👎"];  /
 // send(message) reaches the server; needs(kind) tells the page which card waits ("" for none); say(text) sends a message;
 // live is the live view, which a hand-over card opens.
 export function chatView({ send, needs, say, live }) {
-  const talk = $("#talk"), view = $("#chat-view"), ideas = $("#ideas"), scroll = scroller($("#transcript"), $("#latest"));
+  const talk = $("#talk"), view = $("#chat-view"), scroll = scroller($("#transcript"), $("#latest"));
   let exchange = null, work = null, card = null, signIn = null, began = 0, last = "";
   let made = [], shownLater = [];  // what this turn made and showed, set under its answer when it comes
 
@@ -163,13 +163,12 @@ export function chatView({ send, needs, say, live }) {
     // running: Gandalf is at work in this chat right now, so its last exchange is shown as live.
     open(events, { name, running }) {
       talk.replaceChildren();
-      ideas.replaceChildren();
       exchange = work = card = null;
       began = 0;
       made = [], shownLater = [];
       signIn = desk({ put, send, done: answered });
       view.classList.toggle("fresh", !events.length);
-      if (!events.length) return welcome(talk, ideas, { name, say });
+      if (!events.length) return welcome(talk, name);
       const from = running ? events.findLastIndex(event => event.type === "user") : events.length;
       events.forEach((event, at) => shown[event.type]?.(event, at >= from));
       // A message with something after it was read, even in a chat kept before receipts existed.
@@ -181,7 +180,7 @@ export function chatView({ send, needs, say, live }) {
       const fresh = view.classList.contains("fresh");
       if (!event.type.startsWith("sign")) signIn.over();
       const draw = () => {
-        if (fresh) { view.classList.remove("fresh"); talk.replaceChildren(); ideas.replaceChildren(); }
+        if (fresh) { view.classList.remove("fresh"); talk.replaceChildren(); }
         shown[event.type]?.(event, true);
       };
       return fresh ? moved(draw) : draw();

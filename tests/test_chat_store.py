@@ -28,5 +28,21 @@ def test_an_unknown_backend_stops_the_app_at_start(tmp_path, monkeypatch):
 
 def test_the_files_backend_provides_every_method_of_the_contract():
     contract = {name for name, _ in inspect.getmembers(ChatStore, inspect.isfunction) if not name.startswith("_")}
-    assert contract == {"new", "add", "rename", "delete", "search", "seen", "read", "messages", "has", "all"}
+    assert contract == {"new", "add", "rename", "delete", "pin", "search", "seen", "read", "messages", "has", "all"}
     assert all(callable(getattr(FileChats, name)) for name in contract)
+
+
+def test_a_chat_is_pinned_until_unpinned_or_deleted_and_an_unknown_one_is_left_alone(tmp_path):
+    chats = FileChats(tmp_path)
+    chat = chats.new()["id"]
+    pinned = lambda: [row["pinned"] for row in chats.all()]
+    assert pinned() == [False]
+    chats.pin(chat, True)
+    assert pinned() == [True]
+    chats.pin(chat, False)
+    assert pinned() == [False]
+    chats.pin("0" * 12, True)  # not a chat: nothing is made
+    assert not (tmp_path / f"{'0' * 12}.pinned").exists()
+    chats.pin(chat, True)
+    chats.delete(chat)
+    assert not (tmp_path / f"{chat}.pinned").exists()

@@ -1,0 +1,24 @@
+/* Spell circle: a ring, eight runes, a square and a star, each turning at its own pace. */
+.av[data-style="spell"] {
+  .all, .outer, .sweep, .marks, .knot { transform-box: view-box; transform-origin: 50px 50px; }
+  .outer { stroke-width: 2.2; stroke-dasharray: 58 8; animation: av-turn 48s linear infinite; }
+  .sweep { stroke: var(--gold); stroke-dasharray: .18 .82; opacity: 0; transition: opacity .3s; }
+  .marks { stroke-width: 1.8; opacity: .6; animation: av-turn 70s linear infinite reverse; transition: opacity .4s; }
+  .mid { stroke-width: 1.5; opacity: .45; transition: opacity .4s; }
+  .knot { stroke-width: 1.8; animation: av-turn 36s linear infinite; transition: opacity .4s; }
+  .core { transition: scale .4s var(--ease), opacity .3s; }
+  .fx .runes { display: none; }  /* its own marks are the runes */
+  &.small { .marks, .mid, .knot { opacity: 0; } .outer { stroke-width: 4.4; stroke-dasharray: none; } .core { scale: 2.4; } }
+
+  &[data-state="idle"] .core { animation: av-twinkle 4s ease-in-out infinite; }
+  &[data-state="thinking"] { .outer { animation-duration: 10s; } .knot { animation-duration: 7s; animation-direction: reverse; } .core { scale: .8; }
+    .marks { opacity: 1; animation-duration: 9s; } .marks path { animation: spell-chase 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.2s); } }
+  &[data-state="working"] { .sweep { opacity: 1; animation: av-flow 1.2s linear infinite; } .outer { animation-duration: 16s; } .knot { animation-duration: 3.2s; } .marks { opacity: .9; } .core { animation: av-beat 1.2s ease-in-out infinite; } }
+  &[data-state="casting"] { .all { animation: spell-cast var(--cast) var(--ease) infinite; } .core { animation: av-flash var(--cast) var(--ease) infinite; } }
+  &[data-state="forging"] { .marks { stroke: var(--gold); stroke-width: 2.2; animation: av-forge var(--forge) linear infinite; } .outer { animation: spell-seal var(--forge) ease-in-out infinite; } .core { animation: av-beat .8s ease-in-out infinite; } }
+  &[data-state="signal"] { .core, .knot { opacity: 0; } .core { scale: .2; } .marks { opacity: .25; } .outer { animation: spell-burn var(--kindle) ease-in-out infinite; } }
+}
+@keyframes spell-chase { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes spell-cast { 0%, 100% { scale: 1; stroke: currentColor; } 30% { scale: .76; stroke: currentColor; } 42% { scale: 1.08; stroke: var(--gold); } 74% { scale: 1; stroke: currentColor; } }
+@keyframes spell-seal { 0%, 100% { stroke-dasharray: 58 8; stroke: currentColor; } 60% { stroke-dasharray: 66 0; stroke: currentColor; } 68% { stroke-dasharray: 66 0; stroke: var(--gold); } 90% { stroke-dasharray: 58 8; } }
+@keyframes spell-burn { 0%, 100% { stroke: currentColor; } 30%, 88% { stroke: var(--fire); } }

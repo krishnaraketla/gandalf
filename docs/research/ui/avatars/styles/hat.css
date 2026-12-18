@@ -1,0 +1,19 @@
+/* The hat: Gandalf in a few lines. A pointed hat, a beard, two eyes, and a gold star that keeps him company. */
+.av[data-style="hat"] {
+  .head { transform-box: view-box; transform-origin: 50px 96px; transition: transform .5s var(--ease); }
+  .eyes { transition: translate .4s var(--ease), scale .2s; }
+  .orbit { transform-box: view-box; transform-origin: 80px 23px; }
+  .spark { transition: opacity .3s; }
+
+  &[data-state="idle"] { .head { animation: hat-bob 5s ease-in-out infinite; } .eyes { animation: hat-blink 4.2s linear infinite; } .spark { animation: av-twinkle 4s ease-in-out infinite; } }
+  &[data-state="thinking"] { .head { transform: rotate(-5deg); } .eyes { translate: 1.6px -1.6px; } .orbit { animation: av-turn 3.2s linear infinite; } }
+  &[data-state="working"] { .head { animation: hat-nod 1.1s ease-in-out infinite; } .spark { animation: av-turn 1.1s linear infinite; } }
+  &[data-state="casting"] { .head { animation: hat-cast var(--cast) var(--ease) infinite; } .spark { animation: av-flash var(--cast) var(--ease) infinite; } }
+  &[data-state="forging"] { .fx .runes { animation-name: hat-write; } .eyes { scale: 1 .3; } .spark { animation: av-beat .8s ease-in-out infinite; } }
+  &[data-state="signal"] { .eyes { translate: 1.4px -1.8px; } .spark { opacity: 0; } }
+}
+@keyframes hat-write { 0% { --p: 0; opacity: 1; rotate: 22.5deg; } 60% { --p: 1; } 76% { opacity: 1; } 92%, 100% { --p: 1; opacity: 0; rotate: 22.5deg; } }  /* written between his hat and beard, not over them */
+@keyframes hat-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.4px); } }
+@keyframes hat-blink { 0%, 92%, 100% { scale: 1 1; } 96% { scale: 1 .1; } }
+@keyframes hat-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px) rotate(1.5deg); } }
+@keyframes hat-cast { 0%, 100% { transform: none; } 24% { transform: scale(1.03, .93); } 42% { transform: scale(.98, 1.05); } 62% { transform: none; } }

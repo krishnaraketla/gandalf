@@ -423,11 +423,12 @@ def test_a_spell_can_be_written_on_the_page_and_deleted_once_no_fire_casts_it(ch
     assert chat.home.record.entries("spellbook")[-2]["asked"] == "Save this spell?\n  /morning: Summarize my mail"
 
 
-def test_gandalf_has_a_picture_and_animated_states_for_the_top_bar(chat):
+def test_gandalf_is_an_orb_drawn_from_its_own_pictures(chat):
     page = chat.get("/").text
-    assert 'id="mood"' in page and 'src="/static/gandalf.png"' in page
-    for name in ["gandalf.png", "gandalf-idle.gif", "gandalf-thinking.gif", "gandalf-working.gif", "gandalf-casting.gif", "gandalf-forging.gif", "gandalf-signal.gif"]:
-        reply = chat.get(f"/static/{name}")
+    assert '<gandalf-orb id="mood"' in page and '@import "css/orb.css"' in chat.get("/static/style.css").text
+    assert 'customElements.define("gandalf-orb"' in chat.get("/static/orb.js").text
+    for name in ["fire.webp", "glass.webp", "lens.png", "flow.png", "swell.png"]:
+        reply = chat.get(f"/static/orb/{name}")
         assert reply.status_code == 200 and reply.headers["content-type"].startswith("image/"), name
 
 

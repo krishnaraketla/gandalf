@@ -1,0 +1,54 @@
+/* Gandalf's avatar: what every style shares. Each length is in em and the font size is the avatar's size, so one
+   drawing serves the sidebar, the top bar and the home screen. Ink comes from the page; gold is the light of his staff. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }  /* how far a one-off effect has come, 0 to 1 */
+
+.av {
+  --gold: light-dark(#e0a308, #ffd27d); --glow: light-dark(#f3c555, #ffe6b0); --fire: var(--ember, #ff9500);
+  --cast: 1.8s; --forge: 2.4s; --kindle: 2.8s;  /* how long the page shows each one-off state */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 1em; height: 1em;
+  font-size: 92px; line-height: 1; color: var(--ink);
+}
+.av > * { grid-area: 1 / 1; }
+.av i, .av b { display: block; font: inherit; }
+.av svg { display: block; width: 1em; height: 1em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke-width .4s; }
+.av.small svg { stroke-width: 4.4; }
+.av .ink { fill: currentColor; stroke: none; }
+.av .lit { fill: var(--gold); stroke: none; }
+.av :is(.spark, .core, .big, .little, .burst, .eyes, .ember) { transform-box: fill-box; transform-origin: center; }
+.av[data-state="still"], .av[data-state="still"] * { animation: none !important; }  /* the drawing alone, as the sidebar shows it */
+
+/* One-off effects, drawn over every style and still until a state calls for them */
+.av .fx { position: relative; z-index: 1; pointer-events: none; stroke: var(--gold); stroke-width: 2.2; }
+.av .fx :is(.burst, .rays path, .runes, .flame, .ember) { opacity: 0; }
+.av .fx :is(.lick, .ember) { fill: var(--fire); stroke: none; }
+.av .fx .heart { fill: #ffd98a; stroke: none; }
+.av .fx :is(.flame, .flame path) { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* A spell is cast: a ring opens from the centre and eight rays shoot through it */
+.av[data-state="casting"] .burst { animation: av-burst var(--cast) var(--ease) infinite; }
+.av[data-state="casting"] .rays path { stroke-dasharray: 1 3; animation: av-rays var(--cast) var(--ease) infinite; }
+@keyframes av-burst { 0%, 36% { opacity: 0; scale: .5; } 42% { opacity: .9; } 82%, 100% { opacity: 0; scale: 1.55; } }
+@keyframes av-rays { 0%, 36% { opacity: 0; stroke-dashoffset: 1; } 40% { opacity: 1; } 58% { opacity: 1; stroke-dashoffset: 0; } 80%, 100% { opacity: 0; stroke-dashoffset: -1; } }
+
+/* A spell is saved: runes are written one after another around the centre, flash together, and go */
+.av[data-state="forging"] :is(.runes, .marks) path { stroke-dasharray: 1 3; stroke-dashoffset: clamp(0, calc(1 + var(--i) * .75 - var(--p) * 7.25), 1); }
+.av[data-state="forging"] .runes { animation: av-forge var(--forge) linear infinite; }
+@keyframes av-forge { 0% { --p: 0; opacity: 1; rotate: -24deg; scale: 1; } 60% { --p: 1; scale: 1; } 68% { scale: 1.08; } 76% { scale: 1; opacity: 1; } 92%, 100% { --p: 1; opacity: 0; rotate: 36deg; } }
+
+/* A Signal Fire is lit: a flame kindles, burns and sends up embers */
+.av[data-state="signal"] .flame { animation: av-kindle var(--kindle) var(--ease) infinite; }
+.av[data-state="signal"] .flame path { animation: av-lick .46s ease-in-out infinite alternate; }
+.av[data-state="signal"] .ember { animation: av-ember 1.3s ease-out infinite; animation-delay: calc(.4s + var(--i) * .37s); }
+@keyframes av-kindle { 0% { opacity: 0; scale: .1; } 6% { opacity: 1; } 22% { scale: 1.14; } 32%, 90% { scale: 1; opacity: 1; } 100% { scale: .7; opacity: 0; } }
+@keyframes av-lick { from { transform: skewX(-5deg) scaleY(1.05); } to { transform: skewX(5deg) scaleY(.95); } }
+@keyframes av-ember { 0% { opacity: 0; translate: 0 2px; } 25% { opacity: 1; } 100% { opacity: 0; translate: 0 -15px; } }
+
+/* Shared by the styles: what turns, a dash that runs along its path, and three things a star does */
+@keyframes av-turn { to { rotate: 360deg; } }
+@keyframes av-flow { to { stroke-dashoffset: -1; } }
+@keyframes av-twinkle { 0%, 100% { scale: .8; rotate: 0deg; } 50% { scale: 1.1; rotate: 45deg; } }
+@keyframes av-beat { 0%, 100% { scale: .85; } 50% { scale: 1.15; } }
+@keyframes av-flash { 0%, 100% { scale: 1; } 30% { scale: .4; } 42% { scale: 2.5; } 72% { scale: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .av, .av * { animation: none !important; } }

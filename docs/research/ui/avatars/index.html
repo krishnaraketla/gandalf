@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gandalf's avatar</title>
+  <script>document.documentElement.dataset.theme = { light: "light", dark: "dark" }[localStorage.getItem("theme")] || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="avatar.css">
+  <link rel="stylesheet" href="styles/ball.css">
+  <link rel="stylesheet" href="styles/light.css">
+  <link rel="stylesheet" href="styles/stone.css">
+  <link rel="stylesheet" href="styles/spell.css">
+  <link rel="stylesheet" href="styles/wave.css">
+  <link rel="stylesheet" href="styles/ring.css">
+  <link rel="stylesheet" href="styles/star.css">
+  <link rel="stylesheet" href="styles/hat.css">
+  <link rel="stylesheet" href="styles/orb-fire.css">
+  <link rel="stylesheet" href="board.css">
+</head>
+<body>
+  <main class="board">
+    <header class="top">
+      <div>
+        <h1>Gandalf's avatar</h1>
+        <p class="lede">The Seeing-stone is the favourite, so here it is made real: a ball of clear glass with real fire inside. Below them are the eight styles it was picked from. Each has all six of his states, moving as they would in the app.</p>
+      </div>
+      <div class="themes segmented"><button type="button" value="light">Light</button><button type="button" value="dark">Dark</button></div>
+    </header>
+    <h2 class="part">The Seeing-stone, made real</h2>
+    <p>Drawn by Nano Banana 3, then set moving: the fire turns behind the glass like a globe and licks upward, the ball is round at rest and loosens into a blob while he works, and every state is made of light, glass and fire.</p>
+    <dl class="legend">
+      <div><dt>Idle</dt><dd>At rest</dd></div>
+      <div><dt>Thinking</dt><dd>A turn has begun</dd></div>
+      <div><dt>Working</dt><dd>He is at it</dd></div>
+      <div><dt>Casting</dt><dd>A rune is cast</dd></div>
+      <div><dt>Forging</dt><dd>A spell is saved</dd></div>
+      <div><dt>Signal fire</dt><dd>A fire is lit</dd></div>
+    </dl>
+    <div id="orbs"></div>
+    <h2 class="part">The eight styles</h2>
+    <p>None of them a photograph.</p>
+    <div id="styles"></div>
+    <section class="accents">
+      <header>
+        <div class="name"><small>The colour</small><h2>The colour of what can be pressed</h2><p>Graphite is the app's own now. Pick another to see it here, and in the app when you try an avatar. Gold stays for the magic either way.</p></div>
+      </header>
+      <div class="swatches"></div>
+      <div class="sample">
+        <div class="box"><span>Ask Gandalf anything</span><button type="button" class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button></div>
+        <div class="row"><button type="button" class="primary">Approve</button><button type="button">Not now</button><a class="chip">Open</a><span class="link">A link in a reply</span><i class="dot"></i><span class="soft">An unread chat</span></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="board.js"></script>
+</body>
+</html>

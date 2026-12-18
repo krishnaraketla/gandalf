@@ -1,0 +1,28 @@
+/* Seeing-stone: a ball of dark glass, with light that moves inside it. */
+.av[data-style="stone"] {
+  --gold: #ffd27d;  /* the glass is dark in both themes, so its light is always the bright gold */
+  .shadow { align-self: end; width: .5em; height: .07em; margin-bottom: .03em; border-radius: 50%;
+    background: radial-gradient(closest-side, light-dark(rgb(0 0 0 / .26), rgb(0 0 0 / .55)), transparent); }
+  .globe, .rim { width: .76em; height: .76em; border-radius: 50%; translate: 0 -.03em; }
+  .globe { position: relative; overflow: hidden; isolation: isolate;
+    background: radial-gradient(circle at 34% 28%, #5d6d99 0, #27314f 36%, #10162a 74%, #080b16);
+    box-shadow: inset 0 0 .08em rgb(0 0 0 / .65), 0 0 0 .008em light-dark(transparent, rgb(255 255 255 / .18)); }
+  .mist { position: absolute; inset: 15%; border-radius: 50%; mix-blend-mode: screen; filter: blur(.04em); opacity: .38; transition: opacity .5s; }
+  .mist.a { background: radial-gradient(closest-side, var(--m1, #ffcf6e), transparent 72%); transform-origin: 70% 64%; animation: av-turn 14s linear infinite; }
+  .mist.b { background: radial-gradient(closest-side, var(--m2, #7fb0ff), transparent 72%); transform-origin: 32% 38%; animation: av-turn 19s linear infinite reverse; }
+  .mist.c { inset: 26%; background: radial-gradient(closest-side, var(--m3, #c7a0ff), transparent 72%); transform-origin: 62% 22%; animation: av-turn 11s linear infinite; }
+  .core { position: absolute; inset: 28%; border-radius: 50%; mix-blend-mode: screen; opacity: 0; background: radial-gradient(closest-side, #fff, #ffe2a0 42%, transparent 74%); transition: opacity .4s; }
+  .flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(closest-side, #fff, #fff6dc 60%, #ffd98a); }
+  .rim { opacity: 0; background: conic-gradient(transparent 0 68%, rgb(255 255 255 / .6) 86%, transparent); mask: radial-gradient(closest-side, transparent 90%, #000 92%); transition: opacity .4s; }
+  .spec { width: .2em; height: .1em; border-radius: 50%; translate: -.16em -.26em; rotate: -38deg; background: radial-gradient(closest-side, rgb(255 255 255 / .7), transparent); }
+
+  &[data-state="thinking"] { .mist { opacity: .8; } .mist.a { animation-duration: 5s; } .mist.b { animation-duration: 7s; } .mist.c { animation-duration: 4s; } }
+  &[data-state="working"] { .mist { opacity: .7; } .mist.a { animation-duration: 2.6s; } .mist.b { animation-duration: 3.4s; } .mist.c { animation-duration: 2s; }
+    .core { opacity: 1; animation: stone-core 1.4s ease-in-out infinite; } .rim { opacity: 1; animation: av-turn 1.3s linear infinite; } }
+  &[data-state="casting"] { .mist { opacity: .8; } .core { animation: stone-gather var(--cast) var(--ease) infinite; } .flash { animation: stone-flash var(--cast) var(--ease) infinite; } }
+  &[data-state="forging"] { --m2: #ffcf6e; --m3: #ffe6b0; .mist { opacity: .55; } .core { opacity: .5; } }
+  &[data-state="signal"] { --m1: #ff9a3c; --m2: #ff5a2e; --m3: #ffd27d; .mist { opacity: .9; } .mist.a { animation-duration: 3s; } .mist.b { animation-duration: 4s; } .mist.c { animation-duration: 2.4s; } }
+}
+@keyframes stone-core { 0%, 100% { scale: .7; opacity: .7; } 50% { scale: 1.05; opacity: 1; } }
+@keyframes stone-gather { 0% { opacity: 0; scale: .4; } 34% { opacity: 1; scale: .7; } 44% { scale: 2.2; opacity: 1; } 80%, 100% { opacity: 0; scale: 1; } }
+@keyframes stone-flash { 0%, 36% { opacity: 0; } 44% { opacity: 1; } 82%, 100% { opacity: 0; } }

@@ -1,21 +1,21 @@
 /* One turn of Gandalf's work: his mark and what he is doing on one line, the steps on a rail under it. */
-.turn-head { justify-content: flex-start; gap: .5rem; max-width: 100%; height: 28px; margin-left: -.35rem; padding: 0 .5rem 0 .35rem; background: none; box-shadow: none; font: 13.5px/1 var(--sans); color: var(--soft); cursor: default; }
+.turn-head { justify-content: flex-start; gap: .5rem; max-width: 100%; height: 28px; margin-left: -.4rem; padding: 0 .55rem 0 .4rem; background: none; font: 14px/1 var(--sans); letter-spacing: -.006em; color: var(--faint); cursor: default; }
 .turn-head:hover { background: none; }
 .turn-head:active { scale: 1; }
 .turn.stepped .turn-head { cursor: pointer; }
-.turn.stepped .turn-head:hover { background: var(--hover); color: var(--ink); }
-.mark { width: 18px; height: 18px; color: var(--faint); }
+.turn.stepped .turn-head:hover { background: var(--fill); color: var(--ink); }
+.mark { width: 15px; height: 15px; color: var(--faint); }
 .turn-label { min-width: 0; padding: 2px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: opacity 160ms var(--out), filter 160ms var(--out), translate 160ms var(--out); }
 .turn-label.swap { opacity: 0; filter: blur(2px); translate: 0 3px; }
-.turn-time { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.turn-time { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .turn-time:empty { display: none; }
-.turn-head [data-icon="chevron"] { display: none; width: 14px; height: 14px; color: var(--faint); rotate: -90deg; transition: rotate var(--base) var(--out); }
+.turn-head [data-icon="chevron"] { display: none; width: 13px; height: 13px; margin-left: -.2rem; color: var(--faint); rotate: -90deg; transition: rotate var(--base) var(--out); }
 .turn.stepped [data-icon="chevron"] { display: inline-grid; }
 .turn-head[aria-expanded="true"] [data-icon="chevron"] { rotate: 0deg; }
 .turn-head[aria-expanded="true"] + .fold { grid-template-rows: 1fr; }
 
-/* At work: the star turns and the words shimmer. Waiting on the user: both hold still, in ember. */
-.turn[data-state="working"] .mark { color: var(--accent-ink); filter: drop-shadow(0 0 5px color-mix(in oklab, var(--accent-ink) 55%, transparent)); animation: cast 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+/* At work: the star turns and the words shimmer. Waiting on the user: both hold still, in orange. */
+.turn[data-state="working"] .mark { color: var(--accent); animation: cast 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes cast { 50% { scale: .62; } to { rotate: 90deg; } }
 .turn[data-state="working"] .turn-label, .step[data-status="active"] .step-words {
   background: linear-gradient(90deg, #0000 calc(50% - 3ch), var(--ink), #0000 calc(50% + 3ch)) 100% 50% / 300% 100% no-repeat, linear-gradient(var(--faint), var(--faint));
@@ -23,19 +23,20 @@
 .turn[data-state="waiting"] .mark { color: var(--ember); animation: breathe 1.6s ease-in-out infinite; }
 .turn[data-state="waiting"] .turn-label { color: var(--ember-ink); }
 
-.steps { margin: 0; padding: .3rem 0 .15rem; list-style: none; }
+.steps { margin: 0; padding: .35rem 0 .2rem; list-style: none; }
 .step { position: relative; transition: opacity var(--slow) var(--out), translate var(--slow) var(--out); }
 @starting-style { .step { opacity: 0; translate: 0 -5px; } }
-.step:not(:last-child)::before { content: ""; position: absolute; top: 24px; bottom: -4px; left: 8.5px; width: 1px; background: var(--line2); }
-.step summary { display: flex; align-items: center; gap: .6rem; min-height: 28px; font-size: 13.5px; color: var(--soft); cursor: pointer; list-style: none; }
+.step:not(:last-child)::before { content: ""; position: absolute; top: 25px; bottom: -3px; left: 7px; width: 1px; background: var(--line2); }
+.step summary { display: flex; align-items: center; gap: .65rem; min-height: 30px; font-size: 14px; letter-spacing: -.006em; color: var(--soft); cursor: pointer; list-style: none; }
 .step summary::-webkit-details-marker { display: none; }
-.step summary [data-icon] { width: 18px; height: 18px; padding: 2px; color: var(--faint); }
+.step summary [data-icon] { width: 15px; height: 15px; color: var(--faint); }
 .step-words { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .step summary:hover .step-words, .step details[open] .step-words { color: var(--ink); }
-.step-time { margin-left: auto; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.step-time { margin-left: auto; font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .step[data-status="failed"] summary [data-icon], .step[data-status="failed"] .step-words { color: var(--bad); }
-.step details > :not(summary) { margin: .15rem 0 .55rem 1.75rem; }
-.step-rune { display: inline-block; padding: .1rem .4rem; border-radius: 5px; background: var(--hover); font: 11.5px/1.5 var(--mono); color: var(--faint); }
-.step-out { max-height: 11rem; padding: .5rem .65rem; overflow-y: auto; border-radius: var(--r2); background: var(--sunk); box-shadow: var(--ring); font: 12px/1.5 var(--mono); color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
-.step-note { font-size: 13px; color: var(--soft); }
-.shot { display: block; width: 100%; max-width: 420px; border-radius: var(--r2); box-shadow: var(--ring); }
+.step details > :not(summary) { margin: .2rem 0 .6rem 1.6rem; }
+.step-rune { display: inline-block; padding: .1rem .45rem; border-radius: 6px; background: var(--fill); font: 11.5px/1.5 var(--mono); color: var(--soft); }
+.step-out { max-height: 11rem; padding: .6rem .8rem; overflow-y: auto; border-radius: var(--r3); background: var(--group); font: 12px/1.55 var(--mono); color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.step .kv { padding: .6rem .8rem; border-radius: var(--r3); background: var(--group); }
+.step-note { font-size: 13.5px; color: var(--soft); }
+.shot { display: block; width: 100%; max-width: 420px; border-radius: var(--r3); box-shadow: var(--shadow1); }

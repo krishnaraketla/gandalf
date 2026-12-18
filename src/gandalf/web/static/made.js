@@ -13,7 +13,7 @@ export function found(text = "") {
 }
 
 function link(label, href, iconName, download) {
-  const node = Object.assign(el("a", "chip"), { href, target: "_blank", rel: "noopener noreferrer" });
+  const node = Object.assign(el("a", "chip"), { href, target: "_blank", rel: "noopener noreferrer", ariaLabel: label });
   if (download) node.download = "";
   node.append(icon(iconName), el("span", "", label));
   return node;

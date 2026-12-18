@@ -1,0 +1,77 @@
+/* Gandalf (orb.js): real fire in a ball of clear glass. Every length is in em, so the font size is his size and one orb
+   serves the sidebar, the top bar and the home screen. The fire passes behind the glass like a globe and licks upward,
+   and the glass loosens into a blob while he works: SVG filters, picked here by state. The glass's rim and reflections
+   stay where the light is. */
+gandalf-orb {
+  --cast: 1.8s; --forge: 2.4s; --kindle: 2.8s;  /* how long app.js shows each one-off state */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --turn: 44s;  /* how long one length of fire takes to pass behind the glass */
+  --lick: url(#orb-flame);  /* how the flames move */
+  --shape: url(#orb-rest);  /* how the glass moves: at rest, all but round */
+  --halo: light-dark(rgb(255 140 40 / .34), rgb(255 128 32 / .55));
+  position: relative; display: inline-grid; grid-template: 1em / 1em; place-items: center; flex: none;  /* the glow spills out evenly */
+  > * { grid-area: 1 / 1; }
+  :is(i, b) { display: block; }
+  .glow { width: 1.1em; height: 1.1em; border-radius: 50%; opacity: .8; transition: opacity .6s;
+    background: radial-gradient(closest-side, var(--halo), light-dark(rgb(255 150 60 / .08), rgb(255 90 20 / .14)) 62%, transparent);
+    animation: orb-breathe 5s ease-in-out infinite; }
+  .ball { position: relative; width: .86em; height: .86em; filter: var(--shape); }
+  .ball > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 50%; }
+  /* A little larger than the ball, so the licking never pulls in an edge; the mask leaves the ball, under its rim */
+  .flames { inset: -6%; width: 112%; height: 112%; border-radius: 0; overflow: clip; filter: var(--lick);
+    mask: radial-gradient(closest-side, #000 83%, transparent 87.5%); }
+  .strip { display: flex; width: 225%; height: 100%; filter: brightness(1.12) saturate(1.06); animation: orb-turn var(--turn) linear infinite; }
+  .strip img { flex: none; width: 33.334%; height: 100%; margin: 0; }  /* three lengths of fire, end to end */
+  .shade { background: radial-gradient(closest-side, transparent 66%, rgb(60 16 0 / .1) 84%, rgb(30 6 0 / .38)); }  /* round: dimming to the edge */
+  .shade::before { content: ""; position: absolute; inset: 0; border-radius: 50%; mix-blend-mode: screen;  /* and lit from within */
+    background: radial-gradient(closest-side, rgb(255 150 60 / .34), rgb(255 120 40 / .1) 55%, transparent 75%); }
+  .flash { opacity: 0; mix-blend-mode: screen;
+    background: radial-gradient(closest-side, #fff, #fff1cc 36%, rgb(255 200 110 / .75) 70%, rgb(255 150 60 / .25)); }
+  .bloom { width: 1.5em; height: 1.5em; border-radius: 50%; opacity: 0; pointer-events: none;
+    background: radial-gradient(closest-side, rgb(255 244 214 / .85), rgb(255 206 120 / .45) 36%, rgb(255 160 60 / .14) 64%, transparent); }
+
+  /* A turn has begun: the glass loosens and the fire wakes. He is at it: the ball writhes and the fire roars. */
+  &[data-state="thinking"] { --turn: 18s; --shape: url(#orb-wobble); .glow { opacity: 1; } }
+  &[data-state="working"] { --turn: 7s; --lick: url(#orb-blaze); --shape: url(#orb-surge);
+    --halo: light-dark(rgb(255 130 30 / .45), rgb(255 136 40 / .72));
+    .strip { filter: brightness(1.24) saturate(1.14); } .glow { opacity: 1; animation-duration: 1.4s; } }
+
+  /* A rune is cast: the fire draws in, then floods the glass with light that blooms past it and settles */
+  &[data-state="casting"] { --turn: 12s; --shape: url(#orb-wobble);
+    .ball { animation: orb-gather var(--cast) var(--ease) infinite; } .strip { animation-name: orb-turn, orb-kindle;
+      animation-duration: var(--turn), var(--cast); animation-timing-function: linear, var(--ease); }
+    .flash { animation: orb-flood var(--cast) var(--ease) infinite; } .bloom { animation: orb-bloom var(--cast) var(--ease) infinite; } }
+
+  /* A spell is saved: the glass bends, twirls and reforms while the fire whirls round inside it */
+  &[data-state="forging"] { --turn: 2.6s; --shape: url(#orb-melt); --halo: light-dark(rgb(255 170 60 / .45), rgb(255 180 70 / .7));
+    .ball { animation: orb-forge var(--forge) cubic-bezier(.45, 0, .3, 1) infinite; } .glow { opacity: 1; } }
+
+  /* A Signal Fire is lit: the fire burns deep red and gold and the glow beats, like a beacon */
+  &[data-state="signal"] { --turn: 26s; --halo: light-dark(rgb(230 40 10 / .42), rgb(255 50 20 / .75));
+    .strip { animation-name: orb-turn, orb-beacon; animation-duration: var(--turn), calc(var(--kindle) / 2);
+      animation-timing-function: linear, ease-in-out; }
+    .glow { animation: orb-beam calc(var(--kindle) / 2) ease-in-out infinite; } }
+
+  /* Drawn still, as the sidebar shows him: the globe without the turning, the licking or the blob */
+  &[data-state="still"] { --lick: url(#orb-still); --shape: none; &, * { animation: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  gandalf-orb { --lick: url(#orb-still) !important; --shape: none !important; &, * { animation: none !important; } }
+}
+
+@keyframes orb-turn { to { translate: -33.334%; } }  /* one length of fire: three in the strip, so it loops unseen */
+@keyframes orb-breathe { 0%, 100% { scale: .96; } 50% { scale: 1.05; } }
+@keyframes orb-gather { 0%, 28%, 70%, 100% { scale: 1; } 42% { scale: 1.06; } }  /* swells, never shrinks below its size at rest */
+@keyframes orb-kindle { 0%, 100% { filter: brightness(1.12) saturate(1.06); } 28% { filter: brightness(1.45); } 42% { filter: brightness(2) saturate(.7); } 78% { filter: brightness(1.16); } }
+@keyframes orb-flood { 0%, 30% { opacity: 0; } 42% { opacity: .95; } 80%, 100% { opacity: 0; } }
+@keyframes orb-bloom { 0%, 34% { opacity: 0; scale: .6; } 46% { opacity: 1; scale: .95; } 86%, 100% { opacity: 0; scale: 1.25; } }
+@keyframes orb-forge {
+  0%, 100% { rotate: 0deg; scale: 1; }
+  18% { rotate: -22deg; scale: 1.1 .9; }   /* bends */
+  36% { rotate: 16deg; scale: .9 1.12; }   /* twirls back, drawn up */
+  54% { rotate: -9deg; scale: 1.06 .95; }
+  72% { rotate: 4deg; scale: .97 1.03; }  /* and reforms */
+  86% { rotate: 0deg; scale: 1; }
+}
+@keyframes orb-beacon { 0%, 100% { filter: hue-rotate(-16deg) saturate(1.6) brightness(.78); } 30% { filter: hue-rotate(-10deg) saturate(1.45) brightness(1.4); } }
+@keyframes orb-beam { 0%, 100% { opacity: .55; scale: .94; } 30% { opacity: 1; scale: 1.3; } }

@@ -1,0 +1,70 @@
+/* Fire in glass (orbs/orb-fire): the picture Krishna chose, set moving. The fire turns behind the glass like a globe
+   and licks upward, and the glass loosens into a blob while he works: SVG filters that draw.js adds to the page once,
+   picked here by state. The glass's rim and reflections stay where the light is. */
+.av[data-style="orb-fire"] {
+  grid-template: 1em / 1em;  /* the glow and the bloom, wider than the avatar, spill out evenly instead of widening it */
+  --turn: 44s;  /* how long one length of fire takes to pass behind the glass */
+  --lick: url(#orb-fire-flame);  /* how the flames move */
+  --shape: url(#orb-fire-rest);  /* how the glass moves: at rest, all but round */
+  --halo: light-dark(rgb(255 140 40 / .34), rgb(255 128 32 / .55));
+  .glow { width: 1.1em; height: 1.1em; border-radius: 50%; opacity: .8; transition: opacity .6s;
+    background: radial-gradient(closest-side, var(--halo), light-dark(rgb(255 150 60 / .08), rgb(255 90 20 / .14)) 62%, transparent);
+    animation: orb-fire-breathe 5s ease-in-out infinite; }
+  .ball { position: relative; width: .86em; height: .86em; filter: var(--shape); }
+  .ball > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 50%; box-shadow: none; }
+  /* A little larger than the ball, so the licking never pulls in an edge; the mask leaves the ball, under its rim */
+  .fire { inset: -6%; width: 112%; height: 112%; border-radius: 0; overflow: clip; filter: var(--lick);
+    mask: radial-gradient(closest-side, #000 83%, transparent 87.5%); }
+  .turn { display: flex; width: 225%; height: 100%; filter: brightness(1.12) saturate(1.06); animation: orb-fire-turn var(--turn) linear infinite; }
+  .turn img { flex: none; width: 33.334%; height: 100%; margin: 0; }  /* three lengths of fire, end to end */
+  .shade { background: radial-gradient(closest-side, transparent 66%, rgb(60 16 0 / .1) 84%, rgb(30 6 0 / .38)); }  /* round: dimming to the edge */
+  .shade::before { content: ""; position: absolute; inset: 0; border-radius: 50%; mix-blend-mode: screen;  /* and lit from within */
+    background: radial-gradient(closest-side, rgb(255 150 60 / .34), rgb(255 120 40 / .1) 55%, transparent 75%); }
+  .flash { opacity: 0; mix-blend-mode: screen;
+    background: radial-gradient(closest-side, #fff, #fff1cc 36%, rgb(255 200 110 / .75) 70%, rgb(255 150 60 / .25)); }
+  .bloom { width: 1.5em; height: 1.5em; border-radius: 50%; opacity: 0; pointer-events: none;
+    background: radial-gradient(closest-side, rgb(255 244 214 / .85), rgb(255 206 120 / .45) 36%, rgb(255 160 60 / .14) 64%, transparent); }
+
+  /* A turn has begun: the glass loosens and the fire wakes. He is at it: the ball writhes and the fire roars. */
+  &[data-state="thinking"] { --turn: 18s; --shape: url(#orb-fire-wobble); .glow { opacity: 1; } }
+  &[data-state="working"] { --turn: 7s; --lick: url(#orb-fire-blaze); --shape: url(#orb-fire-surge);
+    --halo: light-dark(rgb(255 130 30 / .45), rgb(255 136 40 / .72));
+    .turn { filter: brightness(1.24) saturate(1.14); } .glow { opacity: 1; animation-duration: 1.4s; } }
+
+  /* A tool is used: the fire draws in, then floods the glass with light that blooms past it and settles. No lines. */
+  &[data-state="casting"] { --turn: 12s; --shape: url(#orb-fire-wobble);
+    .ball { animation: orb-fire-gather var(--cast) var(--ease) infinite; } .turn { animation-name: orb-fire-turn, orb-fire-kindle;
+      animation-duration: var(--turn), var(--cast); animation-timing-function: linear, var(--ease); }
+    .flash { animation: orb-fire-flood var(--cast) var(--ease) infinite; } .bloom { animation: orb-fire-bloom var(--cast) var(--ease) infinite; } }
+
+  /* A spell is saved: the glass bends, twirls and reforms while the fire whirls round inside it */
+  &[data-state="forging"] { --turn: 2.6s; --shape: url(#orb-fire-melt); --halo: light-dark(rgb(255 170 60 / .45), rgb(255 180 70 / .7));
+    .ball { animation: orb-fire-forge var(--forge) cubic-bezier(.45, 0, .3, 1) infinite; } .glow { opacity: 1; } }
+
+  /* A scheduled task fires: the fire burns deep red and gold and the glow beats, like a beacon. No flame drawn on top. */
+  &[data-state="signal"] { --turn: 26s; --halo: light-dark(rgb(230 40 10 / .42), rgb(255 50 20 / .75));
+    .turn { animation-name: orb-fire-turn, orb-fire-beacon; animation-duration: var(--turn), calc(var(--kindle) / 2);
+      animation-timing-function: linear, ease-in-out; }
+    .glow { animation: orb-fire-beam calc(var(--kindle) / 2) ease-in-out infinite; } }
+
+  /* Drawn still (the sidebar), or for those who would rather nothing moved: the globe without the licking or the blob */
+  &[data-state="still"] { --lick: url(#orb-fire-still); --shape: none; }
+}
+@media (prefers-reduced-motion: reduce) { .av[data-style="orb-fire"] { --lick: url(#orb-fire-still) !important; --shape: none !important; } }
+
+@keyframes orb-fire-turn { to { translate: -33.334%; } }  /* one length of fire: three in the strip, so it loops unseen */
+@keyframes orb-fire-breathe { 0%, 100% { scale: .96; } 50% { scale: 1.05; } }
+@keyframes orb-fire-gather { 0%, 28%, 70%, 100% { scale: 1; } 42% { scale: 1.06; } }  /* swells, never shrinks below its size at rest */
+@keyframes orb-fire-kindle { 0%, 100% { filter: brightness(1.12) saturate(1.06); } 28% { filter: brightness(1.45); } 42% { filter: brightness(2) saturate(.7); } 78% { filter: brightness(1.16); } }
+@keyframes orb-fire-flood { 0%, 30% { opacity: 0; } 42% { opacity: .95; } 80%, 100% { opacity: 0; } }
+@keyframes orb-fire-bloom { 0%, 34% { opacity: 0; scale: .6; } 46% { opacity: 1; scale: .95; } 86%, 100% { opacity: 0; scale: 1.25; } }
+@keyframes orb-fire-forge {
+  0%, 100% { rotate: 0deg; scale: 1; }
+  18% { rotate: -22deg; scale: 1.1 .9; }   /* bends */
+  36% { rotate: 16deg; scale: .9 1.12; }   /* twirls back, drawn up */
+  54% { rotate: -9deg; scale: 1.06 .95; }
+  72% { rotate: 4deg; scale: .97 1.03; }  /* and reforms */
+  86% { rotate: 0deg; scale: 1; }
+}
+@keyframes orb-fire-beacon { 0%, 100% { filter: hue-rotate(-16deg) saturate(1.6) brightness(.78); } 30% { filter: hue-rotate(-10deg) saturate(1.45) brightness(1.4); } }
+@keyframes orb-fire-beam { 0%, 100% { opacity: .55; scale: .94; } 30% { opacity: 1; scale: 1.3; } }

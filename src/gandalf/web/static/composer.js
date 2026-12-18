@@ -78,6 +78,7 @@ export function composer({ submit, stop }) {
     keep();
   };
   $("#spells").onclick = () => { fill("/"); words.focus(); words.dispatchEvent(new Event("input")); };
+  form.onclick = click => click.target.closest("button, textarea") || words.focus();  // a click anywhere in the box lands in the field
 
   return {
     open(id) {  // a message still held goes back to being the draft of the chat it was typed in

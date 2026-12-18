@@ -36,10 +36,19 @@ class FileChats:
             self.add(chat, {"type": "title", "text": title})
 
     def delete(self, chat: str) -> None:
-        """Forgets a chat, and when it was last looked at."""
+        """Forgets a chat, when it was last looked at, and whether it was pinned."""
         if self.has(chat):
             self._file(chat).unlink()
             self._seen_file(chat).unlink(missing_ok=True)
+            self._pinned_file(chat).unlink(missing_ok=True)
+
+    def pin(self, chat: str, on: bool) -> None:
+        """Keeps a chat in the sidebar's Pinned section, or lets it go back to its day. Kept beside the chat, not in it."""
+        if self.has(chat):
+            if on:
+                self._pinned_file(chat).touch()
+            else:
+                self._pinned_file(chat).unlink(missing_ok=True)
 
     def search(self, words: str) -> list[dict]:
         """The chats where the user or Gandalf said the words, newest first, each with the place it was said."""
@@ -72,7 +81,7 @@ class FileChats:
     def all(self) -> list[dict]:
         """Every chat, the one most recently used first."""
         files = sorted(self.root.glob("*.jsonl"), key=lambda file: file.stat().st_mtime, reverse=True)
-        return [{"id": file.stem, "title": self._title(file), "unread": self._unread(file),
+        return [{"id": file.stem, "title": self._title(file), "unread": self._unread(file), "pinned": self._pinned_file(file.stem).exists(),
                  "at": datetime.fromtimestamp(file.stat().st_mtime, timezone.utc).isoformat(timespec="seconds")}
                 for file in files]
 
@@ -96,3 +105,6 @@ class FileChats:
 
     def _seen_file(self, chat: str) -> Path:
         return self.root / f"{chat}.seen"
+
+    def _pinned_file(self, chat: str) -> Path:
+        return self.root / f"{chat}.pinned"
