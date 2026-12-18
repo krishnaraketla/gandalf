@@ -4,7 +4,7 @@ A model not listed here has no known price: its cost is left out, never guessed.
 
 from datetime import date
 
-AS_OF = "2026-12-17"
+AS_OF = "2026-12-18"
 WRITE = 1.25  # a cache write costs this many times the input price (Claude's five-minute cache, OpenAI's 30-minute write)
 
 # dollars per million tokens: input, output, cache read. A model not in this table has no verified
@@ -27,6 +27,10 @@ WRITE = 1.25  # a cache write costs this many times the input price (Claude's fi
 # DeepSeek's rows are the peak rate (off-peak is half), read 2026-12-17 from
 # https://api-docs.deepseek.com/quick_start/pricing. deepseek-chat is not on that page, so it is
 # not priced: a guess from a third-party listing would invent a bill.
+# gemini-3.1-pro-preview Standard, read 2026-12-18 from
+# https://aistudio.google.com/docs/pricing (paid tier). Input $2.00, cached input $0.20,
+# output $12.00 per 1M at or under 200k tokens. Above 200k the whole prompt is $4.00 / $0.40 /
+# $18.00. The customtools id uses the same rates. Cache storage is not in the usage block.
 PRICES = {
     "claude-opus-5-5": (4.00, 20.00, 0.20),
     "claude-sonnet-5-5": (2.00, 10.00, 0.10),
@@ -37,6 +41,7 @@ PRICES = {
     "gpt-5-nano": (0.05, 0.40, 0.005),
     "gpt-5.4": (2.50, 15.00, 0.25),
     "gemini-2.5-pro": (1.25, 10.00, 0.125),
+    "gemini-3.1-pro": (2.00, 12.00, 0.20),
     "gemini-3.7-flash": (0.75, 3.75, 0.075),
     "gemini-3.8-flash": (0.75, 3.75, 0.075),
     "deepseek-flash": (0.30, 1.20, 0.006),
@@ -48,6 +53,7 @@ LATER = {  # a price that changes on a day: from then on, it replaces the one ab
 }
 LONG = {"claude-haiku-5-5": (100_000, (0.50, 2.50, 0.05)),  # prompts past this many tokens pay more
         "gemini-2.5-pro": (200_000, (2.50, 15.00, 0.25)),
+        "gemini-3.1-pro": (200_000, (4.00, 18.00, 0.40)),
         "gpt-6.2-sol": (272_000, (4.00, 15.00, 0.20)),  # input and cache double, output is 1.5x
         "gpt-6-luna": (272_000, (4.00, 15.00, 0.20)),
         "gpt-5.4": (272_000, (5.00, 22.50, 0.50))}

@@ -92,6 +92,11 @@ def pair_from(run_id, harness, model, rows, tasks, color) -> dict:
     failures_pass1 = []
     failures_pass3 = []
     saw_pass3 = False
+    # A one-trial sweep leaves pass@3 blank. Once any task was run three times, a task that
+    # already passed is a pass@3: another trial cannot take that pass away.
+    run_has_three = any(
+        len([row for row in trials if row["status"] != "not_run"]) >= 3 for trials in by.values()
+    )
     for task in sorted(tasks.values(), key=lambda item: item.order):
         trials = by.get(task.id, [])
         started_trials = [row for row in trials if row["status"] != "not_run"]
@@ -102,7 +107,13 @@ def pair_from(run_id, harness, model, rows, tasks, color) -> dict:
         ordered = sorted(started_trials, key=lambda row: row["trial"])
         ok = all(row["passed"] for row in ordered)
         first_ok = bool(ordered[0]["passed"])
-        any3 = any(bool(row["passed"]) for row in ordered[:3]) if len(ordered) >= 3 else None
+        window = ordered[:3]
+        if len(ordered) >= 3:
+            any3 = any(bool(row["passed"]) for row in window)
+        elif run_has_three and any(bool(row["passed"]) for row in window):
+            any3 = True
+        else:
+            any3 = None
         # Mean $/task from billable trials only — empty 429s must not pull the slider month to $0
         usable = [row for row in ordered if row["dollars"] is not None and not row.get("empty_cost")]
         mean = (sum(row["dollars"] for row in usable) / len(usable)) if usable else None

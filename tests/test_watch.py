@@ -88,6 +88,10 @@ def test_cost_follows_the_price_of_each_kind_of_token():
     assert prices.cost("gpt-6-luna", {"input": 272_001, "output": 1_000_000}) == pytest.approx(272_001 * 4 / 1e6 + 15)
     assert prices.cost("deepseek-flash", {"input": 1_000_000, "output": 0, "cache_read": 800_000}) == pytest.approx(0.0648)
     assert prices.cost("deepseek-chat", {"input": 1_000_000, "output": 1}) is None  # not on DeepSeek's pricing page
+    # gemini-3.1-pro-preview: $2 fresh, $12 out, $0.20 cache read; long rate past 200k
+    assert prices.cost("gemini-3.1-pro-preview", {"input": 100_000, "output": 100_000, "cache_read": 0}) == pytest.approx(1.4)
+    assert prices.cost("gemini-3.1-pro-preview", {"input": 100_000, "output": 0, "cache_read": 80_000}) == pytest.approx(2 * 0.02 + 0.2 * 0.08)
+    assert prices.cost("gemini-3.1-pro-preview", {"input": 200_001, "output": 1_000_000}) == pytest.approx(200_001 * 4 / 1e6 + 18)
 
 
 async def test_a_model_call_is_kept_with_its_tokens_cost_and_the_model_that_answered(monkeypatch, home):

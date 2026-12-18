@@ -5,3 +5,9 @@
 === START gpt-6-luna 2026-12-17T21:03:34Z log=/Users/krishna/gandalf/evals/logs/full-paste-gpt-6-luna-20261217T210334.log ===
 === DONE gpt-6-luna exit=0 2026-12-17T21:06:27Z ===
 === ALL DONE 2026-12-17T21:06:27Z ===
+=== START gemini-3.7-flash 2026-12-18T22:40:26Z log=evals/logs/sourced-gemini-3.7-flash-20261218T224026.log harness=sourced ceiling=5 trials=1 ===
+=== DONE gemini-3.7-flash exit= 2026-12-18T22:45:30Z ===
+=== START gemini-3.1-pro-preview pass@3 2026-12-18T22:51:59Z log=evals/logs/sourced-gemini-3.1-pro-preview-passat3-20261218T225159.log ===
+=== START flash browser.market trials 1-2 2026-12-18T22:52:03Z log=evals/logs/sourced-gemini-3.7-flash-browser-market-passat3-20261218T225203.log ===
+=== DONE flash browser.market exit=0 2026-12-18T22:53:08Z ===
+=== DONE gemini-3.1-pro-preview exit=0 2026-12-18T23:09:42Z ===

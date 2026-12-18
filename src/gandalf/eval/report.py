@@ -66,7 +66,7 @@ def run_block(key: tuple, rows: list[dict], tasks: dict) -> str:
     for k in (3,):
         at = pass_at(started, k)
         if at is not None:
-            body.append(f"  pass@{k} {at:.2f} on tasks with {k} started trials (any trial passes)")
+            body.append(f"  pass@{k} {at:.2f} (any of the first {k} trials; a task that already passed counts)")
         every = pass_all(started, k)
         if every is not None:
             body.append(f"  pass^{k} {every:.2f} on tasks with {k} started trials (every trial passes)")
@@ -176,12 +176,24 @@ def month_delta(base, new, tasks, shared) -> str:
 
 
 def pass_at(rows: list[dict], k: int) -> float | None:
-    """Share of tasks where at least one of the first k trials passed. None when no task has k trials."""
-    ready = [ordered[:k] for trials in by_task(rows).values()
-             if len(ordered := sorted(trials, key=lambda row: row["trial"])) >= k]
-    if not ready:
+    """Share of tasks where at least one of the first k trials passed.
+
+    None when the run never reached k trials, so a one-trial sweep does not invent pass@k.
+    Once it has, a task that already passed is settled: another trial cannot take that away.
+    A task that failed and was not run k times is still open, so it stays out of the rate.
+    """
+    settled: list[bool] = []
+    saw_k = False
+    for trials in by_task(rows).values():
+        ordered = sorted(trials, key=lambda row: row["trial"])
+        if len(ordered) >= k:
+            saw_k = True
+        window = ordered[:k]
+        if any(row["passed"] for row in window) or len(ordered) >= k:
+            settled.append(any(row["passed"] for row in window))
+    if not saw_k or not settled:
         return None
-    return sum(any(trial["passed"] for trial in trials) for trials in ready) / len(ready)
+    return sum(settled) / len(settled)
 
 
 def pass_all(rows: list[dict], k: int) -> float | None:

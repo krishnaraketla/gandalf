@@ -154,6 +154,33 @@ def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
     assert mail[4] is True and mail[5] is None  # first trial pass; no pass@3 yet
 
 
+def test_pass_at_3_counts_tasks_that_already_passed(tmp_path):
+    """Retrying only the failure must not drop the tasks that passed on trial one.
+
+    pass@3 is 'any of the first three passed'. A task that passed once is already in.
+    A one-trial sweep still leaves pass@3 unset.
+    """
+    from gandalf.eval import dashboard
+    from gandalf.eval.report import pass_at
+
+    path = tmp_path / "ledger.db"
+    tasks = list(load())[:3]
+    for task in tasks[:2]:
+        ledger.add(path, trial_row(task.id, task.family, task.weight))
+    for trial in range(3):
+        ledger.add(path, trial_row(tasks[2].id, tasks[2].family, tasks[2].weight, trial=trial,
+                                   status="fail", passed=0, checklist=0, dollars=0.01,
+                                   started=f"2026-12-17T05:0{trial}:00"))
+    rows = ledger.rows(path)
+    assert pass_at(rows, 3) == pytest.approx(2 / 3)
+    assert pass_at([row for row in rows if row["task"] != tasks[2].id], 3) is None
+    pair = dashboard.data(rows)["pairs"][0]
+    assert pair["pass3"] == pytest.approx(2 / 3)
+    flags = {row[0]: row[5] for row in pair["tasks"] if row[2] != "not_run"}
+    assert flags[tasks[0].id] is True and flags[tasks[1].id] is True and flags[tasks[2].id] is False
+    assert {item["id"] for item in pair["failures_pass3"]} == {tasks[2].id}
+
+
 def test_the_dashboard_reports_pass_at_3_when_a_run_has_three_trials(tmp_path):
     """pass@1 is the first trial; pass@3 is any-of-three — both land in the live JSON."""
     from gandalf.eval import dashboard
