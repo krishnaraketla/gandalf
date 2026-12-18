@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from .. import watch
 from ..errors import MindFailed
+from .wire import chat, wire
 
 
 class DeepSeekMind:
@@ -22,13 +23,13 @@ class DeepSeekMind:
         self.model = model
         self.client = AsyncOpenAI(api_key=os.environ.get("DEEPSEEK_API_KEY"), base_url=self.BASE_URL)
 
-    async def ask(self, system: str, prompt: str, shape):
+    async def ask(self, system: str, prompt, shape):
         instructions = (f"{system}\n\nReply with one JSON object only, matching this JSON schema:\n"
                         f"{json.dumps(shape.model_json_schema())}")
         with watch.model_call("deepseek", self.model) as answered:
             reply = await self.client.chat.completions.create(
                 model=self.model,
-                messages=[{"role": "system", "content": instructions}, {"role": "user", "content": prompt}],
+                messages=[{"role": "system", "content": instructions}, *wire(prompt, chat)],
                 response_format={"type": "json_object"},
             )
             answered(reply.usage, reply.model, reply.choices[0].finish_reason)

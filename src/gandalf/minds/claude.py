@@ -3,6 +3,7 @@ from anthropic import AsyncAnthropic
 from .. import watch
 from ..errors import MindFailed
 from .cache import claude_system
+from .wire import CAST, claude, wire
 
 
 class ClaudeMind:
@@ -11,14 +12,15 @@ class ClaudeMind:
     def __init__(self, model: str):
         self.model, self.client = model, AsyncAnthropic()
 
-    async def ask(self, system: str, prompt: str, shape):
+    async def ask(self, system: str, prompt, shape):
         # Claude caches tools → system → messages only when cache_control marks the static prefix.
         with watch.model_call("anthropic", self.model) as answered:
             reply = await self.client.beta.messages.parse(
                 model=self.model,
                 max_tokens=16000,
                 system=claude_system(self.model, system),
-                messages=[{"role": "user", "content": prompt}],
+                messages=wire(prompt, claude),
+                tools=[CAST], tool_choice={"type": "none"},  # past casts are shown as tool calls; none may be made
                 output_format=shape,  # the reply is constrained to this schema by the API itself
                 output_config={"effort": "high"},
                 betas=["server-side-fallback-2026-07-01"],

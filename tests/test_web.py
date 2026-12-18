@@ -13,8 +13,10 @@ from tests.fixture.mailbox.desk import CLIENT, build as desk
 from tests.fixture.serving import serving
 from gandalf.agent.gandalf import Gandalf
 from gandalf.agent.moves import React, Reply
+from gandalf.agent.talk import own
 from gandalf.customers import Customers
 from gandalf.gate import Doorkeeper, FixedGate
+from gandalf.minds.mind import Message
 from gandalf.minds.scripted import ScriptedMind
 from gandalf.mithril.outside import Pinned, Thread
 from gandalf.spellbook import Fire, Spell
@@ -275,7 +277,7 @@ async def test_a_chat_is_kept_and_gandalf_remembers_it_after_a_restart(chat, mon
     mind = ScriptedMind(wire({"say": "Mog."}))  # as after a restart: a new mind, the chat read back
     gandalf = Gandalf(mind, {}, chat.home, Doorkeeper(FixedGate(False)), chat.home.chats.read(kept))
     assert [event async for event in gandalf.hear("What is my cat called?")][-1]["text"] == "Mog."
-    assert "User: My cat is called Mog\nGandalf: Noted.\nUser: What is my cat called?" in mind.asked[0]
+    assert gandalf.talk[:3] == [Message("user", "My cat is called Mog"), own({"say": "Noted."}), Message("user", "What is my cat called?")]
     assert "Something else" not in mind.asked[0]  # another chat is not this one's memory
 
 

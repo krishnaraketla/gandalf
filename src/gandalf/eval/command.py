@@ -5,6 +5,7 @@ import asyncio
 import typer
 
 from ..minds import DEFAULT_MODEL
+from ..watch.stamp import HARNESS
 from . import dashboard, ledger
 from .report import render
 from .runner import CEILING, sweep
@@ -39,13 +40,13 @@ def smoke(task: str = "files.edit", open: bool = typer.Option(False, "--open", h
     chosen = [item for item in load() if item.id == task]
     if not chosen:
         raise typer.BadParameter(f"no task named {task}")
-    asyncio.run(sweep(RUNS, LEDGER, chosen, provider="scripted", model="scripted", harness="full-paste", scripted=True))
+    asyncio.run(sweep(RUNS, LEDGER, chosen, provider="scripted", model="scripted", harness=HARNESS, scripted=True))
     show(open_dashboard=open)
 
 
 @app.command("sweep")
 def sweep_cmd(mind: str = typer.Option(..., help="claude, openai, deepseek or gemini"),
-              harness: str = "full-paste", ceiling: float = CEILING, trials: int = 1,
+              harness: str = HARNESS, ceiling: float = CEILING, trials: int = 1,
               pass_at: int | None = typer.Option(
                   None, "--pass-at",
                   help="Attempts per task for pass@k (overrides --trials). Report shows pass@1 and pass@k when k>1.",
@@ -67,7 +68,7 @@ def sweep_cmd(mind: str = typer.Option(..., help="claude, openai, deepseek or ge
 
 @app.command()
 def finalists(mind: str = typer.Option(..., help="claude, openai, deepseek or gemini"),
-              harness: str = "full-paste", ceiling: float = CEILING, model: str = "",
+              harness: str = HARNESS, ceiling: float = CEILING, model: str = "",
               open: bool = typer.Option(False, "--open", help="Open the HTML dashboard")):
     """Three trials of one harness and one model, with its own ceiling."""
     if mind not in DEFAULT_MODEL:

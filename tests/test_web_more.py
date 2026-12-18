@@ -37,7 +37,8 @@ def test_the_user_reacts_to_an_answer_and_gandalf_sees_it_next_time(page):
 
     from gandalf.agent.gandalf import Gandalf
     seen = Gandalf(None, {}, page.home, None, page.home.chats.read(chat)).talk
-    assert "The user reacted ❤️ to Gandalf's answer" in seen and seen[-1] == "The user took back their reaction"
+    assert [message.text for message in seen[-2:]] == ["The user reacted ❤️ to Gandalf's answer", "The user took back their reaction"]
+    assert {message.source for message in seen[-2:]} == {"harness"}  # told by the harness, not said by the user
 
 
 def test_made_files_are_served_from_the_workspace_and_cannot_run(page):

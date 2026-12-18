@@ -211,15 +211,18 @@ a card in the web chat (`web/`), or a prompt in the terminal.
   home folder, a time limit; with no sandbox nothing runs. Packages install only at exact versions.
   Web fetches send nothing of yours and refuse this machine and private networks. Browser clicks
   and typing ask, naming the page; a password is typed from the Strong Box by name, never shown to
-  Gandalf. A fact he remembers after reading outside content stays marked unconfirmed until you confirm it.
+  Gandalf. A fact he remembers in a chat that holds outside content stays marked unconfirmed until you confirm it.
 - **Nobody watching, nothing written.** A Signal Fire's turn asks no one: every write is refused and
   no secret is requested. A health check that finds a broken rune withdraws it from the thread.
 - **The spellbook changes only on your yes.** Saving a spell or lighting a fire from the chat asks
   first, and a spell running unattended cannot change the spellbook at all. The Spells page saves or
   deletes on your click, and a spell that a Signal Fire casts is kept until that fire is put out, so
   no fire is left casting nothing.
-- **What a website says is data.** Rune results are shown to the mind as results and to you as
-  plain text, never as instructions or HTML.
+- **What a website says is data.** Every message the mind is shown carries who it is from: you,
+  Gandalf, the harness or the outside. Only your words go in your turns. A rune's result goes back
+  as a tool result (on Gemini, as a message of its own), and what came from outside sits in a tag
+  sealed with a random code that is cut out of the content, so a page cannot close its tag or pass
+  for you or the harness. You are shown results as plain text, never as HTML.
 - **Secrets stay out of sight.** A rune names the secrets it needs; the harness takes them from the
   Strong Box (the operating system's keychain) or asks at the Keyhole, and types them itself. No
   caller supplies one, and none reaches the mind, the chat, a thread or the Record. A secret goes
@@ -274,6 +277,7 @@ every model call goes through `minds/`.
   to `127.0.0.1:8702`, and the Strong Box is this machine's keychain. Serving customers over the
   internet needs a public address with TLS, a public redirect address, and a Strong Box for a server.
 - Customers from the terminal: `gandalf chat` and the other commands act on the owner's home.
+- Screening for prompt injection. Outside content is marked and sealed, not inspected.
   Removing a customer, and sharing the owner's proven runes with customers.
 - A Strong Box for a machine with no keychain (the always-on VM), and a Keyhole for runes served to
   other MCP clients; there, store the secret first with `gandalf keyhole`.

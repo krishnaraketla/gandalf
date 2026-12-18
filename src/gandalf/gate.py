@@ -46,7 +46,7 @@ class Doorkeeper:
 
     def __init__(self, gate: Gate, keyhole=None):
         self.gate, self.keyhole, self.away, self.busy = gate, keyhole, False, asyncio.Lock()
-        self.heard = False  # whether this turn has read content from outside: a web page, a file, an app
+        self.heard = False  # whether the conversation holds content from outside: a web page, a file, an app
         self.chat = None    # the chat this turn belongs to, where what it tells the user is kept
 
     async def choose(self, question: str, options: list[str]) -> str | None:

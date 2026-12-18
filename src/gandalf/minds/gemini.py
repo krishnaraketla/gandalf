@@ -17,7 +17,7 @@ class GeminiMind:
         self.model = model
         self.client = AsyncOpenAI(api_key=os.environ.get("GEMINI_API_KEY"), base_url=self.BASE_URL)
 
-    async def ask(self, system: str, prompt: str, shape):
+    async def ask(self, system: str, prompt, shape):
         # system role → systemInstruction; Gemini includes it in the implicitly cached prefix.
         with watch.model_call("gcp.gemini", self.model) as answered:
             reply = await self.client.chat.completions.parse(

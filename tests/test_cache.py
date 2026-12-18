@@ -35,7 +35,7 @@ def test_the_table_routes_gpt_6_2_to_developer_and_5_x_to_instructions():
     assert packed["input"][1] == {"role": "user", "content": "hi"}
 
     legacy = openai_messages("gpt-5.4", "Be Gandalf.", "hi")
-    assert legacy == {"instructions": "Be Gandalf.", "input": "hi"}
+    assert legacy == {"instructions": "Be Gandalf.", "input": [{"role": "user", "content": "hi"}]}
 
 
 def test_claude_marks_cache_control_on_the_system_block():

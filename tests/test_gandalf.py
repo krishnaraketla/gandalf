@@ -41,7 +41,7 @@ async def test_gandalf_weaves_runes_into_an_answer(summon):
     assert [event["type"] for event in events] == ["cast", "result", "cast", "result", "say"]
     assert json.loads(events[3]["text"]) == {"rating": "4.3"} and events[-1]["text"] == "Dune is rated 4.3."
     asked = gandalf.mind.asked
-    assert "- bookshelf.search_books(query): " in asked[0] and "User: How is Dune rated?" in asked[0]
+    assert "- bookshelf.search_books(query): " in asked[0] and "How is Dune rated?" in asked[0]
     assert '"url": "/book/1"' in asked[1]  # the mind sees each result before its next move
     casting = gandalf.home.record.entries("casting")[0]
     assert casting["wove"] == ["bookshelf.search_books", "bookshelf.get_rating"] and casting["request"] == "How is Dune rated?"
@@ -102,6 +102,16 @@ async def test_a_fact_remembered_after_outside_content_stays_unconfirmed_until_t
         await heard(summon(threads, confirm, {"say": "Confirmed."}), "Yes, I love Dune")
     assert "unconfirmed" not in home.chronicle.read() and "Loves Dune" in home.chronicle.read()
     assert summon.door.gate.asked[-1].startswith("Approve this write?\nchronicle.confirm")
+
+
+async def test_a_fact_remembered_later_in_a_chat_that_holds_outside_content_stays_unconfirmed(summon, home):
+    read = {"cast": "bookshelf.search_books", "inputs": {"query": "Dune"}}
+    async with summon.threads() as (threads, _, _):
+        gandalf = summon(threads, read, {"say": "Found it."}, remember("Loves Dune"), {"say": "Noted."})
+        for said in ("Find Dune", "I love Dune"):
+            async with gandalf.door.turn():  # as the web app does: each message is a turn of its own
+                await heard(gandalf, said)
+    assert "(unconfirmed: came after outside content): Loves Dune" in home.chronicle.read()  # what was read is still in the chat
 
 
 async def test_a_muddled_reply_is_asked_again_then_given_up_on(summon):

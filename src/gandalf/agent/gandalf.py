@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import secrets
 from datetime import datetime
 from pathlib import Path
 
@@ -13,11 +14,13 @@ from ..errors import MindFailed
 from ..gate import Doorkeeper
 from ..home import Home
 from ..minds import Mind
+from ..minds.mind import Message
 from ..native import TRUSTED
 from .moves import Reply, as_dict, typed
+from .talk import SHOWN, framed, outcome, own, recalled
 
 PROMPT = (Path(__file__).parent / "prompt.md").read_text()
-ASK = """Now: {now}
+SHEET = """Now: {now}
 
 Runes:
 {runes}
@@ -29,14 +32,8 @@ Signal Fires:
 {fires}
 
 Chronicle:
-{chronicle}
-
-Conversation:
-{talk}
-
-Your next move:"""
+{chronicle}"""
 MOVES = 12     # the most moves one request may take
-SHOWN = 4000   # how much of a rune's result the mind is shown
 TRIED = 100    # how much of a rune's result is said when a turn runs out of moves
 
 
@@ -44,7 +41,8 @@ class Gandalf:
     def __init__(self, mind: Mind, threads: dict, home: Home, door: Doorkeeper, kept: list[dict] = (), moves: int = MOVES):
         """kept: a chat's events so far, so Gandalf picks up where it left off. moves: the most one request may take."""
         self.mind, self.threads, self.home, self.door, self.most = mind, threads, home, door, moves
-        self.talk: list[str] = [line for event in kept if (line := recall(event))]
+        self.talk: list[Message] = recalled(kept)
+        self.seal = secrets.token_hex(4)  # marks the harness's and the outside's tags in this conversation; nothing outside knows it
 
     async def hear(self, said: str, spell_name: str = "", about: str = ""):
         """Yields what happens as it happens: each cast and its result, then the answer.
@@ -74,10 +72,11 @@ class Gandalf:
                 raise
 
     async def _moves(self, said: str, spell_name: str, about: str, turn):
-        self.talk.append(f"User: {said}")
+        self.talk.append(Message("user", said))
         self.rejected = 0
         wove, tried, answer, seen, repeats, moves = [], [], "", set(), 0, 0
         for moves in range(1, self.most + 1):
+            self.door.heard = any(message.source == "outside" for message in self.talk)  # anywhere in the chat, not only this turn
             move = await self.decide()
             if rune := move.get("cast"):
                 inputs = move.get("inputs") or {}
@@ -87,21 +86,21 @@ class Gandalf:
                 ok, result = await self.cast(rune, inputs)
                 wove.append(rune)
                 tried.append(f"{rune} {'worked' if ok else 'failed'}: {result[:TRIED]}")
-                self.talk += [f"Gandalf cast {rune} {json.dumps(inputs)}", f"{'Result' if ok else 'Failed'}: {result[:SHOWN]}"]
+                self.talk.append(outcome(rune, inputs, ok, result))
                 yield {"type": "result", "ok": ok, "text": result}
             elif emoji := move.get("react"):
                 if not about:  # a Signal Fire's turn has no message to react to
-                    self.talk.append("Not reacted: there is no message here to react to.")
+                    self.talk.append(Message("harness", "Not reacted: there is no message here to react to."))
                     continue
                 yield {"type": "react", "of": about, "emoji": emoji}
-                self.talk.append(f"Gandalf reacted {emoji} to the user's message.")
+                self.talk.append(own({"react": emoji}))
             elif growth := move.get("grow"):
                 if self.door.away:  # a soul changes in a conversation with the user, never alone
-                    self.talk.append("Not grown: your soul changes only while the user is here.")
+                    self.talk.append(Message("harness", "Not grown: your soul changes only while the user is here."))
                     continue
                 self.home.soul.grow(growth)
                 self.home.record.note("soul", grew=growth)
-                self.talk.append(f"Gandalf added to his soul: {growth}")
+                self.talk.append(own({"grow": growth}))
                 yield {"type": "grew", "text": growth}
             else:
                 answer = str(move["say"])
@@ -113,25 +112,27 @@ class Gandalf:
             answer = f"I stopped after {self.most} moves without finishing."
             if tried:
                 answer += " The last steps were: " + "; ".join(tried[-4:])
-        self.talk.append(f"Gandalf: {answer}")
+        self.talk.append(own({"say": answer}))
         self.home.record.note("casting", spell_name=spell_name, request=said, wove=wove, answer=answer)
         yield {"type": "say", "text": answer, **watch.marks()}
 
     async def decide(self) -> dict:
         book = self.home.spellbook
         filled = {
-            "runes": await self.runes(), "talk": "\n".join(self.talk), "chronicle": self.home.chronicle.read() or "(empty)",
+            "runes": await self.runes(), "chronicle": self.home.chronicle.read() or "(empty)",
             "spells": "\n".join(f"- /{spell.name}: {spell.words}" for spell in book.spells().values()) or "(none)",
             "fires": "\n".join(f"- {f.name}: {f.when}, {f.does()}" for f in book.fires()) or "(none)",
         }
-        ask = ASK.format(now=datetime.now().astimezone().strftime("%A %Y-%m-%d %H:%M %Z"), **filled)
+        sheet = SHEET.format(now=datetime.now().astimezone().strftime("%A %Y-%m-%d %H:%M %Z"), **filled)
         sizes = {name: len(text) for name, text in filled.items()}
         soul, problem = self.home.soul.read(), ""
-        measured = watch.parts.set({"soul": len(soul), "rules": len(PROMPT), **sizes, "rest": len(ask) - sum(sizes.values())})
+        measured = watch.parts.set({"soul": len(soul), "rules": len(PROMPT), **sizes, "rest": len(sheet) - sum(sizes.values()),
+                                    "talk": sum(len(message.text) for message in self.talk)})
         try:
             for _ in range(2):
                 try:
-                    reply = await self.mind.ask(f"{soul}\n---\n\n{PROMPT}", ask + problem, Reply)
+                    said = [Message("harness", sheet), *self.talk, Message("harness", f"Your next move:{problem}")]
+                    reply = await self.mind.ask(f"{soul}\n---\n\n{PROMPT}", [framed(message, self.seal) for message in said], Reply)
                     return as_dict(reply.move)
                 except ValueError as rejected:
                     problem = f"\n\nYour last reply was rejected: {rejected}"
@@ -158,8 +159,6 @@ class Gandalf:
 
     async def reach(self, rune: str, inputs: dict) -> tuple[bool, str]:
         app, _, name = rune.partition(".")
-        if app not in TRUSTED:
-            self.door.heard = True  # what comes back is outside content; memories written after it stay unconfirmed
         if app not in self.threads:
             trace.get_current_span().set_attribute("gandalf.rune.unknown", True)
             return False, f"there is no rune named {rune}"
@@ -173,23 +172,3 @@ def needs(schema: dict) -> str:
     """A rune's inputs by name, with the type of any that is not a string."""
     kinds = {name: spec.get("type", "string") for name, spec in schema.get("properties", {}).items()}
     return ", ".join(name if kind == "string" else f"{name}: {kind}" for name, kind in kinds.items())
-
-
-def recall(event: dict) -> str:
-    """One kept chat event as Gandalf saw it when it happened; "" for what he never saw."""
-    text = str(event.get("text", ""))
-    return {
-        "user": f"User: {text}",
-        "cast": f"Gandalf cast {event.get('rune')} {json.dumps(event.get('inputs'))}",
-        "result": f"{'Result' if event.get('ok') else 'Failed'}: {text[:SHOWN]}",
-        "remembered": f"Gandalf remembered in the {event.get('scroll', 'user')} scroll: {text}",
-        "kept": f"Spellbook: {text}",
-        "grew": f"Gandalf added to his soul: {text}",
-        "say": f"Gandalf: {text}",
-        "fire": f"Signal Fire {event.get('name')}: {text}",
-        "react": f"Gandalf reacted {event.get('emoji')} to the user's message",
-        "reacted": f"The user reacted {event.get('emoji')} to Gandalf's answer" if event.get("emoji") else "The user took back their reaction",
-        "done": f"{event.get('name')}: {text}",
-        "shown": f"Gandalf showed the user {event.get('kind', 'a widget')}: {event.get('title') or text[:80]}",
-        "stopped": "The user stopped Gandalf here, before he finished.",
-    }.get(event.get("type"), "")

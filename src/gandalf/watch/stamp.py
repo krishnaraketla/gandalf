@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import prices
 
-HARNESS = "full-paste"  # today's loop: the whole prompt is rebuilt on every move
+HARNESS = "sourced"  # today's loop: every message goes by who said it, and a rune's result as a tool result. Before it: full-paste
 RULES = Path(__file__).parents[1] / "agent" / "prompt.md"
 
 

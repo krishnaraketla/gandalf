@@ -7,6 +7,8 @@ Rows are from provider docs as of 2026-12-17 — not guesses. Prefix match on mo
 from dataclasses import dataclass
 from typing import Literal
 
+from .wire import plain, responses, wire
+
 SystemSlot = Literal["instructions", "developer", "system", "system_instruction"]
 OptIn = Literal["none_implicit", "cache_control", "explicit_cache_api", "prompt_cache_options"]
 
@@ -313,17 +315,12 @@ def for_model(model: str) -> CacheCapability | None:
     return max(hits, key=lambda row: len(row.match))
 
 
-def openai_messages(model: str, system: str, prompt: str) -> dict:
+def openai_messages(model: str, system: str, prompt) -> dict:
     """Kwargs for Responses `parse` / `create`: put system where this model caches it."""
-    cap = for_model(model)
+    cap, said = for_model(model), wire(prompt, responses)
     if cap is not None and cap.system_slot == "developer":
-        return {
-            "input": [
-                {"role": "developer", "content": [{"type": "input_text", "text": system}]},
-                {"role": "user", "content": prompt},
-            ],
-        }
-    return {"instructions": system, "input": prompt}
+        return {"input": [{"role": "developer", "content": [{"type": "input_text", "text": system}]}, *said]}
+    return {"instructions": system, "input": said}
 
 
 def claude_system(model: str, system: str):
@@ -334,6 +331,6 @@ def claude_system(model: str, system: str):
     return system
 
 
-def gemini_messages(model: str, system: str, prompt: str) -> list[dict]:
+def gemini_messages(model: str, system: str, prompt) -> list[dict]:
     """Chat-completions messages: system role maps to systemInstruction (part of Gemini's prefix)."""
-    return [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+    return [{"role": "system", "content": system}, *wire(prompt, plain)]

@@ -11,7 +11,7 @@ class GptMind:
     def __init__(self, model: str):
         self.model, self.client = model, AsyncOpenAI()
 
-    async def ask(self, system: str, prompt: str, shape):
+    async def ask(self, system: str, prompt, shape):
         # GPT-6.2+ never caches top-level `instructions` — the table routes those to a developer message.
         routed = openai_messages(self.model, system, prompt)
         with watch.model_call("openai", self.model) as answered:

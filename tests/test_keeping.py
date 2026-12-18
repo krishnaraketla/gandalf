@@ -72,7 +72,7 @@ async def test_gandalf_sees_the_spellbook_and_changes_it_through_runes(home):
         events = [event async for event in Gandalf(mind, threads, home, asked).hear("Save that and run it each morning")]
     assert [event["type"] for event in events] == ["cast", "result", "cast", "result", "say"]
     assert "- /old_one: Find books by Le Guin." in mind.asked[0] and "Signal Fires:\n(none)" in mind.asked[0]
-    assert "Result: Done. /dune_rating: Tell me how Dune is rated." in mind.asked[1]
+    assert "Done. /dune_rating: Tell me how Dune is rated." in mind.asked[1]
     assert "- mornings: 07:30, casts /dune_rating" in mind.asked[2]
 
 
@@ -82,6 +82,6 @@ async def test_a_reminder_is_set_from_the_chat_and_gandalf_knows_the_time(home):
     async with open_threads(home, asked := door()) as (threads, _, _):
         async with asked.turn(chat="0123456789ab"):  # as the web app does, for the chat it was said in
             [event async for event in Gandalf(mind, threads, home, asked).hear("Remind me to buy flowers after work")]
-    assert mind.asked[0].startswith("Now: ")
+    assert "\nNow: " in mind.asked[0]
     assert "flowers: reminds you: Buy flowers, 2099-12-15 17:00, once" in asked.gate.asked[0]
     assert home.spellbook.fires() == [Fire(name="flowers", when="2099-12-15 17:00", remind="Buy flowers", chat="0123456789ab")]
