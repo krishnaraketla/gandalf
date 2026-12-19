@@ -31,6 +31,9 @@ WRITE = 1.25  # a cache write costs this many times the input price (Claude's fi
 # https://aistudio.google.com/docs/pricing (paid tier). Input $2.00, cached input $0.20,
 # output $12.00 per 1M at or under 200k tokens. Above 200k the whole prompt is $4.00 / $0.40 /
 # $18.00. The customtools id uses the same rates. Cache storage is not in the usage block.
+# gemini-4-hydrogen Standard, read 2026-12-18 from the same pricing page (paid tier).
+# Input $1.50, cached input $0.075, output $7.50 per 1M, including thinking tokens.
+# Implicit caching only. No long-prompt rate is listed.
 PRICES = {
     "claude-opus-5-5": (4.00, 20.00, 0.20),
     "claude-sonnet-5-5": (2.00, 10.00, 0.10),
@@ -42,6 +45,7 @@ PRICES = {
     "gpt-5.4": (2.50, 15.00, 0.25),
     "gemini-2.5-pro": (1.25, 10.00, 0.125),
     "gemini-3.1-pro": (2.00, 12.00, 0.20),
+    "gemini-4-hydrogen": (1.50, 7.50, 0.075),
     "gemini-3.7-flash": (0.75, 3.75, 0.075),
     "gemini-3.8-flash": (0.75, 3.75, 0.075),
     "deepseek-flash": (0.30, 1.20, 0.006),

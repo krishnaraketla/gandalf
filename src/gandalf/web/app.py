@@ -2,6 +2,7 @@
 of their own, opened by the key in their personal link."""
 
 import asyncio
+import os
 import re
 import secrets
 import time
@@ -272,7 +273,7 @@ def build(house: Home, summon, titler=None) -> Starlette:
 
     return Starlette(
         lifespan=lifespan,
-        middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"]),
+        middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *filter(None, os.environ.get("GANDALF_HOSTS", "").split(","))]),  # names others may reach it by, e.g. a private network name
                     Middleware(watched, seats=seats)],
         routes=[
             Route("/", page),

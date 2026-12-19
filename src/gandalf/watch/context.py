@@ -8,7 +8,8 @@ no extra call."""
 # gpt-6.2-sol's 1.05M and DeepSeek's 1M were read 2026-12-17 from the model page and
 # https://api-docs.deepseek.com/quick_start/pricing. deepseek-chat is not on that page, so it has no window.
 WINDOWS = {"claude-opus-5-5": 1_000_000, "claude-sonnet-5-5": 1_000_000, "claude-haiku-5-5": 1_000_000,
-           "claude-fable-5": 1_000_000, "gemini-2.5-pro": 1_048_576, "gpt-6.2-sol": 1_050_000,
+           "claude-fable-5": 1_000_000, "gemini-2.5-pro": 1_048_576, "gemini-4-hydrogen": 1_048_576,
+           "gpt-6.2-sol": 1_050_000,
            "deepseek-flash": 1_000_000, "deepseek-v4-pro": 1_000_000}
 
 

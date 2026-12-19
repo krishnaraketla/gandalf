@@ -92,6 +92,9 @@ def test_cost_follows_the_price_of_each_kind_of_token():
     assert prices.cost("gemini-3.1-pro-preview", {"input": 100_000, "output": 100_000, "cache_read": 0}) == pytest.approx(1.4)
     assert prices.cost("gemini-3.1-pro-preview", {"input": 100_000, "output": 0, "cache_read": 80_000}) == pytest.approx(2 * 0.02 + 0.2 * 0.08)
     assert prices.cost("gemini-3.1-pro-preview", {"input": 200_001, "output": 1_000_000}) == pytest.approx(200_001 * 4 / 1e6 + 18)
+    # gemini-4-hydrogen: $1.50 fresh, $7.50 out, $0.075 cache read per million
+    assert prices.cost("gemini-4-hydrogen", {"input": 1_000_000, "output": 1_000_000, "cache_read": 0}) == pytest.approx(9)
+    assert prices.cost("gemini-4-hydrogen", {"input": 1_000_000, "output": 0, "cache_read": 800_000}) == pytest.approx(1.5 * 0.2 + 0.075 * 0.8)
 
 
 async def test_a_model_call_is_kept_with_its_tokens_cost_and_the_model_that_answered(monkeypatch, home):

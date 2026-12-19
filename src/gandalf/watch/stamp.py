@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import prices
 
-HARNESS = "sourced"  # today's loop: every message goes by who said it, and a rune's result as a tool result. Before it: full-paste
+HARNESS = "full-paste"  # today's loop still counts as full-paste: the sheet is pasted in full, with each message kept by who said it
 RULES = Path(__file__).parents[1] / "agent" / "prompt.md"
 
 

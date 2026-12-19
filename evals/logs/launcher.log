@@ -11,3 +11,5 @@
 === START flash browser.market trials 1-2 2026-12-18T22:52:03Z log=evals/logs/sourced-gemini-3.7-flash-browser-market-passat3-20261218T225203.log ===
 === DONE flash browser.market exit=0 2026-12-18T22:53:08Z ===
 === DONE gemini-3.1-pro-preview exit=0 2026-12-18T23:09:42Z ===
+=== START gemini-4-hydrogen pass@3 2026-12-19T02:02:39Z log=evals/logs/sourced-gemini-4-hydrogen-passat3-20261219T020239.log ===
+=== DONE gemini-4-hydrogen exit=0 2026-12-19T02:13:51Z ===
