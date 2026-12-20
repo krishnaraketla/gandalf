@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import prices
 
-HARNESS = "cache-order"  # stable first, slow next, talk append-only, clock last
+HARNESS = "on-demand"  # chat-wise seal; runes and the Chronicle are fetched by a cast, effort is low
 RULES = Path(__file__).parents[1] / "agent" / "prompt.md"
 
 

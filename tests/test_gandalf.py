@@ -41,7 +41,7 @@ async def test_gandalf_weaves_runes_into_an_answer(summon):
     assert [event["type"] for event in events] == ["cast", "result", "cast", "result", "say"]
     assert json.loads(events[3]["text"]) == {"rating": "4.3"} and events[-1]["text"] == "Dune is rated 4.3."
     asked = gandalf.mind.asked
-    assert "- bookshelf.search_books(query): " in asked[0] and "How is Dune rated?" in asked[0]
+    assert "bookshelf.search_books" not in asked[0] and "How is Dune rated?" in asked[0]
     assert '"url": "/book/1"' in asked[1]  # the mind sees each result before its next move
     casting = gandalf.home.record.entries("casting")[0]
     assert casting["wove"] == ["bookshelf.search_books", "bookshelf.get_rating"] and casting["request"] == "How is Dune rated?"
@@ -77,7 +77,8 @@ async def test_gandalf_remembers_across_conversations(summon):
         await heard(summon(threads, remember("Prefers paperbacks"), {"say": "Noted."}), "I prefer paperbacks")
         later = summon(threads, {"say": "Paperbacks."})
         await heard(later, "What do I prefer?")
-    assert f"- {date.today()}: Prefers paperbacks" in later.mind.asked[0]  # not marked unconfirmed
+    assert "Prefers paperbacks" not in later.mind.asked[0]  # the Chronicle is recalled by a cast, not pasted
+    assert "Prefers paperbacks" in later.home.chronicle.read()
 
 
 async def test_facts_go_in_scrolls_and_every_scroll_is_read_user_first(summon, home):
@@ -90,7 +91,8 @@ async def test_facts_go_in_scrolls_and_every_scroll_is_read_user_first(summon, h
     assert "a scroll's name is a plain word" in gandalf.mind.asked[3]
     assert set(home.chronicle.scrolls()) == {"user", "today", "soon", "ahead", "garden"}  # the standard ones are always there
     seen = later.mind.asked[0]
-    assert seen.index("Scroll user:") < seen.index("Work ends at 18:00") < seen.index("Scroll garden:") < seen.index("Grows tomatoes")
+    assert "Work ends at 18:00" not in seen and "Grows tomatoes" not in seen
+    assert "Work ends at 18:00" in home.chronicle.read() and "Grows tomatoes" in home.chronicle.read()
 
 
 async def test_a_fact_remembered_after_outside_content_stays_unconfirmed_until_the_user_says_so(summon, home):
@@ -185,10 +187,10 @@ async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
         await heard(gandalf, "And again?")
         later = mind.shown
     sheet, *talk, clock = first
-    assert "\nRunes:\n" in sheet and "Now:" not in sheet
-    assert sheet.index("\nRunes:\n") < sheet.index("\nSpells:\n") < sheet.index("\nSignal Fires:\n") < sheet.index("\nChronicle:\n")
+    assert "\nSpells:\n" in sheet and "Now:" not in sheet
+    assert sheet.index("\nSpells:\n") < sheet.index("\nSignal Fires:\n")
+    assert "\nRunes:\n" not in sheet and "\nChronicle:\n" not in sheet
+    assert "bookshelf.search_books" not in sheet
     assert "\nNow: " in clock and clock.index("Now:") < clock.index("Your next move:")
     assert later[0] == sheet  # the prefix holds across moves
     assert later[1:1 + len(talk)] == talk  # talk only grows
-    names = [line.split("(")[0] for line in sheet.split("\nSpells:\n")[0].splitlines() if line.startswith("- ")]
-    assert names == sorted(names)

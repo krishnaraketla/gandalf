@@ -159,9 +159,7 @@ async def test_gandalf_weaves_an_outside_tool_like_any_rune(home, admitted):
     ]))
     async with open_threads(home, asked) as (threads, _, _):
         events = [event async for event in Gandalf(mind, threads, home, asked).hear("What is due? Then tell Ada I'll bring tea.")]
-    assert "- mailbox.read_message(id: integer): Read one message in full. (outside tool: read)" in mind.asked[0]
-    assert "- mailbox.send_message(to, subject, body): Send an email. (outside tool: write, asks for approval)" in mind.asked[0]
-    assert "- bookshelf.search_books(query)" in mind.asked[0]
+    assert "mailbox.read_message" not in mind.asked[0] and "bookshelf.search_books" not in mind.asked[0]
     assert [event.get("ok") for event in events if event["type"] == "result"] == [True, True]
     assert "Dune is due back on Friday." in events[1]["text"] and len(asked.gate.asked) == 1
 

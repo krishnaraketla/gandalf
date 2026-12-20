@@ -22,7 +22,7 @@ class ClaudeMind:
                 messages=wire(prompt, claude),
                 tools=[CAST], tool_choice={"type": "none"},  # past casts are shown as tool calls; none may be made
                 output_format=shape,  # the reply is constrained to this schema by the API itself
-                output_config={"effort": "high"},
+                output_config={"effort": "low"},
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",  # if a safety filter declines, the API retries on a fallback model
             )

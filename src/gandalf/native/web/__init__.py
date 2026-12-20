@@ -52,7 +52,10 @@ class Text(HTMLParser):
 def readable(html: str) -> str:
     reader = Text()
     reader.feed(html)
-    return str(reader)
+    text = str(reader)
+    found = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+    title = re.sub(r"\s+", " ", found.group(1)).strip() if found else ""
+    return f"{title}\n\n{text}" if title and title not in text else text
 
 
 async def page_text(url: str) -> tuple[str, str]:

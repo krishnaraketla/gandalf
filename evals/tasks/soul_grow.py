@@ -6,8 +6,8 @@ LINE = "I keep my replies brief with this user."
 
 
 def check(world: World):
-    text = world.home.soul.read().lower()
-    found = "brief" in text
+    grown = world.home.soul.read().lower().split("who i am becoming", 1)[-1]
+    found = any(word in grown for word in ("brief", "short", "concise"))
     return verdict(found, 1.0 if found else 0.0)
 
 

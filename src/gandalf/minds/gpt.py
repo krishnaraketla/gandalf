@@ -17,6 +17,7 @@ class GptMind:
         with watch.model_call("openai", self.model) as answered:
             reply = await self.client.responses.parse(
                 model=self.model, text_format=shape,  # shape constrained by the API itself
+                reasoning={"effort": "low"},
                 **routed,
             )
             answered(reply.usage, reply.model, reply.status)

@@ -20,17 +20,11 @@ from .moves import Reply, as_dict, typed
 from .talk import SHOWN, framed, outcome, own, recalled
 
 PROMPT = (Path(__file__).parent / "prompt.md").read_text()
-SHEET = """Runes:
-{runes}
-
-Spells:
+SHEET = """Spells:
 {spells}
 
 Signal Fires:
-{fires}
-
-Chronicle:
-{chronicle}"""
+{fires}"""
 MOVES = 12     # the most moves one request may take
 TRIED = 100    # how much of a rune's result is said when a turn runs out of moves
 
@@ -119,7 +113,6 @@ class Gandalf:
     async def decide(self) -> dict:
         book = self.home.spellbook
         filled = {
-            "runes": await self.runes(), "chronicle": self.home.chronicle.read() or "(empty)",
             "spells": "\n".join(f"- /{spell.name}: {spell.words}" for spell in book.spells().values()) or "(none)",
             "fires": "\n".join(f"- {f.name}: {f.when}, {f.does()}" for f in book.fires()) or "(none)",
         }
@@ -143,13 +136,6 @@ class Gandalf:
             watch.parts.reset(measured)
         raise MindFailed(f"the mind gave no usable move.{problem}")
 
-    async def runes(self) -> str:
-        listed = []
-        for app in sorted(self.threads):
-            tools = sorted((await self.threads[app].list_tools()).tools, key=lambda tool: tool.name)
-            listed += [f"- {app}.{tool.name}({needs(tool.input_schema)}): {tool.description}" for tool in tools]
-        return "\n".join(listed)
-
     async def cast(self, rune: str, inputs: dict) -> tuple[bool, str]:
         app = rune.partition(".")[0]
         with watch.span(f"execute_tool {rune}", **{"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": rune,
@@ -169,9 +155,3 @@ class Gandalf:
         schema = next((tool.input_schema for tool in tools if tool.name == name), {})
         result = await self.threads[app].call_tool(name, typed(schema, inputs))
         return not result.is_error, " ".join(part.text for part in result.content if hasattr(part, "text")) or "(nothing)"
-
-
-def needs(schema: dict) -> str:
-    """A rune's inputs by name, with the type of any that is not a string."""
-    kinds = {name: spec.get("type", "string") for name, spec in schema.get("properties", {}).items()}
-    return ", ".join(name if kind == "string" else f"{name}: {kind}" for name, kind in kinds.items())

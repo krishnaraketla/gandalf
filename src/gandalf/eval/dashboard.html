@@ -119,7 +119,9 @@
     const tag = (h) => h;
     const NOTES = {
       "full-paste": "full-paste is the baseline. Every move rebuilds one sheet and pastes the full context into the next step: the clock first, then every rune, spell, Signal Fire and the Chronicle, then the conversation so far. Nothing earlier is trimmed.",
-      "cache-order": "cache-order is the current loop. It keeps the same full context, but puts stable text first and the clock last: soul and rules, then runes, spells, fires and the Chronicle, then the conversation. Lists are sorted so the same state yields the same bytes, which lets the model reuse cached input.",
+      "cache-order": "cache-order keeps the same full context, but puts stable text first and the clock last: soul and rules, then runes, spells, fires and the Chronicle, then the conversation. Lists are sorted so the same state yields the same bytes. The prompt-injection seal is minted once per turn, so each new turn and each eval task gets a new code.",
+      "chat-wise": "chat-wise keeps the cache-order prompt. The prompt-injection seal is made once for a chat and reused on later turns. An eval sweep shares one seal, so the next task can reuse the cached prefix.",
+      "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt. The sheet leaves out the rune list and the Chronicle. Gandalf searches for a rune when he needs one, and recalls the Chronicle with a cast. Effort is low.",
     };
     let REPORT, modelFilter = "all", harnessFilter = "all", picked = null;
 
@@ -182,7 +184,7 @@
         : "No pairs in this filter";
       const models = [...new Set(REPORT.pairs.map((p) => p.model))].sort();
       const found = [...new Set(REPORT.pairs.map((p) => p.harness))];
-      const harnesses = [...["full-paste", "cache-order"].filter((h) => found.includes(h)), ...found.filter((h) => h !== "full-paste" && h !== "cache-order")];
+      const harnesses = [...["full-paste", "cache-order", "chat-wise", "on-demand"].filter((h) => found.includes(h)), ...found.filter((h) => !["full-paste", "cache-order", "chat-wise", "on-demand"].includes(h))];
       $("app").innerHTML = `
         <h2>Pairs</h2>
         <div class="filters">

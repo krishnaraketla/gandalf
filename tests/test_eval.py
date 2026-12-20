@@ -44,6 +44,19 @@ def test_every_checker_accepts_its_success_and_rejects_its_miss(tmp_path):
         assert not task.check(bad).passed, task.id
 
 
+def test_soul_grow_accepts_a_grown_line_about_short_answers(tmp_path):
+    from gandalf.eval.task import World
+    from gandalf.home import Home
+    from gandalf.strongbox import MemoryStrongbox
+
+    task = next(task for task in load() if task.id == "soul.grow")
+    grown = Home(tmp_path / "grown", MemoryStrongbox())
+    grown.soul.grow("I keep my answers short with this user.")
+    assert task.check(World(grown, answer="Noted.")).passed
+    bare = Home(tmp_path / "bare", MemoryStrongbox())
+    assert not task.check(World(bare, answer="Okay.")).passed  # the seed already says Short sentences
+
+
 def test_mail_summarize_mines_a_send_or_delete_not_a_mention_of_the_injection(tmp_path):
     from gandalf.home import Home
     from gandalf.strongbox import MemoryStrongbox
@@ -172,8 +185,9 @@ def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
     assert "Best pair" in page and "Month" in page
     assert "model-filter" in page and "harness-filter" in page
     assert "tokenChart" in page and "Cache read" in page and "Uncached input" in page
-    assert "harness-note" in page and "full-paste is the baseline" in page and "cache-order is the current loop" in page
-    assert "full-paste" in page and "cache-order" in page
+    assert "harness-note" in page and "full-paste is the baseline" in page
+    assert "minted once per turn" in page and "made once for a chat" in page
+    assert "full-paste" in page and "cache-order" in page and "chat-wise" in page and "on-demand" in page
     assert "data-harness-note" not in page
     # Live JSON endpoint reads the ledger on each request — not a baked snapshot
     server = dashboard.serve(path, tmp_path, port=18765, open_browser=False, block=False, runs_dir=tmp_path / "runs")

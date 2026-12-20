@@ -79,6 +79,20 @@ def test_web_fetch_refuses_this_machine_and_private_networks():
             public(url)
 
 
+def test_readable_keeps_the_page_title():
+    from gandalf.native.web import readable
+
+    html = "<html><head><title>Example Domain</title></head><body><p>Hello.</p></body></html>"
+    assert readable(html).startswith("Example Domain")
+    assert "Hello." in readable(html)
+
+
+async def test_search_runes_finds_a_rune_by_a_word_in_its_name(home):
+    async with casting(home) as cast:
+        ok, said = await cast("grimoire.search_runes", words="recall")
+    assert ok and "chronicle.recall" in said and "files.write" not in said
+
+
 async def test_the_browser_reads_and_an_ordinary_click_runs_without_asking(home, site):
     async with casting(home) as cast:
         assert (await cast("browser.open", url=site))[0]
