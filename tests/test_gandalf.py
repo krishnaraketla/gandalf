@@ -168,3 +168,27 @@ async def test_gandalf_reads_the_chats_and_rewrites_a_scroll_once_the_user_appro
     assert summon.door.gate.asked[-1].startswith("Approve this write?\nchronicle.rewrite")
     garden = home.chronicle.scrolls()["garden"]
     assert "Roses go in the south bed" in garden and "unconfirmed" not in garden  # read from a chat, but the user approved the text
+
+
+async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
+    class Shown(ScriptedMind):
+        async def ask(self, system, prompt, shape):
+            self.shown = [message.text for message in prompt]
+            return await super().ask(system, prompt, shape)
+
+    async with summon.threads() as (threads, _, _):
+        mind = Shown(wire(SEARCH), wire({"say": "Dune is rated 4.3."}))
+        gandalf = Gandalf(mind, threads, summon.home, summon.door)
+        await heard(gandalf, "How is Dune rated?")
+        first = mind.shown
+        mind.replies.append(wire({"say": "Still 4.3."}))
+        await heard(gandalf, "And again?")
+        later = mind.shown
+    sheet, *talk, clock = first
+    assert "\nRunes:\n" in sheet and "Now:" not in sheet
+    assert sheet.index("\nRunes:\n") < sheet.index("\nSpells:\n") < sheet.index("\nSignal Fires:\n") < sheet.index("\nChronicle:\n")
+    assert "\nNow: " in clock and clock.index("Now:") < clock.index("Your next move:")
+    assert later[0] == sheet  # the prefix holds across moves
+    assert later[1:1 + len(talk)] == talk  # talk only grows
+    names = [line.split("(")[0] for line in sheet.split("\nSpells:\n")[0].splitlines() if line.startswith("- ")]
+    assert names == sorted(names)

@@ -182,7 +182,7 @@ def build(house: Home, summon, titler=None) -> Starlette:
                     task = asyncio.create_task(retitle(chats, chat, said, socket))  # named while Gandalf works
                     titling.add(task)
                     task.add_done_callback(titling.discard)
-                gandalf = Gandalf(mind, seat.threads, seat.home, seat.door, chats.read(chat))
+                gandalf = Gandalf(mind, seat.threads, seat.home, seat.door, chats.read(chat), seal=chats.seal(chat))
                 await tell({"type": "user", "text": said, "id": about})
                 await tell({"type": "read", "of": about})  # Gandalf has taken the message in, even if it then fails
                 words, spell = seat.home.spellbook.words_for(said)

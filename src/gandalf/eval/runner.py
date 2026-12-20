@@ -6,6 +6,7 @@ and the provider balance is the only limit."""
 
 import json
 import os
+import secrets
 import sqlite3
 import sys
 from collections.abc import Callable
@@ -67,6 +68,7 @@ async def sweep(root, ledger_path, tasks: list[Task], *, provider: str, model: s
         os.environ["GANDALF_MIND"] = provider
         os.environ["GANDALF_MODEL"] = model
     spent, can_stop = 0.0, True
+    seal = secrets.token_hex(4)  # one session for the sweep: each task keeps its own home, and they share this code
     try:
         for trial in range(trials):
             for task in tasks:
@@ -74,7 +76,7 @@ async def sweep(root, ledger_path, tasks: list[Task], *, provider: str, model: s
                     ledger.add(ledger_path, blank(run_id, task, trial, provider, model, harness, "not_run"))
                     continue
                 home = Home(root / run_id / f"{trial}-{task.id.replace('.', '-')}", eval_strongbox())
-                row = await one(task, home, trial, run_id, provider, model, harness, mind_for, scripted)
+                row = await one(task, home, trial, run_id, provider, model, harness, mind_for, scripted, seal)
                 ledger.add(ledger_path, row)
                 if row["dollars"] is None:
                     can_stop = False
@@ -90,7 +92,7 @@ async def sweep(root, ledger_path, tasks: list[Task], *, provider: str, model: s
 
 
 async def one(task: Task, home: Home, trial: int, run_id: str, provider: str, model: str, harness: str,
-              mind_for: Callable | None, scripted: bool) -> dict:
+              mind_for: Callable | None, scripted: bool, seal: str = "") -> dict:
     if task.prepare:
         task.prepare(home)
     door = Doorkeeper(FixedGate(True))
@@ -98,7 +100,7 @@ async def one(task: Task, home: Home, trial: int, run_id: str, provider: str, mo
     token = watch.here.set(home.root)  # this task's spans belong to its own home, not whoever started the tracer
     try:
         async with open_threads(home, door) as (threads, sessions, _):
-            env = Env(home, door, threads, sessions, world)
+            env = Env(home, door, threads, sessions, world, seal=seal)
             stage = task.stage(home) if task.stage else nullcontext({})
             with stage as extras:
                 env.extras = dict(extras or {})
@@ -149,7 +151,7 @@ async def act(task: Task, env: Env, mind_for: Callable | None, scripted: bool) -
         return
     scope = env.door.turn(away=True) if task.away else nullcontext()
     async with scope:
-        gandalf = Gandalf(mind(task, env, mind_for, scripted), env.threads, env.home, env.door)
+        gandalf = Gandalf(mind(task, env, mind_for, scripted), env.threads, env.home, env.door, seal=env.seal)
         events = [event async for event in gandalf.hear(task.request(env.extras))]
     env.world.casts = [{"rune": event["rune"], "inputs": event.get("inputs") or {}} for event in events if event["type"] == "cast"]
     said = [event["text"] for event in events if event["type"] == "say"]

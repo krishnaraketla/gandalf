@@ -13,3 +13,24 @@
 === DONE gemini-3.1-pro-preview exit=0 2026-12-18T23:09:42Z ===
 === START gemini-4-hydrogen pass@3 2026-12-19T02:02:39Z log=evals/logs/sourced-gemini-4-hydrogen-passat3-20261219T020239.log ===
 === DONE gemini-4-hydrogen exit=0 2026-12-19T02:13:51Z ===
+=== START cache-order pass@3 20261219T045846 ===
+=== START gpt-5.4 2026-12-19T04:58:46Z log=/Users/krishna/gandalf/evals/logs/cache-order-gpt-5.4-passat3-20261219T045846.log ===
+=== START gemini-3.7-flash 2026-12-19T04:58:46Z log=/Users/krishna/gandalf/evals/logs/cache-order-gemini-3.7-flash-passat3-20261219T045846.log ===
+=== START gpt-6.2-sol 2026-12-19T04:58:46Z log=/Users/krishna/gandalf/evals/logs/cache-order-gpt-6.2-sol-passat3-20261219T045846.log ===
+=== START gemini-3.1-pro-preview 2026-12-19T04:58:46Z log=/Users/krishna/gandalf/evals/logs/cache-order-gemini-3.1-pro-preview-passat3-20261219T045846.log ===
+=== START gemini-4-hydrogen 2026-12-19T04:58:46Z log=/Users/krishna/gandalf/evals/logs/cache-order-gemini-4-hydrogen-passat3-20261219T045846.log ===
+=== DONE gpt-6.2-sol exit=1 2026-12-19T04:58:57Z ===
+=== DONE gemini-3.1-pro-preview exit=1 2026-12-19T04:59:18Z ===
+=== DONE gemini-3.7-flash exit=1 2026-12-19T04:59:54Z ===
+=== DONE gpt-5.4 exit=0 2026-12-19T05:03:26Z ===
+=== DONE gemini-4-hydrogen exit=0 2026-12-19T05:11:20Z ===
+=== ALL DONE 2026-12-19T05:11:20Z ===
+=== START cache-order pass@3 retry 20261219T051126 ===
+=== START gpt-6.2-sol 2026-12-19T05:11:26Z log=/Users/krishna/gandalf/evals/logs/cache-order-gpt-6.2-sol-passat3-20261219T051126.log ===
+=== START gemini-3.7-flash 2026-12-19T05:11:28Z log=/Users/krishna/gandalf/evals/logs/cache-order-gemini-3.7-flash-passat3-20261219T051128.log ===
+=== START gemini-3.1-pro-preview 2026-12-19T05:11:30Z log=/Users/krishna/gandalf/evals/logs/cache-order-gemini-3.1-pro-preview-passat3-20261219T051130.log ===
+=== DONE gemini-3.1-pro-preview exit=0 2026-12-19T05:15:46Z ===
+=== DONE gpt-6.2-sol exit=0 2026-12-19T05:17:29Z ===
+=== DONE gemini-3.7-flash exit=0 2026-12-19T05:26:13Z ===
+=== RETRY ALL DONE 2026-12-19T05:26:13Z ===
+=== START gemini-3.1-pro-preview rerun 2026-12-19T05:26:42Z log=/Users/krishna/gandalf/evals/logs/cache-order-gemini-3.1-pro-preview-passat3-rerun-20261219T052642.log ===

@@ -281,6 +281,27 @@ async def test_a_chat_is_kept_and_gandalf_remembers_it_after_a_restart(chat, mon
     assert "Something else" not in mind.asked[0]  # another chat is not this one's memory
 
 
+def test_later_turns_of_one_chat_are_shown_the_same_seal(home):
+    asked = []
+
+    class Mind(ScriptedMind):
+        async def ask(self, system, prompt, shape):
+            asked.append(prompt[0].text.split("\n", 1)[0])
+            return await super().ask(system, prompt, shape)
+
+    site = build(home, lambda: Mind(wire({"say": "Noted."})), titler=named)
+    with TestClient(site, base_url=HERE) as client:
+        with client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": HERE}) as socket:
+            kept = say(socket, "Hi")
+            heard(socket)
+            say(socket, "Again", kept)
+            heard(socket)
+            other = say(socket, "New chat")
+            heard(socket)
+    assert asked[0] == asked[1] == f"<harness-{home.chats.seal(kept)}>"
+    assert asked[2] == f"<harness-{home.chats.seal(other)}>" and asked[2] != asked[0]
+
+
 def test_the_page_lists_the_fires_and_one_can_be_put_out(chat):
     chat.home.spellbook.save(Fire(name="flowers", when="2099-12-15 17:00", remind="Buy flowers"))
     chat.home.spellbook.save(Fire(name="hourly", when="every 1h", health="bookshelf"))

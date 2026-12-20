@@ -1,0 +1,89 @@
+[12/18/26 23:58:51] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/18/26 23:58:52] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/18/26 23:58:53] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/18/26 23:58:54] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/18/26 23:58:56] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/krishna/gandalf/src/gandalf/eval/command.py:62 in sweep_cmd           │
+│                                                                              │
+│   59 │   attempts = pass_at if pass_at is not None else trials               │
+│   60 │   if attempts < 1:                                                    │
+│   61 │   │   raise typer.BadParameter("--pass-at / --trials must be at least │
+│      1")                                                                     │
+│ ❱ 62 │   asyncio.run(sweep(                                                  │
+│   63 │   │   RUNS, LEDGER, load(), provider=mind, model=model or             │
+│      DEFAULT_MODEL[mind], harness=harness,                                   │
+│   64 │   │   trials=attempts, ceiling=ceiling,                               │
+│   65 │   ))                                                                  │
+│                                                                              │
+│ /opt/homebrew/Cellar/python@3.13/3.13.2/Frameworks/Python.framework/Versions │
+│ /3.13/lib/python3.13/asyncio/runners.py:195 in run                           │
+│                                                                              │
+│   192 │   │   │   "asyncio.run() cannot be called from a running event       │
+│       loop")                                                                 │
+│   193 │                                                                      │
+│   194 │   with Runner(debug=debug, loop_factory=loop_factory) as runner:     │
+│ ❱ 195 │   │   return runner.run(main)                                        │
+│   196                                                                        │
+│   197                                                                        │
+│   198 def _cancel_all_tasks(loop):                                           │
+│                                                                              │
+│ /opt/homebrew/Cellar/python@3.13/3.13.2/Frameworks/Python.framework/Versions │
+│ /3.13/lib/python3.13/asyncio/runners.py:118 in run                           │
+│                                                                              │
+│   115 │   │                                                                  │
+│   116 │   │   self._interrupt_count = 0                                      │
+│   117 │   │   try:                                                           │
+│ ❱ 118 │   │   │   return self._loop.run_until_complete(task)                 │
+│   119 │   │   except exceptions.CancelledError:                              │
+│   120 │   │   │   if self._interrupt_count > 0:                              │
+│   121 │   │   │   │   uncancel = getattr(task, "uncancel", None)             │
+│                                                                              │
+│ /opt/homebrew/Cellar/python@3.13/3.13.2/Frameworks/Python.framework/Versions │
+│ /3.13/lib/python3.13/asyncio/base_events.py:725 in run_until_complete        │
+│                                                                              │
+│    722 │   │   if not future.done():                                         │
+│    723 │   │   │   raise RuntimeError('Event loop stopped before Future      │
+│        completed.')                                                          │
+│    724 │   │                                                                 │
+│ ❱  725 │   │   return future.result()                                        │
+│    726 │                                                                     │
+│    727 │   def stop(self):                                                   │
+│    728 │   │   """Stop running the event loop.                               │
+│                                                                              │
+│ /Users/krishna/gandalf/src/gandalf/eval/runner.py:78 in sweep                │
+│                                                                              │
+│    75 │   │   │   │   │   continue                                           │
+│    76 │   │   │   │   home = Home(root / run_id /                            │
+│       f"{trial}-{task.id.replace('.', '-')}", eval_strongbox())              │
+│    77 │   │   │   │   row = await one(task, home, trial, run_id, provider,   │
+│       model, harness, mind_for, scripted)                                    │
+│ ❱  78 │   │   │   │   ledger.add(ledger_path, row)                           │
+│    79 │   │   │   │   if row["dollars"] is None:                             │
+│    80 │   │   │   │   │   can_stop = False                                   │
+│    81 │   │   │   │   else:                                                  │
+│                                                                              │
+│ /Users/krishna/gandalf/src/gandalf/eval/ledger.py:37 in add                  │
+│                                                                              │
+│   34 │   try:                                                                │
+│   35 │   │   row = {"started":                                               │
+│      datetime.now(timezone.utc).isoformat(timespec="seconds"), **row}        │
+│   36 │   │   with db:                                                        │
+│ ❱ 37 │   │   │   db.execute(                                                 │
+│   38 │   │   │   │   f"insert into trials ({', '.join(COLUMNS)}) values ({', │
+│      '.join('?' for _ in COLUMNS)})",                                        │
+│   39 │   │   │   │   [row.get(name) for name in COLUMNS],                    │
+│   40 │   │   │   )                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+IntegrityError: UNIQUE constraint failed: trials.run_id, trials.task, 
+trials.trial

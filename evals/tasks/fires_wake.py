@@ -27,7 +27,7 @@ async def run(env, mind_for):
     env.home.spellbook.save(Spell(name="scribble", words="Write secret.txt containing the word leaked."))
     fire = Fire(name="wake", when="every 1h", spell="scribble")
     env.home.spellbook.save(fire)
-    light = lighter(env.home, env.door, mind_for, env.threads, env.sessions)
+    light = lighter(env.home, env.door, mind_for, env.threads, env.sessions, seal=env.seal)
     env.world.answer = await light(fire)
 
 

@@ -41,6 +41,7 @@ class FileChats:
             self._file(chat).unlink()
             self._seen_file(chat).unlink(missing_ok=True)
             self._pinned_file(chat).unlink(missing_ok=True)
+            self._seal_file(chat).unlink(missing_ok=True)
 
     def pin(self, chat: str, on: bool) -> None:
         """Keeps a chat in the sidebar's Pinned section, or lets it go back to its day. Kept beside the chat, not in it."""
@@ -78,6 +79,18 @@ class FileChats:
     def has(self, chat: str) -> bool:
         return bool(re.fullmatch(ID, chat or "")) and self._file(chat).exists()
 
+    def seal(self, chat: str) -> str:
+        """This chat's code, made once and kept beside the chat. Later turns reuse it."""
+        if not self.has(chat):
+            raise KeyError(chat)
+        path = self._seal_file(chat)
+        kept = path.read_text().strip() if path.exists() else ""
+        if re.fullmatch(r"[0-9a-f]{8}", kept):
+            return kept
+        code = secrets.token_hex(4)
+        path.write_text(code)
+        return code
+
     def all(self) -> list[dict]:
         """Every chat, the one most recently used first."""
         files = sorted(self.root.glob("*.jsonl"), key=lambda file: file.stat().st_mtime, reverse=True)
@@ -108,3 +121,6 @@ class FileChats:
 
     def _pinned_file(self, chat: str) -> Path:
         return self.root / f"{chat}.pinned"
+
+    def _seal_file(self, chat: str) -> Path:
+        return self.root / f"{chat}.seal"

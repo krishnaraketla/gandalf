@@ -20,9 +20,7 @@ from .moves import Reply, as_dict, typed
 from .talk import SHOWN, framed, outcome, own, recalled
 
 PROMPT = (Path(__file__).parent / "prompt.md").read_text()
-SHEET = """Now: {now}
-
-Runes:
+SHEET = """Runes:
 {runes}
 
 Spells:
@@ -38,11 +36,13 @@ TRIED = 100    # how much of a rune's result is said when a turn runs out of mov
 
 
 class Gandalf:
-    def __init__(self, mind: Mind, threads: dict, home: Home, door: Doorkeeper, kept: list[dict] = (), moves: int = MOVES):
-        """kept: a chat's events so far, so Gandalf picks up where it left off. moves: the most one request may take."""
+    def __init__(self, mind: Mind, threads: dict, home: Home, door: Doorkeeper, kept: list[dict] = (), moves: int = MOVES,
+                 seal: str = ""):
+        """kept: a chat's events so far, so Gandalf picks up where it left off. moves: the most one request may take.
+        seal: this chat's code. Empty makes a new one, for a turn that is not kept in a chat."""
         self.mind, self.threads, self.home, self.door, self.most = mind, threads, home, door, moves
         self.talk: list[Message] = recalled(kept)
-        self.seal = secrets.token_hex(4)  # marks the harness's and the outside's tags in this conversation; nothing outside knows it
+        self.seal = seal or secrets.token_hex(4)  # marks the harness's and the outside's tags; nothing outside knows it
 
     async def hear(self, said: str, spell_name: str = "", about: str = ""):
         """Yields what happens as it happens: each cast and its result, then the answer.
@@ -123,15 +123,17 @@ class Gandalf:
             "spells": "\n".join(f"- /{spell.name}: {spell.words}" for spell in book.spells().values()) or "(none)",
             "fires": "\n".join(f"- {f.name}: {f.when}, {f.does()}" for f in book.fires()) or "(none)",
         }
-        sheet = SHEET.format(now=datetime.now().astimezone().strftime("%A %Y-%m-%d %H:%M %Z"), **filled)
+        sheet = SHEET.format(**filled)
+        clock = f"Now: {datetime.now().astimezone().strftime('%A %Y-%m-%d %H:%M %Z')}"
         sizes = {name: len(text) for name, text in filled.items()}
         soul, problem = self.home.soul.read(), ""
-        measured = watch.parts.set({"soul": len(soul), "rules": len(PROMPT), **sizes, "rest": len(sheet) - sum(sizes.values()),
+        measured = watch.parts.set({"soul": len(soul), "rules": len(PROMPT), **sizes,
+                                    "rest": len(sheet) - sum(sizes.values()) + len(clock),
                                     "talk": sum(len(message.text) for message in self.talk)})
         try:
             for _ in range(2):
                 try:
-                    said = [Message("harness", sheet), *self.talk, Message("harness", f"Your next move:{problem}")]
+                    said = [Message("harness", sheet), *self.talk, Message("harness", f"{clock}\n\nYour next move:{problem}")]
                     reply = await self.mind.ask(f"{soul}\n---\n\n{PROMPT}", [framed(message, self.seal) for message in said], Reply)
                     return as_dict(reply.move)
                 except ValueError as rejected:
@@ -142,10 +144,11 @@ class Gandalf:
         raise MindFailed(f"the mind gave no usable move.{problem}")
 
     async def runes(self) -> str:
-        return "\n".join([
-            f"- {app}.{tool.name}({needs(tool.input_schema)}): {tool.description}"
-            for app, thread in self.threads.items() for tool in (await thread.list_tools()).tools
-        ])
+        listed = []
+        for app in sorted(self.threads):
+            tools = sorted((await self.threads[app].list_tools()).tools, key=lambda tool: tool.name)
+            listed += [f"- {app}.{tool.name}({needs(tool.input_schema)}): {tool.description}" for tool in tools]
+        return "\n".join(listed)
 
     async def cast(self, rune: str, inputs: dict) -> tuple[bool, str]:
         app = rune.partition(".")[0]

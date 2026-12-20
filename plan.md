@@ -38,7 +38,7 @@ use ours.
 
 ## Where the build stands
 
-369 tests pass in about two minutes (`.venv/bin/pytest` runs them in parallel with pytest-xdist; 2 more need a live model, `-m live`).
+377 tests pass in about two minutes (`.venv/bin/pytest` runs them in parallel with pytest-xdist; 2 more need a live model, `-m live`).
 
 Mithril threads: connected apps are the same cards as the suggested connections, in the main grid, and Built in stays a list. The Horizon tab is built: the sidebar page of what is coming up, from the Chronicle's today, soon and ahead scrolls and the Signal Fires still to burn. A tick marks a note done; Gandalf can do the same with `chronicle.done`.
 
@@ -62,7 +62,7 @@ in `tests/fixture/bookshelf`.
 
 | Piece | State |
 |---|---|
-| Agent loop: one JSON move at a time, twelve moves at most | Built (`agent/gandalf.py`) |
+| Agent loop: one JSON move at a time, twelve moves at most | Built (`agent/gandalf.py`). Prompt order is cache-order: soul and rules, then runes, then spells, fires and the Chronicle, then the conversation, then the clock. Lists are sorted so the same state yields the same bytes. The eval harness id is `cache-order`. |
 | Soul | Built. `agent/soul.md` is who Gandalf is (character, values, voice), read first in every turn, ahead of his rules. Each home keeps its own copy, which he grows with a `grow` move while the user is there, never during a Signal Fire. Answers "who are you?" in his own voice, not as a tool list. |
 | Approval gate: reads free, writes ask, shown with exact inputs | Built |
 | Seeing-stone Record | Built |

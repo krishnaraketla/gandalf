@@ -1,6 +1,6 @@
 # Gandalf
 
-**full paste** — every move rebuilds one sheet and pastes the full context into the next step.
+**cache order** — the prompt is stable first, slow next, talk append-only, clock last, so a later move can reuse the prefix.
 
 ## Versions
 

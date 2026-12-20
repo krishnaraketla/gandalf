@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import prices
 
-HARNESS = "full-paste"  # today's loop still counts as full-paste: the sheet is pasted in full, with each message kept by who said it
+HARNESS = "cache-order"  # stable first, slow next, talk append-only, clock last
 RULES = Path(__file__).parents[1] / "agent" / "prompt.md"
 
 

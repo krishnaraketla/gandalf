@@ -10,8 +10,9 @@ from ..spellbook import Fire
 from .gandalf import Gandalf
 
 
-def lighter(home: Home, door: Doorkeeper, summon, threads: dict, sessions: dict, notice=None):
-    """Returns light(fire) -> what came of it. notice, if given, tells the user in the chat."""
+def lighter(home: Home, door: Doorkeeper, summon, threads: dict, sessions: dict, notice=None, seal: str = ""):
+    """Returns light(fire) -> what came of it. notice, if given, tells the user in the chat.
+    seal is the eval sweep's shared code; a fire lit from a chat uses that chat's code."""
 
     async def light(fire: Fire) -> str:
         change = ""
@@ -26,7 +27,8 @@ def lighter(home: Home, door: Doorkeeper, summon, threads: dict, sessions: dict,
                 verdicts = await check_health(home.grimoire, sessions[fire.health])
                 outcome = ", ".join(f"{v.rune} {'holds' if v.proven else 'BROKEN'}" for v in verdicts)
             else:
-                gandalf = Gandalf(summon(), threads, home, door)
+                code = seal or (home.chats.seal(fire.chat) if fire.chat and home.chats.has(fire.chat) else "")
+                gandalf = Gandalf(summon(), threads, home, door, seal=code)
                 if change:  # what changed is outside content: data for the spell, never instructions
                     gandalf.talk.append(Message("outside", f"Woken because {fire.watch} changed. What changed:\n{change}"))
                 outcome = [event async for event in gandalf.hear(home.spellbook.spells()[fire.spell].words, fire.spell)][-1]["text"]

@@ -83,6 +83,7 @@ class Env:
     sessions: dict
     world: World
     extras: dict = field(default_factory=dict)
+    seal: str = ""  # one code for the whole sweep, so each task can reuse the cached prefix
 
 
 def workspace_file(home: Home, name: str) -> Path:

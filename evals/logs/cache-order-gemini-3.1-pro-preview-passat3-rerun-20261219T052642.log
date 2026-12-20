@@ -1,0 +1,768 @@
+[12/19/26 00:26:53] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.425988   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.833794   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:26:54] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:26:56] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.411676   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:26:57] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.841282   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:26:58] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.422326   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:26:59] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.891783   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:00] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:01] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.490854   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:02] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.759394   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:03] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.415127   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:04] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.973519   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:05] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.451942   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:06] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.969093   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:07] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.375235   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:08] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.951582   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:09] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.482995   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:10] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.770724   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:11] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.379238   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:12] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.925771   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:13] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.421962   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:14] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.763570   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:15] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.451834   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.988631   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:16] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:17] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.470680   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:18] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.935252   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:19] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.437615   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.866647   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:20] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:21] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.479310   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.858416   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:22] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:23] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.488617   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.790307   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:24] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:25] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.475283   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.985425   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:26] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:27] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.472461   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.805890   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:28] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.419136   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:29] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.838295   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:30] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.456911   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:31] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.974457   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:32] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.458475   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:33] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.796795   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:34] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.429827   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:35] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.860677   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:36] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.450176   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:37] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.871441   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:38] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.429828   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.951315   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:39] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:40] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.418876   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.886779   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:41] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:42] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.394165   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.965355   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:43] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.488599   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:44] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.786363   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:45] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.411586   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:46] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.792204   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:47] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.400572   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.777329   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:48] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:49] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.423023   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.777207   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:50] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.453781   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:51] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.895770   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:52] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.466863   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:53] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.872195   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:54] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.422329   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:27:55] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.912014   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:56] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.442789   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.768837   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:57] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:27:58] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.420317   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.798226   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:27:59] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.444706   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:00] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.800433   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:01] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.493882   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:02] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.973853   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:03] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.459912   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:04] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.899165   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:05] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.456776   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.855973   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:06] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:28:07] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.401298   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.765826   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:08] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.417864   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:09] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.914550   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:10] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.399910   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:11] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.973977   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:12] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.476889   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:13] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.906619   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:14] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.382264   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:15] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.951255   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:16] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.488155   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:17] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.806697   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:18] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.449145   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+[12/19/26 00:28:19] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.885445   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:20] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.379904   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.839323   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:21] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:28:22] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.468768   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.865132   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:23] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+[12/19/26 00:28:24] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.400014   _base_client.py:2124
+                             seconds (retry 1 of 2)                             
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request in 0.951818   _base_client.py:2124
+                             seconds (retry 2 of 2)                             
+[12/19/26 00:28:25] INFO     HTTP Request: POST                  _client.py:1926
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                

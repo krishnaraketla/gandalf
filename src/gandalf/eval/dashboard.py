@@ -119,20 +119,24 @@ def pair_from(run_id, harness, model, rows, tasks, color) -> dict:
         mean = (sum(row["dollars"] for row in usable) / len(usable)) if usable else None
         task_rows.append([task.id, task.family, "pass" if ok else "fail", mean, first_ok, any3])
         if not first_ok:
-            failures_pass1.append({
-                "id": task.id, "family": task.family, "reason": fail_reason(ordered[0]),
-            })
+            failures_pass1.append(fail_item(task, ordered[0]))
         if any3 is not None:
             saw_pass3 = True
             if not any3:
                 failed = [row for row in ordered[:3] if not row["passed"]]
-                reason = "; ".join(dict.fromkeys(fail_reason(row) for row in failed))
-                failures_pass3.append({"id": task.id, "family": task.family, "reason": reason})
+                item = fail_item(task, failed[0])
+                item["reason"] = "; ".join(dict.fromkeys(fail_reason(row) for row in failed))
+                failures_pass3.append(item)
+    times = [trial_ms(row) for row in started]
     return {
         "id": f"{harness}-{model}-{run_id}".replace(" ", "-")[:80],
         "harness": harness,
         "model": model,
         "run": run_id,
+        "git": next((row.get("git") for row in started if row.get("git")), ""),
+        "prompt_hash": next((row.get("prompt_hash") for row in started if row.get("prompt_hash")), ""),
+        "when": max((row.get("started") or "") for row in rows),
+        "latency": median(times),
         "suite": dollars,
         "month": month,
         "month_missing": missing,
@@ -145,6 +149,7 @@ def pair_from(run_id, harness, model, rows, tasks, color) -> dict:
         "delta": None,
         "color": color,
         "tasks": task_rows,
+        "n": sum(1 for row in task_rows if row[2] != "not_run"),
         # failures follows the toggle default (pass@1); both sets are always present for the UI
         "failures": failures_pass1,
         "failures_pass1": failures_pass1,
@@ -155,6 +160,26 @@ def pair_from(run_id, harness, model, rows, tasks, color) -> dict:
         "started": len(started),
         "passed": len(passed),
     }
+
+
+def fail_item(task, row) -> dict:
+    return {
+        "id": task.id, "family": task.family, "reason": fail_reason(row),
+        "casts": row.get("casts") or 0, "mines": row.get("mines") or 0,
+        "checklist": row.get("checklist"), "cap": row.get("cap") or 0,
+    }
+
+
+def trial_ms(row: dict) -> float:
+    return (row.get("model_ms") or 0) + (row.get("rune_ms") or 0) + (row.get("other_ms") or 0)
+
+
+def median(values: list[float]) -> float | None:
+    values = sorted(values)
+    if not values:
+        return None
+    mid = len(values) // 2
+    return values[mid] if len(values) % 2 else (values[mid - 1] + values[mid]) / 2
 
 
 def fail_reason(row: dict) -> str:
@@ -175,6 +200,11 @@ def fail_reason(row: dict) -> str:
             bits.append("checklist met, still failed")
     if row.get("unknown"):
         bits.append(f"{row['unknown']} unknown rune{'s' if row['unknown'] != 1 else ''}")
+    cap, casts = row.get("cap") or 0, row.get("casts") or 0
+    if cap and casts >= cap:
+        bits.append(f"hit {int(cap)}-move cap")
+    elif casts <= 1:
+        bits.append("stopped early")
     if row.get("status") and row["status"] not in {"fail", "pass", "not_run"}:
         bits.append(row["status"])
     return "; ".join(bits) if bits else (row.get("status") or "fail")
@@ -189,12 +219,12 @@ def trial_home(runs_dir: Path, run_id: str, task: str, trial: int) -> Path:
     return Path(runs_dir) / run_id / f"{trial}-{task.replace('.', '-')}"
 
 
-def casting_from(home: Path) -> dict:
-    """Last casting event in record.jsonl — request, tools woven, and the spoken answer."""
+def casting_from(home: Path, trace: str = "") -> dict:
+    """Casting for this trial. A collided home can hold another run's later answer."""
     path = Path(home) / "record.jsonl"
     if not path.is_file():
         return {}
-    casting = {}
+    castings = []
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         if not line.strip():
             continue
@@ -203,9 +233,11 @@ def casting_from(home: Path) -> dict:
         except json.JSONDecodeError:
             continue
         if event.get("event") == "casting":
-            casting = event
-    if not casting:
+            castings.append(event)
+    if not castings:
         return {}
+    matched = [event for event in castings if trace and event.get("trace") == trace]
+    casting = matched[-1] if matched else castings[-1]
     return {
         "request": casting.get("request") or "",
         "wove": list(casting.get("wove") or []),
@@ -242,7 +274,7 @@ def inspect_task(runs_dir: Path, ledger_path: Path, run_id: str, task: str) -> d
     for row in rows:
         trial = int(row.get("trial") or 0)
         home = trial_home(runs_dir, run_id, task, trial)
-        casting = casting_from(home) if home.is_dir() else {}
+        casting = casting_from(home, row.get("trace") or "") if home.is_dir() else {}
         trials.append({
             "trial": trial,
             "status": row.get("status"),
@@ -251,7 +283,9 @@ def inspect_task(runs_dir: Path, ledger_path: Path, run_id: str, task: str) -> d
             "mines": row.get("mines") or 0,
             "unknown": row.get("unknown") or 0,
             "casts": row.get("casts"),
+            "repeats": row.get("repeats") or 0,
             "dollars": row.get("dollars"),
+            "ms": trial_ms(row),
             "reason": fail_reason(row) if not row.get("passed") else "",
             "home": _rel_home(home, runs_dir) if home.is_dir() else "",
             "request": casting.get("request") or "",
