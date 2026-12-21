@@ -10,4 +10,4 @@ evals/report.html
 .env
 .env.*
 *.key
-.claude/settings.local.json
+.claude/
