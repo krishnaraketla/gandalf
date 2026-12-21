@@ -48,3 +48,15 @@
 === START gemini-3.1-pro-preview 2026-12-20T01:03:17Z log=/Users/krishna/gandalf/evals/logs/chat-wise-gemini-3.1-pro-preview-passat3-20261220T010317.log ===
 === DONE gemini-3.1-pro-preview exit=0 2026-12-20T01:21:33Z ===
 === GEMINI DONE 2026-12-20T01:21:33Z ===
+=== START on-demand pass@3 openai 20261220T013105 ===
+=== START gpt-5.4 2026-12-20T01:31:05Z log=/Users/krishna/gandalf/evals/logs/on-demand-gpt-5.4-passat3-20261220T013105.log ===
+=== START on-demand pass@3 gemini 20261220T013106 ===
+=== START gemini-3.7-flash 2026-12-20T01:31:06Z log=/Users/krishna/gandalf/evals/logs/on-demand-gemini-3.7-flash-passat3-20261220T013106.log ===
+=== DONE gemini-3.7-flash exit=0 2026-12-20T01:31:51Z ===
+=== START gemini-4-hydrogen 2026-12-20T01:31:51Z log=/Users/krishna/gandalf/evals/logs/on-demand-gemini-4-hydrogen-passat3-20261220T013151.log ===
+=== DONE gemini-4-hydrogen exit=143 2026-12-20T01:32:08Z ===
+=== START gemini-3.1-pro-preview 2026-12-20T01:32:08Z log=/Users/krishna/gandalf/evals/logs/on-demand-gemini-3.1-pro-preview-passat3-20261220T013208.log ===
+=== GEMINI STOPPED credits depleted 2026-12-20T01:32:49Z ===
+=== DONE gpt-5.4 exit=143 2026-12-20T01:33:03Z ===
+=== START gpt-6.2-sol 2026-12-20T01:33:03Z log=/Users/krishna/gandalf/evals/logs/on-demand-gpt-6.2-sol-passat3-20261220T013303.log ===
+=== STOPPED by user 2026-12-20T01:33:05Z ===

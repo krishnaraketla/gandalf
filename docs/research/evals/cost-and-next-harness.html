@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eval cost and the next harness</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --app: #f5f5f7;
+      --pane: #fff;
+      --ink: #1d1d1f;
+      --soft: #6e6e73;
+      --faint: #7c7c81;
+      --line: rgb(0 0 0 / .08);
+      --fill: rgb(0 0 0 / .05);
+      --ok: #248a3d;
+      --warn: #9a6700;
+      --bad: #d70015;
+      --blue: #0071e3;
+      --orange: #c93400;
+      --green: #248a3d;
+      --gray: #8e8e93;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--app); color: var(--ink); font: 15px/1.5 var(--sans); }
+    main { width: min(980px, 100%); margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { margin: 0 0 .5rem; font-size: 1.7rem; line-height: 1.2; font-weight: 650; }
+    h2 { margin: 2rem 0 .45rem; font-size: 1.15rem; font-weight: 650; }
+    h3 { margin: 1.1rem 0 .3rem; font-size: 1rem; font-weight: 650; }
+    p { margin: 0 0 .7rem; }
+    .lead, .note { color: var(--soft); }
+    .note { font-size: 12.5px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 1.2rem 0; }
+    .stat { background: var(--pane); border-radius: 14px; padding: .9rem 1rem; box-shadow: 0 0 0 .5px var(--line); }
+    .stat b { display: block; font-size: 1.35rem; font-weight: 650; letter-spacing: -.02em; }
+    .stat span { color: var(--soft); font-size: 12.5px; }
+    .stat.ok b { color: var(--ok); }
+    .stat.warn b { color: var(--warn); }
+    .callout { background: var(--pane); border-radius: 14px; padding: 1rem 1.1rem; box-shadow: 0 0 0 .5px var(--line); margin: 1rem 0; }
+    .callout.warn { background: #fff8e8; }
+    .callout.info { background: #eef5ff; }
+    .callout strong { display: block; margin-bottom: .3rem; }
+    .panel { background: var(--pane); border-radius: 14px; padding: 1rem 1.1rem 1.1rem; box-shadow: 0 0 0 .5px var(--line); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .card h3 { margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--pane); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 .5px var(--line); }
+    th, td { padding: .6rem .75rem; text-align: right; border-bottom: 1px solid var(--line); }
+    th { color: var(--faint); font-size: 12px; font-weight: 600; }
+    th:first-child, td:first-child { text-align: left; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: .7rem 1rem; margin: .4rem 0 .6rem; color: var(--soft); font-size: 12.5px; }
+    .legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+    .bar-label { display: flex; justify-content: space-between; gap: 1rem; color: var(--soft); font-size: 12.5px; margin-bottom: .35rem; }
+    .track { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--fill); }
+    .track span { display: block; height: 100%; }
+    svg.chart { width: 100%; height: auto; display: block; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0 0; }
+    @media (max-width: 760px) {
+      .stats, .pair { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .stats, .pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Where eval money went, and the next harness</h1>
+    <p class="lead">Source: evals/ledger.db and per-trial telemetry. Latest completed pass@3 suites, plus the stopped on-demand GPT 5.4 trials. Ledger total still on disk: $22.25. Deleted and unpriced runs are extra.</p>
+
+    <div class="stats">
+      <div class="stat"><b>$22.25</b><span>Ledger spend still recorded</span></div>
+      <div class="stat ok"><b>$0.703</b><span>Cheapest GPT 5.4 suite: chat-wise</span></div>
+      <div class="stat warn"><b>$2.118</b><span>GPT 6.2 chat-wise suite</span></div>
+      <div class="stat"><b>51%</b><span>Chat-wise input tokens that are rune catalog</span></div>
+    </div>
+
+    <div class="callout warn">
+      <strong>The bill is uncached input, repeated on every model call</strong>
+      Output is a small slice. GPT 5.4 is the only model that caches the rune sheet. GPT 6.2 caches about 3,323 tokens, which is soul plus rules. The rune catalog sits after that prefix and is paid at the full input price on every call.
+    </div>
+
+    <h2>Pass@3 suite cost by harness</h2>
+    <p class="lead">Dollars for the latest completed 24-task, 3-trial sweep. Chat-wise is cheapest on every model that finished. GPT 6.2 barely moves across harnesses.</p>
+    <div class="panel">
+      <div class="legend" id="suite-legend"></div>
+      <svg class="chart" id="suite-chart" viewBox="0 0 720 280" role="img" aria-label="Pass at 3 suite cost by harness, in dollars"></svg>
+      <p class="note">Y axis: suite cost in USD. X axis: harness. Source: ledger latest full runs.</p>
+    </div>
+
+    <h2>Chat-wise cost mix</h2>
+    <p class="lead">Uncached input is 39% of GPT 5.4 chat-wise dollars and about 90% of every other model. Cached GPT 5.4 input is cheap per token, but 92% of tokens are cached, so cache reads still add up.</p>
+    <div class="panel">
+      <div class="legend" id="mix-legend"></div>
+      <svg class="chart" id="mix-chart" viewBox="0 0 720 260" role="img" aria-label="Chat-wise suite cost mix by model, in dollars"></svg>
+      <p class="note">Y axis: suite cost in USD. X axis: model. Stacked by uncached input, cached input, and output. Source: chat-wise latest suites, priced from the local price table.</p>
+    </div>
+
+    <div class="pair" style="margin-top: 1rem;">
+      <div class="panel card">
+        <h3>GPT 5.4 chat-wise cache</h3>
+        <p>197 model calls. Median cache 6,784 of about 6,850 input tokens. Median fresh tail 237 tokens. Four calls reported zero cache and cost $0.069 by themselves.</p>
+        <div class="bar-label"><span>Typical warm call</span><span>6,784 cached / 6,850 input</span></div>
+        <div class="track" aria-label="GPT 5.4 warm call cache share">
+          <span style="width: 99.04%; background: var(--blue);"></span>
+          <span style="width: 0.96%; background: var(--orange);"></span>
+        </div>
+      </div>
+      <div class="panel card">
+        <h3>GPT 6.2 chat-wise cache</h3>
+        <p>236 model calls. 232 cached exactly 3,323 tokens. Median soul plus rules is 3,199 tokens. Median rune catalog is 3,763 tokens, and those tokens stay uncached.</p>
+        <div class="bar-label"><span>Typical call</span><span>3,323 cached / ~7,093 input</span></div>
+        <div class="track" aria-label="GPT 6.2 typical call cache share">
+          <span style="width: 46.85%; background: var(--blue);"></span>
+          <span style="width: 53.15%; background: var(--orange);"></span>
+        </div>
+      </div>
+    </div>
+
+    <h2>What fills a chat-wise prompt</h2>
+    <p class="lead">Token shares summed across every model call in the suite. The eval Chronicle is almost empty, so taking it off the sheet saves little in these evals. The rune catalog is half the prompt.</p>
+    <table>
+      <thead>
+        <tr><th>Part</th><th>GPT 5.4 tokens</th><th>Share</th><th>GPT 6.2 tokens</th><th>Share</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rune catalog</td><td>734,359</td><td>52.7%</td><td>897,713</td><td>51.3%</td></tr>
+        <tr><td>Rules</td><td>521,205</td><td>37.4%</td><td>637,741</td><td>36.5%</td></tr>
+        <tr><td>Soul</td><td>104,835</td><td>7.5%</td><td>128,223</td><td>7.3%</td></tr>
+        <tr><td>Talk and results</td><td>23,874</td><td>1.7%</td><td>72,497</td><td>4.1%</td></tr>
+        <tr><td>Chronicle</td><td>5,442</td><td>0.4%</td><td>6,663</td><td>0.4%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Source: gandalf.context.* on chat spans. Shares are of summed input tokens.</p>
+
+    <h2>GPT 5.4 files.edit, trial 0</h2>
+    <p class="lead">Same task, five harness states. The compact index passed and used 12,326 input tokens against chat-wise 20,756. It still cost more than chat-wise because the first call of the new prefix was cold: 4,043 tokens, cache 0.</p>
+    <div class="panel">
+      <svg class="chart" id="edit-chart" viewBox="0 0 720 240" role="img" aria-label="GPT 5.4 files.edit trial 0 cost by harness, in dollars"></svg>
+      <p class="note">Y axis: trial cost in USD. X axis: harness. On-demand index is the 20 Dec 02:01 run.</p>
+    </div>
+
+    <hr>
+
+    <h2>Proposed next harness</h2>
+    <p>Keep the chat-wise seal, low effort, and the clock last. Put a compact rune index on the stable prefix: name and inputs, no descriptions. Fetch a description with grimoire.search_runes only when needed. Keep the Chronicle off the sheet.</p>
+    <h3>The GPT 6.2 change that matters</h3>
+    <p>Move that stable index into the same developer prefix as soul and rules. GPT 6.2 already caches that prefix and stops. If the index stays on the later sheet, GPT 6.2 will keep paying full price for it on every call, even after the index is shorter.</p>
+    <h3>Fix before any paid run</h3>
+    <p>The Outlook rule currently steers mail.summarize to outlook.inbox. Mail tasks open a mailbox fixture. The rule should apply when the user asks about Outlook, and the index should list mailbox.list_messages by name.</p>
+    <h3>What stays unproven</h3>
+    <p>The index has one clean GPT 5.4 pass: files.edit. Mail, browser, calendar, GPT 6.2, and Gemini are untested on this shape. That is why the next step is local checks, then one cheap trial-0 slice, and only later a full sweep.</p>
+
+    <div class="callout info">
+      <strong>Spend rule for the next measurement</strong>
+      A chat-wise GPT 5.4 trial-0 suite was $0.286. Pass@3 was $0.703. The next paid check should be GPT 5.4, trial 0, a few tasks, after the Outlook rule and index placement are settled. Gemini stays blocked until AI Studio credits are added.
+    </div>
+
+    <p class="note">Pass rates stayed close across harnesses: GPT 5.4 pass@1 0.917 on full-paste, cache-order, and chat-wise. Cost, cache, and extra calls are the difference.</p>
+  </main>
+  <script>
+    const ink = "#1d1d1f";
+    const faint = "#7c7c81";
+    const line = "rgba(0,0,0,.08)";
+
+    function legend(el, items) {
+      el.innerHTML = items.map(([name, color]) =>
+        `<span><i style="background:${color}"></i>${name}</span>`
+      ).join("");
+    }
+
+    function groupedBars(svg, categories, series, max) {
+      const left = 48, right = 16, top = 16, bottom = 42;
+      const width = 720, height = 280;
+      const plotW = width - left - right;
+      const plotH = height - top - bottom;
+      const groupW = plotW / categories.length;
+      const barW = Math.min(22, (groupW - 16) / series.length);
+      const ticks = 4;
+      let html = "";
+      for (let i = 0; i <= ticks; i++) {
+        const value = max * (1 - i / ticks);
+        const y = top + plotH * i / ticks;
+        html += `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" stroke="${line}"/>`;
+        html += `<text x="${left - 8}" y="${y + 4}" text-anchor="end" fill="${faint}" font-size="11">$${value.toFixed(2)}</text>`;
+      }
+      categories.forEach((cat, ci) => {
+        const gx = left + ci * groupW + groupW / 2;
+        series.forEach((s, si) => {
+          const x = gx - (series.length * barW + (series.length - 1) * 4) / 2 + si * (barW + 4);
+          const h = plotH * s.data[ci] / max;
+          const y = top + plotH - h;
+          html += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${s.color}" rx="2"/>`;
+        });
+        html += `<text x="${gx}" y="${height - 16}" text-anchor="middle" fill="${ink}" font-size="12">${cat}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function stackedBars(svg, categories, series, max) {
+      const left = 48, right = 16, top = 16, bottom = 42;
+      const width = 720, height = 260;
+      const plotW = width - left - right;
+      const plotH = height - top - bottom;
+      const groupW = plotW / categories.length;
+      const barW = 46;
+      const ticks = 4;
+      let html = "";
+      for (let i = 0; i <= ticks; i++) {
+        const value = max * (1 - i / ticks);
+        const y = top + plotH * i / ticks;
+        html += `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" stroke="${line}"/>`;
+        html += `<text x="${left - 8}" y="${y + 4}" text-anchor="end" fill="${faint}" font-size="11">$${value.toFixed(2)}</text>`;
+      }
+      categories.forEach((cat, ci) => {
+        const x = left + ci * groupW + groupW / 2 - barW / 2;
+        let y = top + plotH;
+        series.forEach((s) => {
+          const h = plotH * s.data[ci] / max;
+          y -= h;
+          html += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${s.color}"/>`;
+        });
+        html += `<text x="${x + barW / 2}" y="${height - 16}" text-anchor="middle" fill="${ink}" font-size="12">${cat}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function simpleBars(svg, categories, values, max) {
+      const left = 52, right = 16, top = 18, bottom = 48;
+      const width = 720, height = 240;
+      const plotW = width - left - right;
+      const plotH = height - top - bottom;
+      const groupW = plotW / categories.length;
+      const barW = 36;
+      const ticks = 4;
+      let html = "";
+      for (let i = 0; i <= ticks; i++) {
+        const value = max * (1 - i / ticks);
+        const y = top + plotH * i / ticks;
+        html += `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" stroke="${line}"/>`;
+        html += `<text x="${left - 8}" y="${y + 4}" text-anchor="end" fill="${faint}" font-size="11">$${value.toFixed(3)}</text>`;
+      }
+      categories.forEach((cat, ci) => {
+        const x = left + ci * groupW + groupW / 2 - barW / 2;
+        const h = plotH * values[ci] / max;
+        const y = top + plotH - h;
+        html += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="#0071e3" rx="2"/>`;
+        html += `<text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="${ink}" font-size="11">$${values[ci].toFixed(4)}</text>`;
+        html += `<text x="${x + barW / 2}" y="${height - 16}" text-anchor="middle" fill="${ink}" font-size="11">${cat}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    const suiteSeries = [
+      { name: "GPT 5.4", color: "#0071e3", data: [0.751, 1.491, 0.703] },
+      { name: "GPT 6.2 Sol", color: "#c93400", data: [2.132, 2.217, 2.118] },
+      { name: "Gemini 3.7 Flash", color: "#248a3d", data: [0.906, 0.926, 0.839] },
+      { name: "Gemini 4 Hydrogen", color: "#8e8e93", data: [2.303, 2.262, 2.197] },
+    ];
+    legend(document.getElementById("suite-legend"), suiteSeries.map((s) => [s.name, s.color]));
+    groupedBars(document.getElementById("suite-chart"), ["full-paste", "cache-order", "chat-wise"], suiteSeries, 2.5);
+
+    const mixSeries = [
+      { name: "Uncached input", color: "#d70015", data: [0.274, 1.942, 0.752, 2.019] },
+      { name: "Cached input", color: "#0071e3", data: [0.321, 0.078, 0.058, 0.062] },
+      { name: "Output", color: "#8e8e93", data: [0.108, 0.098, 0.029, 0.116] },
+    ];
+    legend(document.getElementById("mix-legend"), mixSeries.map((s) => [s.name, s.color]));
+    stackedBars(document.getElementById("mix-chart"), ["GPT 5.4", "GPT 6.2 Sol", "Gemini 3.7 Flash", "Gemini 4 Hydrogen"], mixSeries, 2.4);
+
+    simpleBars(
+      document.getElementById("edit-chart"),
+      ["full-paste", "chat-wise", "on-demand index", "cache-order", "on-demand search"],
+      [0.0111, 0.0119, 0.0155, 0.0186, 0.0222],
+      0.025
+    );
+  </script>
+</body>
+</html>

@@ -41,7 +41,7 @@ async def test_gandalf_weaves_runes_into_an_answer(summon):
     assert [event["type"] for event in events] == ["cast", "result", "cast", "result", "say"]
     assert json.loads(events[3]["text"]) == {"rating": "4.3"} and events[-1]["text"] == "Dune is rated 4.3."
     asked = gandalf.mind.asked
-    assert "bookshelf.search_books" not in asked[0] and "How is Dune rated?" in asked[0]
+    assert "- bookshelf.search_books(query)" in asked[0] and "How is Dune rated?" in asked[0]
     assert '"url": "/book/1"' in asked[1]  # the mind sees each result before its next move
     casting = gandalf.home.record.entries("casting")[0]
     assert casting["wove"] == ["bookshelf.search_books", "bookshelf.get_rating"] and casting["request"] == "How is Dune rated?"
@@ -188,9 +188,9 @@ async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
         later = mind.shown
     sheet, *talk, clock = first
     assert "\nSpells:\n" in sheet and "Now:" not in sheet
-    assert sheet.index("\nSpells:\n") < sheet.index("\nSignal Fires:\n")
-    assert "\nRunes:\n" not in sheet and "\nChronicle:\n" not in sheet
-    assert "bookshelf.search_books" not in sheet
+    assert sheet.index("\nRunes:\n") < sheet.index("\nSpells:\n") < sheet.index("\nSignal Fires:\n")
+    assert "\nChronicle:\n" not in sheet
+    assert "- bookshelf.search_books(query)" in sheet
     assert "\nNow: " in clock and clock.index("Now:") < clock.index("Your next move:")
     assert later[0] == sheet  # the prefix holds across moves
     assert later[1:1 + len(talk)] == talk  # talk only grows

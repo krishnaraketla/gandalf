@@ -51,4 +51,11 @@ def gemini(usage) -> dict[str, int]:
             "reasoning": count(usage, "completion_tokens_details", "reasoning_tokens")}
 
 
-READERS = {"anthropic": claude, "openai": openai, "deepseek": deepseek, "gcp.gemini": gemini}
+def ollama(reply: dict) -> dict[str, int]:
+    """Ollama counts on the reply itself. prompt_eval_count is the whole prompt; prompt_eval_cached_count is the part
+    it still held from the last call (checked 2026-12-20: 19 tokens, then 20 with 13 cached for a one-word change)."""
+    return {"input": int(reply.get("prompt_eval_count") or 0), "output": int(reply.get("eval_count") or 0),
+            "cache_read": int(reply.get("prompt_eval_cached_count") or 0)}
+
+
+READERS = {"anthropic": claude, "openai": openai, "deepseek": deepseek, "gcp.gemini": gemini, "ollama": ollama}

@@ -90,7 +90,11 @@ def test_readable_keeps_the_page_title():
 async def test_search_runes_finds_a_rune_by_a_word_in_its_name(home):
     async with casting(home) as cast:
         ok, said = await cast("grimoire.search_runes", words="recall")
+        missed, told = await cast("grimoire.search_runes", query="recall")
+        _, files = await cast("grimoire.search_runes", words="file write")
     assert ok and "chronicle.recall" in said and "files.write" not in said
+    assert not missed and "takes words" in told
+    assert "files.write" in files
 
 
 async def test_the_browser_reads_and_an_ordinary_click_runs_without_asking(home, site):

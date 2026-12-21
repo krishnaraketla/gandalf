@@ -2,6 +2,7 @@
 
 import json
 import re
+import sqlite3
 import threading
 import webbrowser
 from functools import partial
@@ -102,7 +103,7 @@ def pair_from(run_id, harness, model, rows, tasks, color) -> dict:
         started_trials = [row for row in trials if row["status"] != "not_run"]
         if not started_trials:
             # id, family, status, dollars, pass@1, pass@3
-            task_rows.append([task.id, task.family, "not_run", None, None, None])
+            task_rows.append([task.id, task.family, "not_run", None, None, None, None])
             continue
         ordered = sorted(started_trials, key=lambda row: row["trial"])
         ok = all(row["passed"] for row in ordered)
@@ -117,7 +118,7 @@ def pair_from(run_id, harness, model, rows, tasks, color) -> dict:
         # Mean $/task from billable trials only — empty 429s must not pull the slider month to $0
         usable = [row for row in ordered if row["dollars"] is not None and not row.get("empty_cost")]
         mean = (sum(row["dollars"] for row in usable) / len(usable)) if usable else None
-        task_rows.append([task.id, task.family, "pass" if ok else "fail", mean, first_ok, any3])
+        task_rows.append([task.id, task.family, "pass" if ok else "fail", mean, first_ok, any3, task_stats(ordered)])
         if not first_ok:
             failures_pass1.append(fail_item(task, ordered[0]))
         if any3 is not None:
@@ -167,6 +168,16 @@ def fail_item(task, row) -> dict:
         "id": task.id, "family": task.family, "reason": fail_reason(row),
         "casts": row.get("casts") or 0, "mines": row.get("mines") or 0,
         "checklist": row.get("checklist"), "cap": row.get("cap") or 0,
+    }
+
+
+def task_stats(trials: list[dict]) -> dict:
+    """One task's tokens and model time, summed over its trials: input (cached included), cached input, output, model ms."""
+    return {
+        "in": sum(row["input"] or 0 for row in trials),
+        "cache": sum(row["cache_read"] or 0 for row in trials),
+        "out": sum(row["output"] or 0 for row in trials),
+        "model_ms": sum(row["model_ms"] or 0 for row in trials),
     }
 
 
@@ -246,6 +257,23 @@ def casting_from(home: Path, trace: str = "") -> dict:
     }
 
 
+def calls_from(home: Path) -> list[dict]:
+    """Each model call of this trial in order: input (cached included), the cached part, and output."""
+    path = Path(home) / "telemetry.db"
+    if not path.is_file():
+        return []
+    db = sqlite3.connect(path)
+    try:
+        rows = db.execute(
+            "select input, cache_read, output from model_calls where input is not null order by started"
+        ).fetchall()
+    except sqlite3.Error:
+        return []
+    finally:
+        db.close()
+    return [{"input": int(i or 0), "cached": int(c or 0), "output": int(o or 0)} for i, c, o in rows]
+
+
 def workspace_names(home: Path, limit: int = 40) -> list[str]:
     root = Path(home) / "workspace"
     if not root.is_dir():
@@ -293,6 +321,7 @@ def inspect_task(runs_dir: Path, ledger_path: Path, run_id: str, task: str) -> d
             "answer": casting.get("answer") or "",
             "at": casting.get("at") or "",
             "files": workspace_names(home) if home.is_dir() else [],
+            "calls": calls_from(home) if home.is_dir() else [],
             "missing": not home.is_dir(),
         })
     return {"run": run_id, "task": task, "trials": trials}

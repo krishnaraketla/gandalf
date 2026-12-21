@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import prices
 
-HARNESS = "on-demand"  # chat-wise seal; runes and the Chronicle are fetched by a cast, effort is low
+HARNESS = "on-demand"  # chat-wise seal; the sheet lists rune names, the Chronicle is fetched by a cast, effort is low
 RULES = Path(__file__).parents[1] / "agent" / "prompt.md"
 
 

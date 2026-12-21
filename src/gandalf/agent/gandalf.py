@@ -20,7 +20,10 @@ from .moves import Reply, as_dict, typed
 from .talk import SHOWN, framed, outcome, own, recalled
 
 PROMPT = (Path(__file__).parent / "prompt.md").read_text()
-SHEET = """Spells:
+SHEET = """Runes:
+{runes}
+
+Spells:
 {spells}
 
 Signal Fires:
@@ -113,6 +116,7 @@ class Gandalf:
     async def decide(self) -> dict:
         book = self.home.spellbook
         filled = {
+            "runes": await self.index(),
             "spells": "\n".join(f"- /{spell.name}: {spell.words}" for spell in book.spells().values()) or "(none)",
             "fires": "\n".join(f"- {f.name}: {f.when}, {f.does()}" for f in book.fires()) or "(none)",
         }
@@ -135,6 +139,13 @@ class Gandalf:
         finally:
             watch.parts.reset(measured)
         raise MindFailed(f"the mind gave no usable move.{problem}")
+
+    async def index(self) -> str:
+        listed = []
+        for app in sorted(self.threads):
+            tools = sorted((await self.threads[app].list_tools()).tools, key=lambda tool: tool.name)
+            listed += [f"- {app}.{tool.name}({', '.join((tool.input_schema or {}).get('properties') or {})})" for tool in tools]
+        return "\n".join(listed)
 
     async def cast(self, rune: str, inputs: dict) -> tuple[bool, str]:
         app = rune.partition(".")[0]

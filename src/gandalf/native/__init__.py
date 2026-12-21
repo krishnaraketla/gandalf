@@ -123,11 +123,15 @@ def serve(thread: str, kit: Kit) -> Server:
         given = params.arguments or {}
         try:
             work = runes[params.name]
-            ask = f"Approve this write?\n{thread}.{params.name} {json.dumps(given, ensure_ascii=False)}"
-            if work.kind == "write" and not await kit.door.approve(ask):
-                said = "Not done: refused at the approval gate"
+            need = list(inputs(work))
+            if set(given) != set(need):
+                said = f"Not done: {thread}.{params.name} takes {', '.join(need) or 'no inputs'}"
             else:
-                said = await work(kit, **given)
+                ask = f"Approve this write?\n{thread}.{params.name} {json.dumps(given, ensure_ascii=False)}"
+                if work.kind == "write" and not await kit.door.approve(ask):
+                    said = "Not done: refused at the approval gate"
+                else:
+                    said = await work(kit, **given)
         except Exception as problem:  # a rune's failure is told to Gandalf, never raised into his turn
             said = f"Not done: {brief(str(problem)) or type(problem).__name__}"
         return CallToolResult(content=[TextContent(type="text", text=said)], is_error=said.startswith("Not done"))

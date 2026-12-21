@@ -121,7 +121,7 @@
       "full-paste": "full-paste is the baseline. Every move rebuilds one sheet and pastes the full context into the next step: the clock first, then every rune, spell, Signal Fire and the Chronicle, then the conversation so far. Nothing earlier is trimmed.",
       "cache-order": "cache-order keeps the same full context, but puts stable text first and the clock last: soul and rules, then runes, spells, fires and the Chronicle, then the conversation. Lists are sorted so the same state yields the same bytes. The prompt-injection seal is minted once per turn, so each new turn and each eval task gets a new code.",
       "chat-wise": "chat-wise keeps the cache-order prompt. The prompt-injection seal is made once for a chat and reused on later turns. An eval sweep shares one seal, so the next task can reuse the cached prefix.",
-      "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt. The sheet leaves out the rune list and the Chronicle. Gandalf searches for a rune when he needs one, and recalls the Chronicle with a cast. Effort is low.",
+      "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt. The sheet lists rune names and inputs, and leaves out the Chronicle. Gandalf recalls the Chronicle with a cast. Effort is low.",
     };
     let REPORT, modelFilter = "all", harnessFilter = "all", picked = null;
 
@@ -209,7 +209,7 @@
         ${chosen ? tokenChart(chosen) : ""}
         <h2>Tests${chosen ? " · " + esc(short(chosen.model)) + " · " + esc(tag(chosen.harness)) : ""}</h2>
         <div class="board"><table>
-          <thead><tr><th class="left">Task</th><th class="left">Family</th><th>pass@1</th><th>pass@3</th><th>Cost</th></tr></thead>
+          <thead><tr><th class="left">Task</th><th class="left">Family</th><th>pass@1</th><th>pass@3</th><th>Cost</th><th>Input</th><th>Cached</th><th>Cached share</th><th>Output</th><th>Model time</th></tr></thead>
           <tbody>
             ${chosen ? chosen.tasks.map((t) => `<tr class="pick" data-inspect-run="${esc(chosen.run)}" data-inspect-task="${esc(t[0])}">
               <td class="left task">${esc(t[0])}</td>
@@ -217,7 +217,12 @@
               <td class="${t[4] === false ? "bad" : t[4] ? "ok" : ""}">${t[4] == null ? "—" : t[4] ? "pass" : "fail"}</td>
               <td class="${t[5] === false ? "bad" : t[5] ? "ok" : ""}">${t[5] == null ? "—" : t[5] ? "pass" : "fail"}</td>
               <td>${money(t[3])}</td>
-            </tr>`).join("") : `<tr><td class="left" colspan="5">Select a pair.</td></tr>`}
+              <td>${t[6] ? tok(t[6].in) : "—"}</td>
+              <td>${t[6] ? tok(t[6].cache) : "—"}</td>
+              <td>${t[6] && t[6].in ? Math.round(100 * t[6].cache / t[6].in) + "%" : "—"}</td>
+              <td>${t[6] ? tok(t[6].out) : "—"}</td>
+              <td>${t[6] ? Math.round(t[6].model_ms / 1000) + " s" : "—"}</td>
+            </tr>`).join("") : `<tr><td class="left" colspan="10">Select a pair.</td></tr>`}
           </tbody>
         </table></div>
         <p class="note">Click a test to read the request, tools, answer, and grader.</p>`;
@@ -263,10 +268,22 @@
             <div class="label">Request</div><pre>${esc(t.request || "(none)")}</pre>
             <div class="label">Tools</div><pre>${esc((t.wove || []).join(", ") || "none")}</pre>
             <div class="label">Answer</div><pre>${esc(t.answer || "(no answer recorded)")}</pre>
+            ${callTable(t.calls || [])}
           </section>`).join("") || `<p class="note">No trials.</p>`;
       } catch (err) {
         $("inspect-body").innerHTML = `<p class="note">Could not load trials (${esc(err.message || err)}).</p>`;
       }
+    }
+    function callTable(calls) {
+      if (!calls.length) return `<p class="note">No model calls recorded.</p>`;
+      const n = (x) => x.toLocaleString("en-US");
+      const share = (c, i) => i ? Math.round(100 * c / i) + "%" : "—";
+      const sum = (key) => calls.reduce((s, c) => s + c[key], 0);
+      const rows = calls.map((c, at) => `<tr><td class="left">${at + 1}</td><td>${n(c.input)}</td><td>${n(c.cached)}</td><td>${share(c.cached, c.input)}</td><td>${n(c.output)}</td></tr>`).join("");
+      const total = `<tr class="total"><td class="left">Total</td><td>${n(sum("input"))}</td><td>${n(sum("cached"))}</td><td>${share(sum("cached"), sum("input"))}</td><td>${n(sum("output"))}</td></tr>`;
+      return `<div class="label">Model calls</div>
+        <table class="calls"><thead><tr><th class="left">Call</th><th>Input</th><th>Cached</th><th>Cached share</th><th>Output</th></tr></thead>
+        <tbody>${rows}${total}</tbody></table>`;
     }
     function closeInspect() { $("inspect").hidden = true; }
   </script>

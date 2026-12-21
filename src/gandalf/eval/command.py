@@ -45,7 +45,7 @@ def smoke(task: str = "files.edit", open: bool = typer.Option(False, "--open", h
 
 
 @app.command("sweep")
-def sweep_cmd(mind: str = typer.Option(..., help="claude, openai, deepseek or gemini"),
+def sweep_cmd(mind: str = typer.Option(..., help="claude, openai, deepseek, gemini or ollama"),
               harness: str = HARNESS, ceiling: float = CEILING, trials: int = 1,
               pass_at: int | None = typer.Option(
                   None, "--pass-at",
@@ -67,7 +67,7 @@ def sweep_cmd(mind: str = typer.Option(..., help="claude, openai, deepseek or ge
 
 
 @app.command()
-def finalists(mind: str = typer.Option(..., help="claude, openai, deepseek or gemini"),
+def finalists(mind: str = typer.Option(..., help="claude, openai, deepseek, gemini or ollama"),
               harness: str = HARNESS, ceiling: float = CEILING, model: str = "",
               open: bool = typer.Option(False, "--open", help="Open the HTML dashboard")):
     """Three trials of one harness and one model, with its own ceiling."""

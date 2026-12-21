@@ -119,7 +119,7 @@ async def test_gandalf_seeks_then_connects_then_uses_the_app_in_one_conversation
         gandalf = Gandalf(mind, threads, home, door)
         first = [event async for event in gandalf.hear("Can you connect to my mailbox?")]
         second = [event async for event in gandalf.hear("Yes. Then read message 2.")]
-    assert "mithril.seek" not in mind.asked[0] and "mail.read_message" not in mind.asked[0]
+    assert "- mithril.seek(word)" in mind.asked[0] and "mail.read_message" not in mind.asked[0]
     assert "registry com.example/mailbox" in first[1]["text"]
-    assert "mail.read_message" not in mind.asked[3]  # the new app's tools are found by search, not pasted
+    assert "- mail.read_message(id)" in mind.asked[3]  # the new app's tools are on offer the very next move
     assert "Dune is due back on Friday." in second[3]["text"]
