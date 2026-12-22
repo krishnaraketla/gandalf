@@ -106,10 +106,33 @@ def inputs(work) -> dict[str, str]:
     return {name: get_args(hint)[1] for name, hint in hints.items() if name not in ("kit", "return")}
 
 
+def optional(need: dict[str, str]) -> set[str]:
+    """An input whose description says it may be empty can be left out; the harness fills ""."""
+    return {name for name, what in need.items() if "empty" in what.lower()}
+
+
+def ready(rune: str, work, given: dict) -> dict[str, str]:
+    """The inputs a cast may run with. Omitted empty inputs become "". Missing or extra keys are named."""
+    need = inputs(work)
+    spare = optional(need)
+    missing = [name for name in need if name not in spare and name not in given]
+    extra = [name for name in given if name not in need]
+    if missing or extra:
+        bits = []
+        if missing:
+            bits.append(f"is missing {', '.join(missing)}")
+        if extra:
+            bits.append("takes no inputs" if not need else f"does not take {', '.join(extra)}")
+        raise ValueError(f"{rune} {' and '.join(bits)}")
+    return {name: given[name] if name in given else "" for name in need}
+
+
 def tool(work) -> Tool:
-    properties = {name: {"type": "string", "description": what} for name, what in inputs(work).items()}
+    need = inputs(work)
+    properties = {name: {"type": "string", "description": what} for name, what in need.items()}
+    required = [name for name in need if name not in optional(need)]
     return Tool(name=work.__name__, description=f"{' '.join(inspect.getdoc(work).split())} ({KINDS[work.kind]})",
-                input_schema={"type": "object", "properties": properties, "required": list(properties)})
+                input_schema={"type": "object", "properties": properties, "required": required})
 
 
 def serve(thread: str, kit: Kit) -> Server:
@@ -123,15 +146,12 @@ def serve(thread: str, kit: Kit) -> Server:
         given = params.arguments or {}
         try:
             work = runes[params.name]
-            need = list(inputs(work))
-            if set(given) != set(need):
-                said = f"Not done: {thread}.{params.name} takes {', '.join(need) or 'no inputs'}"
+            given = ready(f"{thread}.{params.name}", work, given)
+            ask = f"Approve this write?\n{thread}.{params.name} {json.dumps(given, ensure_ascii=False)}"
+            if work.kind == "write" and not await kit.door.approve(ask):
+                said = "Not done: refused at the approval gate"
             else:
-                ask = f"Approve this write?\n{thread}.{params.name} {json.dumps(given, ensure_ascii=False)}"
-                if work.kind == "write" and not await kit.door.approve(ask):
-                    said = "Not done: refused at the approval gate"
-                else:
-                    said = await work(kit, **given)
+                said = await work(kit, **given)
         except Exception as problem:  # a rune's failure is told to Gandalf, never raised into his turn
             said = f"Not done: {brief(str(problem)) or type(problem).__name__}"
         return CallToolResult(content=[TextContent(type="text", text=said)], is_error=said.startswith("Not done"))

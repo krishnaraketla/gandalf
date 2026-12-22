@@ -60,3 +60,7 @@
 === DONE gpt-5.4 exit=143 2026-12-20T01:33:03Z ===
 === START gpt-6.2-sol 2026-12-20T01:33:03Z log=/Users/krishna/gandalf/evals/logs/on-demand-gpt-6.2-sol-passat3-20261220T013303.log ===
 === STOPPED by user 2026-12-20T01:33:05Z ===
+=== START qwen3:4b-instruct pass@1 2026-12-21T17:05:11Z log=evals/logs/on-demand-qwen3-4b-instruct-passat1-20261221T170511.log ===
+=== START qwen3:4b-instruct pass@1 2026-12-21T17:13:22Z log=evals/logs/on-demand-qwen3-4b-instruct-passat1-20261221T171322.log ===
+=== START qwen3:4b-instruct pass@1 2026-12-21T17:16:21Z log=evals/logs/on-demand-qwen3-4b-instruct-passat1-20261221T171621.log ===
+=== DONE qwen3:4b-instruct exit=0 2026-12-21T18:12:02Z ===

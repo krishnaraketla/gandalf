@@ -87,13 +87,30 @@ def test_readable_keeps_the_page_title():
     assert "Hello." in readable(html)
 
 
+async def test_an_omitted_empty_input_is_filled_and_a_missing_required_input_is_named(home):
+    home.workspace.mkdir(parents=True, exist_ok=True)
+    (home.workspace / "a.txt").write_text("milk")
+    async with casting(home) as cast:
+        listed, said = await cast("files.list")
+        missed, told = await cast("files.write", path="b.txt")
+        extra, extra_told = await cast("browser.read", url="https://example.com")
+        remembered, memory = await cast("chronicle.remember", fact="takes tea with honey", scroll="user")
+        saved, _ = await cast("grimoire.save_spell", name="dune_rating", words="Tell me how Dune is rated.")
+        lit, fire = await cast("fires.light", name="mornings", when="07:30", spell="dune_rating")
+    assert listed and "a.txt" in said
+    assert not missed and told == "Not done: files.write is missing text"
+    assert not extra and extra_told == "Not done: browser.read takes no inputs"
+    assert remembered and "user scroll" in memory
+    assert saved and lit and "mornings" in fire
+
+
 async def test_search_runes_finds_a_rune_by_a_word_in_its_name(home):
     async with casting(home) as cast:
         ok, said = await cast("grimoire.search_runes", words="recall")
         missed, told = await cast("grimoire.search_runes", query="recall")
         _, files = await cast("grimoire.search_runes", words="file write")
     assert ok and "chronicle.recall" in said and "files.write" not in said
-    assert not missed and "takes words" in told
+    assert not missed and "is missing words" in told and "does not take query" in told
     assert "files.write" in files
 
 

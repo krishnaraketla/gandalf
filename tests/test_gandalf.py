@@ -172,6 +172,17 @@ async def test_gandalf_reads_the_chats_and_rewrites_a_scroll_once_the_user_appro
     assert "Roses go in the south bed" in garden and "unconfirmed" not in garden  # read from a chat, but the user approved the text
 
 
+async def test_the_mail_rule_uses_the_mail_runes_on_the_sheet(summon):
+    async with summon.threads() as (threads, _, _):
+        gandalf = summon(threads, {"say": "Ready."})
+        await heard(gandalf, "Hello")
+    rules = gandalf.mind.systems[0]
+    assert "For mail, cast the mail runes the sheet lists for the account the user means" in rules
+    assert "If they did not name an account, use a connected mail thread" in rules
+    assert "outlook.inbox" not in rules
+    assert "mailbox" not in rules.lower()
+
+
 async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
     class Shown(ScriptedMind):
         async def ask(self, system, prompt, shape):

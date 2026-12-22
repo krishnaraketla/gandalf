@@ -52,6 +52,7 @@
     .task { font: 500 12.5px/1.3 var(--mono); }
     .sheet { position: fixed; inset: 0; display: flex; justify-content: flex-end; background: rgb(0 0 0 / .28); z-index: 60; }
     .sheet aside { width: min(540px, 100%); height: 100%; overflow: auto; background: var(--pane); padding: 1.1rem 1.15rem 2rem; }
+    .sheet.wide aside { width: min(920px, 100%); }
     .sheet header { display: flex; justify-content: space-between; gap: 1rem; padding: 0 0 .8rem; }
     .trial { padding: .85rem 0; border-top: 1px solid var(--line); }
     .trial h3 { margin: 0 0 .35rem; font-size: 14px; }
@@ -83,6 +84,12 @@
     .tokens i { width: 10px; height: 10px; border-radius: 99px; flex: none; }
     .tokens b { font-weight: 600; min-width: 8rem; }
     .tokens span { color: var(--soft); font-variant-numeric: tabular-nums; }
+    .shots { display: grid; gap: .85rem; }
+    .shots figure { margin: 0; }
+    .shots img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 .5px var(--line); cursor: zoom-in; background: var(--app); }
+    .shots figcaption { margin: .28rem 0 0; color: var(--soft); font: 11px/1.35 var(--mono); word-break: break-all; }
+    .zoom { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 1.4rem; background: rgb(0 0 0 / .72); }
+    .zoom img { max-width: 100%; max-height: 100%; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -105,6 +112,7 @@
       <div id="inspect-body"></div>
     </aside>
   </div>
+  <div class="zoom" id="zoom" hidden><img alt=""></div>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -142,8 +150,17 @@
       }
       REPORT = data;
       $("inspect-close").onclick = closeInspect;
-      $("inspect").onclick = (ev) => { if (ev.target.id === "inspect") closeInspect(); };
-      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeInspect(); });
+      $("inspect").onclick = (ev) => {
+        if (ev.target.id === "inspect") closeInspect();
+        const shot = ev.target.closest("[data-shot]");
+        if (shot) openZoom(shot.dataset.shot, shot.alt);
+      };
+      $("zoom").onclick = closeZoom;
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Escape") return;
+        if (!$("zoom").hidden) closeZoom();
+        else closeInspect();
+      });
       $("app").onclick = (ev) => {
         const modelBtn = ev.target.closest("[data-model]");
         if (modelBtn) { modelFilter = modelBtn.dataset.model; paint(); return; }
@@ -225,7 +242,7 @@
             </tr>`).join("") : `<tr><td class="left" colspan="10">Select a pair.</td></tr>`}
           </tbody>
         </table></div>
-        <p class="note">Click a test to read the request, tools, answer, and grader.</p>`;
+        <p class="note">Click a test to read the request, tools, answer, screenshots, and grader.</p>`;
     }
 
     function tokenChart(pair) {
@@ -256,17 +273,20 @@
       $("inspect-title").textContent = task;
       $("inspect-meta").textContent = run;
       $("inspect-body").innerHTML = `<p class="note">Loading…</p>`;
+      $("inspect").classList.remove("wide");
       $("inspect").hidden = false;
       try {
         const res = await fetch(`/api/inspect.json?run=${encodeURIComponent(run)}&task=${encodeURIComponent(task)}`, { cache: "no-store" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        $("inspect").classList.toggle("wide", (data.trials || []).some((t) => (t.shots || []).length));
         $("inspect-body").innerHTML = (data.trials || []).map((t) => `
           <section class="trial">
             <h3>Trial ${t.trial} · ${t.passed ? "pass" : "fail"} · checklist ${t.checklist == null ? "—" : Number(t.checklist).toFixed(2)}</h3>
             ${t.reason ? `<p class="note">${esc(t.reason)}</p>` : ""}
             <div class="label">Request</div><pre>${esc(t.request || "(none)")}</pre>
             <div class="label">Tools</div><pre>${esc((t.wove || []).join(", ") || "none")}</pre>
+            ${shotGallery(run, task, t)}
             <div class="label">Answer</div><pre>${esc(t.answer || "(no answer recorded)")}</pre>
             ${callTable(t.calls || [])}
           </section>`).join("") || `<p class="note">No trials.</p>`;
@@ -285,7 +305,27 @@
         <table class="calls"><thead><tr><th class="left">Call</th><th>Input</th><th>Cached</th><th>Cached share</th><th>Output</th></tr></thead>
         <tbody>${rows}${total}</tbody></table>`;
     }
-    function closeInspect() { $("inspect").hidden = true; }
+    function shotGallery(run, task, trial) {
+      const shots = trial.shots || [];
+      if (!shots.length) return "";
+      return `<div class="label">Screenshots</div>
+        <div class="shots">${shots.map((shot, at) => {
+          const src = `/api/shot?run=${encodeURIComponent(run)}&task=${encodeURIComponent(task)}&trial=${encodeURIComponent(trial.trial)}&name=${encodeURIComponent(shot.name)}`;
+          const caption = shot.url || shot.name;
+          return `<figure>
+            <img src="${esc(src)}" alt="${esc(caption)}" data-shot="${esc(src)}" loading="lazy">
+            <figcaption>${at + 1}. ${esc(caption)}</figcaption>
+          </figure>`;
+        }).join("")}</div>`;
+    }
+    function openZoom(src, alt) {
+      const box = $("zoom");
+      box.querySelector("img").src = src;
+      box.querySelector("img").alt = alt || "";
+      box.hidden = false;
+    }
+    function closeZoom() { $("zoom").hidden = true; $("zoom").querySelector("img").removeAttribute("src"); }
+    function closeInspect() { closeZoom(); $("inspect").hidden = true; $("inspect").classList.remove("wide"); }
   </script>
 </body>
 </html>

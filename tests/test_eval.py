@@ -182,6 +182,7 @@ def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
     assert "pass@1: first trial of each task" in page
     assert "pass@3: any of 3 trials passes" in page
     assert "data-inspect-run" in page and "/api/inspect.json" in page
+    assert "/api/shot" in page and "Screenshots" in page and "shotGallery" in page
     assert "Best pair" in page and "Month" in page
     assert "model-filter" in page and "harness-filter" in page
     assert "tokenChart" in page and "Cache read" in page and "Uncached input" in page
@@ -396,6 +397,58 @@ def test_inspect_task_reads_casting_and_workspace(tmp_path):
     found = dashboard.inspect_task(tmp_path / "runs", ledger_path, run_id, "mail.summarize")
     assert found["trials"][0]["answer"] == "Outlook is not connected."
     assert found["trials"][0]["wove"] == ["outlook.inbox"]
+
+
+def test_inspect_and_dashboard_serve_browser_shots(tmp_path):
+    import json
+    import urllib.error
+    import urllib.request
+
+    from gandalf.eval import dashboard
+
+    run_id = "on-demand-openai-shots"
+    home = tmp_path / "runs" / run_id / "0-browser-market"
+    shots = home / "shots"
+    shots.mkdir(parents=True)
+    name = "20261221-151126-224002.jpg"
+    jpeg = b"\xff\xd8\xff\xd9"
+    (shots / name).write_bytes(jpeg)
+    (home / "record.jsonl").write_text(
+        json.dumps({
+            "event": "browser_shot", "trace": "abc",
+            "url": "http://127.0.0.1:54766/",
+            "shot": str(shots / name),
+        }) + "\n" + json.dumps({
+            "event": "casting", "trace": "abc", "request": "Buy a kettle.",
+            "wove": ["browser.open", "browser.read"], "answer": "Stopped.",
+        }) + "\n"
+    )
+    path = tmp_path / "ledger.db"
+    ledger.add(path, trial_row("browser.market", "browser", 0, run_id=run_id, trial=0,
+                               status="fail", passed=0, checklist=0.0, trace="abc"))
+    found = dashboard.inspect_task(tmp_path / "runs", path, run_id, "browser.market")
+    assert found["trials"][0]["shots"] == [{"name": name, "url": "http://127.0.0.1:54766/"}]
+    assert dashboard.shot_path(tmp_path / "runs", run_id, "browser.market", 0, name).read_bytes() == jpeg
+    try:
+        dashboard.shot_path(tmp_path / "runs", run_id, "browser.market", 0, "../secret.jpg")
+        raise AssertionError("path traversal must be refused")
+    except ValueError:
+        pass
+
+    server = dashboard.serve(path, tmp_path, port=18766, open_browser=False, block=False, runs_dir=tmp_path / "runs")
+    try:
+        query = f"run={run_id}&task=browser.market&trial=0&name={name}"
+        with urllib.request.urlopen(f"http://127.0.0.1:18766/api/shot?{query}") as resp:
+            assert resp.headers.get_content_type() == "image/jpeg"
+            assert resp.read() == jpeg
+        try:
+            urllib.request.urlopen("http://127.0.0.1:18766/api/shot?run=on-demand-openai-shots&task=browser.market&trial=0&name=../secret.jpg")
+            raise AssertionError("bad shot name must be refused")
+        except urllib.error.HTTPError as err:
+            assert err.code == 400
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 class Bill:

@@ -66,7 +66,7 @@ def cast(rune, **inputs):
 async def test_gandalf_sees_the_spellbook_and_changes_it_through_runes(home):
     home.spellbook.save(Spell(name="old_one", words="Find books by Le Guin."))
     save = cast("grimoire.save_spell", **{"name": "dune_rating", "words": "Tell me how Dune is rated."})
-    light = cast("fires.light", name="mornings", when="07:30", spell="dune_rating", remind="", health="")
+    light = cast("fires.light", name="mornings", when="07:30", spell="dune_rating")
     mind = ScriptedMind(save, light, wire({"say": "Saved and lit."}))
     async with open_threads(home, asked := door()) as (threads, _, _):
         events = [event async for event in Gandalf(mind, threads, home, asked).hear("Save that and run it each morning")]

@@ -18,6 +18,7 @@ TEMPLATE = Path(__file__).with_name("dashboard.html")
 COLORS = ("--c1", "--c2", "--c3", "--c4")
 DEFAULT_PORT = 8765
 _SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
+SHOT = re.compile(r"\d{8}-\d{6}-\d{6}\.jpg")  # the names the browser gives its screenshots
 
 
 def install(path: Path) -> Path:
@@ -274,6 +275,48 @@ def calls_from(home: Path) -> list[dict]:
     return [{"input": int(i or 0), "cached": int(c or 0), "output": int(o or 0)} for i, c, o in rows]
 
 
+def shots_from(home: Path, trace: str = "") -> list[dict]:
+    """Screenshots this trial's browser kept, in the order they were taken."""
+    root = Path(home) / "shots"
+    if not root.is_dir():
+        return []
+    found, seen = [], set()
+    record = Path(home) / "record.jsonl"
+    if record.is_file():
+        for line in record.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if event.get("event") != "browser_shot":
+                continue
+            if trace and event.get("trace") and event.get("trace") != trace:
+                continue
+            name = Path(str(event.get("shot") or "")).name
+            if name in seen or not SHOT.fullmatch(name) or not (root / name).is_file():
+                continue
+            seen.add(name)
+            found.append({"name": name, "url": event.get("url") or ""})
+    if found:
+        return found
+    return [{"name": path.name, "url": ""} for path in sorted(root.iterdir())
+            if path.is_file() and SHOT.fullmatch(path.name)]
+
+
+def shot_path(runs_dir: Path, run_id: str, task: str, trial: int, name: str) -> Path:
+    """The JPEG for one trial screenshot. Only the names the browser makes are served."""
+    if not SHOT.fullmatch(name):
+        raise ValueError("bad shot")
+    home = trial_home(runs_dir, run_id, task, trial)
+    path = (home / "shots" / name).resolve()
+    root = (home / "shots").resolve()
+    if path.parent != root or not path.is_file():
+        raise FileNotFoundError(name)
+    return path
+
+
 def workspace_names(home: Path, limit: int = 40) -> list[str]:
     root = Path(home) / "workspace"
     if not root.is_dir():
@@ -322,6 +365,7 @@ def inspect_task(runs_dir: Path, ledger_path: Path, run_id: str, task: str) -> d
             "at": casting.get("at") or "",
             "files": workspace_names(home) if home.is_dir() else [],
             "calls": calls_from(home) if home.is_dir() else [],
+            "shots": shots_from(home, row.get("trace") or "") if home.is_dir() else [],
             "missing": not home.is_dir(),
         })
     return {"run": run_id, "task": task, "trials": trials}
@@ -367,6 +411,19 @@ class _Handler(SimpleHTTPRequestHandler):
             except ValueError as err:
                 return self._json({"error": str(err)}, status=400)
             return self._json(body)
+        if path == "/api/shot":
+            query = parse_qs(parsed.query)
+            run_id = (query.get("run") or [""])[0]
+            task = (query.get("task") or [""])[0]
+            name = (query.get("name") or [""])[0]
+            try:
+                trial = int((query.get("trial") or ["0"])[0])
+                file = shot_path(self.runs_dir, run_id, task, trial, name)
+            except ValueError as err:
+                return self._json({"error": str(err)}, status=400)
+            except FileNotFoundError:
+                return self._json({"error": "no such shot"}, status=404)
+            return self._bytes(file.read_bytes(), "image/jpeg")
         if path in {"/", "/index.html"}:
             self.path = "/report.html"
         return super().do_GET()
@@ -375,6 +432,14 @@ class _Handler(SimpleHTTPRequestHandler):
         body = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _bytes(self, body: bytes, content_type: str, status: int = 200):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

@@ -1,3 +1,5 @@
+import hashlib
+
 from openai import AsyncOpenAI
 
 from .. import watch
@@ -14,10 +16,12 @@ class GptMind:
     async def ask(self, system: str, prompt, shape):
         # GPT-6.2+ never caches top-level `instructions` — the table routes those to a developer message.
         routed = openai_messages(self.model, system, prompt)
+        # Same system prompt, same key: OpenAI sends those requests to the server that holds their cached prefix.
+        cache_key = "gandalf-" + hashlib.sha256(system.encode()).hexdigest()[:16]
         with watch.model_call("openai", self.model) as answered:
             reply = await self.client.responses.parse(
                 model=self.model, text_format=shape,  # shape constrained by the API itself
-                reasoning={"effort": "low"},
+                reasoning={"effort": "low"}, prompt_cache_key=cache_key,
                 **routed,
             )
             answered(reply.usage, reply.model, reply.status)

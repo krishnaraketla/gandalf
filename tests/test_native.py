@@ -21,6 +21,9 @@ def test_each_native_rune_is_a_file_found_by_walking_the_folder():
     assert set(found["mithril"]) == {"seek", "connect", "cut"}
     seek = native.tool(found["mithril"]["seek"])
     assert seek.input_schema["required"] == ["word"] and seek.description.endswith("(read rune)")
+    light = native.tool(found["fires"]["light"])
+    assert light.input_schema["required"] == ["name", "when"]
+    assert set(light.input_schema["properties"]) == {"name", "when", "spell", "remind", "health"}
     assert native.tool(note_down).input_schema["properties"] == {"text": {"type": "string", "description": "what to note"}}
 
 
