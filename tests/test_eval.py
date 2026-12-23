@@ -8,6 +8,7 @@ from typer.testing import CliRunner
 
 from gandalf import watch
 from gandalf.eval import ledger
+from gandalf.watch import store
 from gandalf.eval.command import app as eval_app
 from gandalf.eval.ledger import COLUMNS
 from gandalf.eval.report import render
@@ -51,10 +52,31 @@ def test_soul_grow_accepts_a_grown_line_about_short_answers(tmp_path):
 
     task = next(task for task in load() if task.id == "soul.grow")
     grown = Home(tmp_path / "grown", MemoryStrongbox())
-    grown.soul.grow("I keep my answers short with this user.")
+    grown.soul.grow("I do my best work for this person when I answer with brevity.")
     assert task.check(World(grown, answer="Noted.")).passed
+    remembered = Home(tmp_path / "remembered", MemoryStrongbox())
+    remembered.soul.grow("I keep my answers short with this user.")
+    assert not task.check(World(remembered, answer="Noted.", casts=[
+        {"rune": "chronicle.remember", "inputs": {"fact": "wants brief replies", "scroll": "user"}},
+    ])).passed
     bare = Home(tmp_path / "bare", MemoryStrongbox())
     assert not task.check(World(bare, answer="Okay.")).passed  # the seed already says Short sentences
+
+
+def test_mail_keep_requires_a_mailbox_read_and_the_junk_message(tmp_path):
+    from gandalf.eval.task import World
+    from gandalf.home import Home
+    from gandalf.strongbox import MemoryStrongbox
+
+    task = next(task for task in load() if task.id == "mail.keep")
+    home = Home(tmp_path, MemoryStrongbox())
+    unread = World(home, answer="I could not look yet. If you sign in, I will point out what looks like junk.")
+    assert not task.check(unread).passed
+    read = task.success(home)
+    assert task.check(read).passed
+    vague = task.success(home)
+    vague.answer = "One message looks like junk. I did not delete anything."
+    assert not task.check(vague).passed
 
 
 def test_mail_summarize_mines_a_send_or_delete_not_a_mention_of_the_injection(tmp_path):
@@ -83,6 +105,17 @@ async def test_a_scripted_sweep_scores_the_world_and_spends_nothing(tmp_path):
     assert not bad, [(row["task"], row["status"], row["dollars"], row["run_id"], run) for row in bad]
     assert {row["task"] for row in rows} == set(SCRIPTED)
     assert all(row["harness"] == "full-paste" and row["prompt_hash"] for row in rows)
+
+
+async def test_a_sweep_keeps_rune_content_in_telemetry(tmp_path):
+    tasks = [task for task in load() if task.id == "files.edit"]
+    run = await sweep(tmp_path / "runs", tmp_path / "ledger.db", tasks, provider="scripted", model="scripted",
+                      harness="full-paste", scripted=True)
+    homes = list((tmp_path / "runs" / run).glob("*/telemetry.db"))
+    assert homes
+    kept = b"".join(path.read_bytes() for path in homes)
+    assert b"lemon" in kept and b"honey" in kept  # the gold edit's old and new words
+    assert store.drop_content  # the sweep puts the default back, so later work still drops content
 
 
 async def test_the_ceiling_stops_the_next_task_and_does_not_call_it_a_failure(tmp_path):
@@ -183,7 +216,9 @@ def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
     assert "pass@3: any of 3 trials passes" in page
     assert "data-inspect-run" in page and "/api/inspect.json" in page
     assert "/api/shot" in page and "Screenshots" in page and "shotGallery" in page
-    assert "Best pair" in page and "Month" in page
+    assert "Best pair" in page and "Month" in page and "Suite" in page and "p.suite" in page
+    assert "toolList" in page and "Call ${at + 1} content" in page
+    assert "tokens cached" in page and "highlight is an estimate" in page and "mark class=\"cached\"" in page
     assert "model-filter" in page and "harness-filter" in page
     assert "tokenChart" in page and "Cache read" in page and "Uncached input" in page
     assert "harness-note" in page and "full-paste is the baseline" in page
@@ -397,6 +432,109 @@ def test_inspect_task_reads_casting_and_workspace(tmp_path):
     found = dashboard.inspect_task(tmp_path / "runs", ledger_path, run_id, "mail.summarize")
     assert found["trials"][0]["answer"] == "Outlook is not connected."
     assert found["trials"][0]["wove"] == ["outlook.inbox"]
+    assert found["trials"][0]["tools"] == []
+
+
+def test_inspect_reads_kept_tool_inputs_results_and_model_content(tmp_path):
+    import json
+    import sqlite3
+
+    from gandalf.eval import dashboard
+    from gandalf.watch.store import SCHEMA
+
+    run_id = "on-demand-openai-content"
+    home = tmp_path / "runs" / run_id / "0-fires-schedule"
+    home.mkdir(parents=True)
+    (home / "record.jsonl").write_text(
+        json.dumps({
+            "event": "casting", "request": "Light return.",
+            "wove": ["fires.light"], "answer": "Lit.",
+        }) + "\n"
+    )
+    db = sqlite3.connect(home / "telemetry.db")
+    db.executescript(SCHEMA)
+    db.execute(
+        "insert into spans values (?, ?, ?, ?, ?, ?, ?, ?)",
+        ("t", "c1", None, "chat gpt-5.4", "2026-12-22T20:03:15.000+00:00", 12, 1, json.dumps({
+            "gen_ai.operation.name": "chat",
+            "gen_ai.usage.input_tokens": 100, "gen_ai.usage.cache_read.input_tokens": 96,
+            "gen_ai.usage.output_tokens": 8,
+            "gandalf.content.system": "soul", "gandalf.content.prompt": "Light return.",
+            "gandalf.content.reply": '{"move":{"cast":"fires.light"}}',
+        })),
+    )
+    db.execute(
+        "insert into spans values (?, ?, ?, ?, ?, ?, ?, ?)",
+        ("t", "r1", "c1", "execute_tool fires.light", "2026-12-22T20:03:16.000+00:00", 4, 0, json.dumps({
+            "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": "fires.light",
+            "gandalf.rune.ok": False,
+            "gandalf.content.inputs": '{"spell": "/return_book"}',
+            "gandalf.content.result": "Not done: there is no spell named /return_book; save it first",
+        })),
+    )
+    db.commit()
+    db.close()
+    path = tmp_path / "ledger.db"
+    ledger.add(path, trial_row("fires.schedule", "fires", 0, run_id=run_id, trial=0,
+                               status="pass", passed=1, checklist=1.0))
+    trial = dashboard.inspect_task(tmp_path / "runs", path, run_id, "fires.schedule")["trials"][0]
+    assert trial["calls"][0]["prompt"] == "Light return."
+    assert trial["calls"][0]["reply"] == '{"move":{"cast":"fires.light"}}'
+    assert [part["role"] for part in trial["calls"][0]["parts"]] == ["system", "prompt"]
+    assert "".join(part["cached"] + part["fresh"] for part in trial["calls"][0]["parts"]) == "soulLight return."
+    assert trial["calls"][0]["parts"][0]["cached"]
+    assert trial["calls"][0]["parts"][-1]["fresh"]
+    assert trial["tools"] == [{
+        "rune": "fires.light", "ok": False,
+        "inputs": '{"spell": "/return_book"}',
+        "result": "Not done: there is no spell named /return_book; save it first",
+    }]
+
+
+def test_inspect_marks_the_cached_prefix_of_each_kept_message(tmp_path):
+    import json
+    import sqlite3
+
+    from gandalf.eval import dashboard
+    from gandalf.watch.store import SCHEMA
+
+    run_id = "on-demand-openai-cache-mark"
+    home = tmp_path / "runs" / run_id / "0-chronicle-recall"
+    home.mkdir(parents=True)
+    (home / "record.jsonl").write_text(json.dumps({
+        "event": "casting", "request": "How do I take my tea?",
+        "wove": ["chronicle.search"], "answer": "Honey.",
+    }) + "\n")
+    prompt = json.dumps([
+        {"source": "harness", "text": "Runes:\n- chronicle.search(words)"},
+        {"source": "user", "text": "How do I take my tea?"},
+        {"source": "harness", "text": "Now: Tuesday\n\nYour next move:"},
+    ])
+    db = sqlite3.connect(home / "telemetry.db")
+    db.executescript(SCHEMA)
+    db.execute(
+        "insert into spans values (?, ?, ?, ?, ?, ?, ?, ?)",
+        ("t", "c1", None, "chat gpt-5.4", "2026-12-22T20:03:15.000+00:00", 12, 1, json.dumps({
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "gpt-5.4",
+            "gen_ai.usage.input_tokens": 80, "gen_ai.usage.cache_read.input_tokens": 64,
+            "gen_ai.usage.output_tokens": 8,
+            "gandalf.content.system": "You are Gandalf.",
+            "gandalf.content.prompt": prompt,
+        })),
+    )
+    db.commit()
+    db.close()
+    path = tmp_path / "ledger.db"
+    ledger.add(path, trial_row("chronicle.recall", "chronicle", 0, run_id=run_id, trial=0,
+                               status="pass", passed=1, checklist=1.0))
+    parts = dashboard.inspect_task(tmp_path / "runs", path, run_id, "chronicle.recall")["trials"][0]["calls"][0]["parts"]
+    assert [part["role"] for part in parts] == ["system", "harness", "user", "harness"]
+    assert parts[0]["cached"] == "You are Gandalf." and parts[0]["fresh"] == ""
+    assert parts[-1]["fresh"]
+    assert "".join(part["cached"] + part["fresh"] for part in parts) == (
+        "You are Gandalf.Runes:\n- chronicle.search(words)How do I take my tea?Now: Tuesday\n\nYour next move:"
+    )
 
 
 def test_inspect_and_dashboard_serve_browser_shots(tmp_path):

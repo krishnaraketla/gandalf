@@ -1,5 +1,5 @@
-"""Spans into SQLite: one telemetry.db per home. Only the attributes in KEPT are written, so counts,
-timings and names are kept and content never is: no prompt, reply, input, result or secret."""
+"""Spans into SQLite: one telemetry.db per home. Counts, timings and names are always kept.
+Content — prompts, replies, rune inputs and results — is dropped unless drop_content is off."""
 
 import json
 import sqlite3
@@ -27,9 +27,13 @@ KEPT = {
     "gandalf.engine.passed", "gandalf.engine.failed", "gandalf.engine.tried", "gandalf.engine.fixed",
 }
 NUMBERS = "gandalf.context."  # the prompt split by part: kept when the value is a number
+CONTENT = "gandalf.content."  # prompts, replies, rune inputs and results: kept only when drop_content is off
+drop_content = True  # default: the store keeps no content
 
 
 def kept(name: str, value) -> bool:
+    if name.startswith(CONTENT):
+        return not drop_content
     return name in KEPT or (name.startswith(NUMBERS) and isinstance(value, (int, float)) and not isinstance(value, bool))
 
 SCHEMA = """

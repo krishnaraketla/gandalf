@@ -53,6 +53,14 @@
     .sheet { position: fixed; inset: 0; display: flex; justify-content: flex-end; background: rgb(0 0 0 / .28); z-index: 60; }
     .sheet aside { width: min(540px, 100%); height: 100%; overflow: auto; background: var(--pane); padding: 1.1rem 1.15rem 2rem; }
     .sheet.wide aside { width: min(920px, 100%); }
+    .cast { margin: 0 0 .7rem; }
+    .cast h4 { margin: 0 0 .3rem; font: 600 12.5px/1.3 var(--mono); }
+    details.content { margin: .45rem 0 0; }
+    details.content summary { cursor: pointer; color: var(--soft); font-size: 12px; }
+    details.content pre { margin-top: .35rem; }
+    details.content .part { margin: .45rem 0 0; }
+    mark.cached { background: #dcefe3; color: inherit; border-radius: 2px; }
+    .cache-note { margin: .35rem 0 0; color: var(--soft); font-size: 12px; }
     .sheet header { display: flex; justify-content: space-between; gap: 1rem; padding: 0 0 .8rem; }
     .trial { padding: .85rem 0; border-top: 1px solid var(--line); }
     .trial h3 { margin: 0 0 .35rem; font-size: 14px; }
@@ -117,6 +125,7 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     const money = (n) => n == null || Number.isNaN(n) ? "—" : "$" + Number(n).toFixed(2);
+    const suiteMoney = (n) => n == null || Number.isNaN(n) ? "—" : "$" + Number(n).toFixed(4);
     const pct = (n) => n == null ? "—" : Math.round(n * 100) + "%";
     const tok = (n) => n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n);
     const NAMES = {
@@ -129,7 +138,7 @@
       "full-paste": "full-paste is the baseline. Every move rebuilds one sheet and pastes the full context into the next step: the clock first, then every rune, spell, Signal Fire and the Chronicle, then the conversation so far. Nothing earlier is trimmed.",
       "cache-order": "cache-order keeps the same full context, but puts stable text first and the clock last: soul and rules, then runes, spells, fires and the Chronicle, then the conversation. Lists are sorted so the same state yields the same bytes. The prompt-injection seal is minted once per turn, so each new turn and each eval task gets a new code.",
       "chat-wise": "chat-wise keeps the cache-order prompt. The prompt-injection seal is made once for a chat and reused on later turns. An eval sweep shares one seal, so the next task can reuse the cached prefix.",
-      "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt. The sheet lists rune names and inputs, and leaves out the Chronicle. Gandalf recalls the Chronicle with a cast. Effort is low.",
+      "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt, including full rune descriptions and the Chronicle. Effort is low.",
     };
     let REPORT, modelFilter = "all", harnessFilter = "all", picked = null;
 
@@ -197,7 +206,7 @@
       }
       const chosen = pairs.find((p) => picked === p.model + "\t" + p.harness);
       $("subtitle").textContent = best
-        ? `Best pair: ${short(best.model)} · ${tag(best.harness)} · ${pct(best.pass1)} · ${money(best.month)} / month`
+        ? `Best pair: ${short(best.model)} · ${tag(best.harness)} · ${pct(best.pass1)} · suite ${suiteMoney(best.suite)} · ${money(best.month)} / month`
         : "No pairs in this filter";
       const models = [...new Set(REPORT.pairs.map((p) => p.model))].sort();
       const found = [...new Set(REPORT.pairs.map((p) => p.harness))];
@@ -210,21 +219,22 @@
         </div>
         ${harnessFilter !== "all" ? `<p class="harness-note"><strong>${esc(tag(harnessFilter))}.</strong> ${esc(NOTES[harnessFilter] || "This harness is an eval loop variant. Its prompt layout is named by the harness id.")}</p>` : ""}
         <div class="board"><table>
-          <thead><tr><th class="left">Model</th><th class="left">Harness</th><th>pass@1</th><th>pass@3</th><th>Month</th><th>Misses</th></tr></thead>
+          <thead><tr><th class="left">Model</th><th class="left">Harness</th><th>pass@1</th><th>pass@3</th><th>Suite</th><th>Month</th><th>Misses</th></tr></thead>
           <tbody>
             ${pairs.map((p) => `<tr class="pick${p === best ? " best" : ""}${chosen === p ? " sel" : ""}" data-pair-model="${esc(p.model)}" data-pair-harness="${esc(p.harness)}">
               <td class="left model">${esc(short(p.model))}</td>
               <td class="left">${esc(tag(p.harness))}</td>
               <td>${pct(p.pass1)}</td>
               <td>${pct(p.pass3)}</td>
+              <td>${suiteMoney(p.suite)}</td>
               <td>${money(p.month)}</td>
               <td class="${(p.failures_pass1 || []).length ? "bad" : "ok"}">${(p.failures_pass1 || []).length}</td>
-            </tr>`).join("") || `<tr><td class="left" colspan="6">No pairs in this filter.</td></tr>`}
+            </tr>`).join("") || `<tr><td class="left" colspan="7">No pairs in this filter.</td></tr>`}
           </tbody>
         </table></div>
-        <p class="note">Sorted by pass@1, then cheaper month. The green row is the best pair. Click a row to see every test. Month is the default mix. pass@1: first trial of each task. pass@3: any of 3 trials passes.</p>
+        <p class="note">Sorted by pass@1, then cheaper month. The green row is the best pair. Click a row to see every test. Suite is what this run spent. Month is the default mix. pass@1: first trial of each task. pass@3: any of 3 trials passes.</p>
         ${chosen ? tokenChart(chosen) : ""}
-        <h2>Tests${chosen ? " · " + esc(short(chosen.model)) + " · " + esc(tag(chosen.harness)) : ""}</h2>
+        <h2>Tests${chosen ? " · " + esc(short(chosen.model)) + " · " + esc(tag(chosen.harness)) + " · suite " + suiteMoney(chosen.suite) : ""}</h2>
         <div class="board"><table>
           <thead><tr><th class="left">Task</th><th class="left">Family</th><th>pass@1</th><th>pass@3</th><th>Cost</th><th>Input</th><th>Cached</th><th>Cached share</th><th>Output</th><th>Model time</th></tr></thead>
           <tbody>
@@ -242,7 +252,7 @@
             </tr>`).join("") : `<tr><td class="left" colspan="10">Select a pair.</td></tr>`}
           </tbody>
         </table></div>
-        <p class="note">Click a test to read the request, tools, answer, screenshots, and grader.</p>`;
+        <p class="note">Click a test to read the request, tools, answer, screenshots, and grader. When the run kept telemetry content, each tool call shows its input and result, and each model call can open its prompt and reply.</p>`;
     }
 
     function tokenChart(pair) {
@@ -279,13 +289,15 @@
         const res = await fetch(`/api/inspect.json?run=${encodeURIComponent(run)}&task=${encodeURIComponent(task)}`, { cache: "no-store" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
-        $("inspect").classList.toggle("wide", (data.trials || []).some((t) => (t.shots || []).length));
+        $("inspect").classList.toggle("wide", (data.trials || []).some((t) =>
+          (t.shots || []).length || (t.tools || []).some((tool) => tool.inputs || tool.result)
+          || (t.calls || []).some((call) => call.prompt || call.reply || call.system)));
         $("inspect-body").innerHTML = (data.trials || []).map((t) => `
           <section class="trial">
-            <h3>Trial ${t.trial} · ${t.passed ? "pass" : "fail"} · checklist ${t.checklist == null ? "—" : Number(t.checklist).toFixed(2)}</h3>
+            <h3>Trial ${t.trial} · ${t.passed ? "pass" : "fail"} · checklist ${t.checklist == null ? "—" : Number(t.checklist).toFixed(2)}${t.dollars == null ? "" : " · " + suiteMoney(t.dollars)}</h3>
             ${t.reason ? `<p class="note">${esc(t.reason)}</p>` : ""}
             <div class="label">Request</div><pre>${esc(t.request || "(none)")}</pre>
-            <div class="label">Tools</div><pre>${esc((t.wove || []).join(", ") || "none")}</pre>
+            ${toolList(t)}
             ${shotGallery(run, task, t)}
             <div class="label">Answer</div><pre>${esc(t.answer || "(no answer recorded)")}</pre>
             ${callTable(t.calls || [])}
@@ -294,6 +306,28 @@
         $("inspect-body").innerHTML = `<p class="note">Could not load trials (${esc(err.message || err)}).</p>`;
       }
     }
+    function pretty(text) {
+      if (!text) return "";
+      try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; }
+    }
+    function toolList(trial) {
+      const tools = trial.tools || [];
+      if (!tools.length) {
+        return `<div class="label">Tools</div><pre>${esc((trial.wove || []).join(", ") || "none")}</pre>`;
+      }
+      return `<div class="label">Tools</div>${tools.map((tool, at) => `
+        <div class="cast">
+          <h4 class="${tool.ok ? "ok" : "bad"}">${at + 1}. ${esc(tool.rune)} · ${tool.ok ? "ok" : "failed"}</h4>
+          ${tool.inputs ? `<div class="label">Input</div><pre>${esc(pretty(tool.inputs))}</pre>` : ""}
+          ${tool.result ? `<div class="label">Result</div><pre>${esc(tool.result)}</pre>` : ""}
+        </div>`).join("")}`;
+    }
+    function partHtml(part) {
+      const cached = part.cached || "";
+      const fresh = part.fresh || "";
+      return `<div class="part"><div class="label">${esc(part.role || "message")}</div>
+        <pre>${cached ? `<mark class="cached">${esc(cached)}</mark>` : ""}${esc(fresh)}</pre></div>`;
+    }
     function callTable(calls) {
       if (!calls.length) return `<p class="note">No model calls recorded.</p>`;
       const n = (x) => x.toLocaleString("en-US");
@@ -301,9 +335,19 @@
       const sum = (key) => calls.reduce((s, c) => s + c[key], 0);
       const rows = calls.map((c, at) => `<tr><td class="left">${at + 1}</td><td>${n(c.input)}</td><td>${n(c.cached)}</td><td>${share(c.cached, c.input)}</td><td>${n(c.output)}</td></tr>`).join("");
       const total = `<tr class="total"><td class="left">Total</td><td>${n(sum("input"))}</td><td>${n(sum("cached"))}</td><td>${share(sum("cached"), sum("input"))}</td><td>${n(sum("output"))}</td></tr>`;
+      const kept = calls.map((c, at) => {
+        if (!c.system && !c.prompt && !c.reply && !(c.parts || []).length) return "";
+        return `<details class="content"><summary>Call ${at + 1} content</summary>
+          ${c.cached || c.input ? `<p class="cache-note">${n(c.cached)} of ${n(c.input)} tokens cached. The highlight is an estimate of that prefix.</p>` : ""}
+          ${(c.parts || []).map(partHtml).join("") || `
+            ${c.system ? `<div class="label">System</div><pre>${esc(c.system)}</pre>` : ""}
+            ${c.prompt ? `<div class="label">Prompt</div><pre>${esc(pretty(c.prompt))}</pre>` : ""}`}
+          ${c.reply ? `<div class="label">Reply</div><pre>${esc(pretty(c.reply))}</pre>` : ""}
+        </details>`;
+      }).join("");
       return `<div class="label">Model calls</div>
         <table class="calls"><thead><tr><th class="left">Call</th><th>Input</th><th>Cached</th><th>Cached share</th><th>Output</th></tr></thead>
-        <tbody>${rows}${total}</tbody></table>`;
+        <tbody>${rows}${total}</tbody></table>${kept}`;
     }
     function shotGallery(run, task, trial) {
       const shots = trial.shots || [];

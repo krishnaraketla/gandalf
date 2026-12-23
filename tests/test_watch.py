@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from types import SimpleNamespace
 
@@ -8,7 +9,7 @@ from gandalf import watch
 from gandalf.errors import MindFailed
 from gandalf.minds.claude import ClaudeMind
 from gandalf.titles import ask
-from gandalf.watch import context, prices, usage
+from gandalf.watch import context, prices, store, usage
 
 SECRET = "hunter2-never-kept"
 
@@ -117,6 +118,23 @@ async def test_no_prompt_reply_or_secret_reaches_the_store(monkeypatch, home):
         await claude_with(monkeypatch, problem=RuntimeError(SECRET)).ask(SECRET, SECRET, Answer)
     kept = b"".join(path.read_bytes() for path in home.glob("telemetry.db*"))
     assert len(calls(home)) == 2 and SECRET.encode() not in kept
+
+
+async def test_keeping_content_writes_the_prompt_and_the_reply(monkeypatch, home):
+    store.drop_content = False
+    try:
+        reply = SimpleNamespace(usage=claude_usage(), model="claude-opus-5-5", stop_reason="end_turn",
+                                parsed_output=Answer(say=SECRET))
+        await claude_with(monkeypatch, reply).ask(f"system {SECRET}", f"prompt {SECRET}", Answer)
+        kept = b"".join(path.read_bytes() for path in home.glob("telemetry.db*"))
+        assert SECRET.encode() in kept
+        [span] = sqlite3.connect(home / "telemetry.db").execute("select attributes from spans")
+        attributes = json.loads(span[0])
+        assert attributes["gandalf.content.system"] == f"system {SECRET}"
+        assert attributes["gandalf.content.prompt"] == f"prompt {SECRET}"
+        assert SECRET in attributes["gandalf.content.reply"]
+    finally:
+        store.drop_content = True
 
 
 async def test_a_failed_call_is_kept_as_failed_with_the_kind_of_failure(monkeypatch, home):

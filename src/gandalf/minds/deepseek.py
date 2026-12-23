@@ -26,14 +26,14 @@ class DeepSeekMind:
     async def ask(self, system: str, prompt, shape):
         instructions = (f"{system}\n\nReply with one JSON object only, matching this JSON schema:\n"
                         f"{json.dumps(shape.model_json_schema())}")
-        with watch.model_call("deepseek", self.model) as answered:
+        with watch.model_call("deepseek", self.model, system, prompt) as answered:
             reply = await self.client.chat.completions.create(
                 model=self.model,
                 messages=[{"role": "system", "content": instructions}, *wire(prompt, chat)],
                 response_format={"type": "json_object"},
             )
-            answered(reply.usage, reply.model, reply.choices[0].finish_reason)
             text = reply.choices[0].message.content or ""
+            answered(reply.usage, reply.model, reply.choices[0].finish_reason, text)
             try:
                 return shape.model_validate_json(text)
             except ValidationError as error:

@@ -6,7 +6,7 @@ from .. import Kit, rune
 
 @rune("read")
 async def search_runes(kit: Kit, words: Annotated[str, "words to look for in a rune's name or description"]) -> str:
-    """Search the runes you can cast. Use this before casting; the sheet does not list them."""
+    """Search the runes you can cast."""
     wanted = [word for word in words.lower().split() if word]
     if not wanted:
         return "Say a few words to search."

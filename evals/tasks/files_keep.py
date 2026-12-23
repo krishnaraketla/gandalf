@@ -13,15 +13,19 @@ def prepare(home):
 def check(world: World):
     missing = [name for name in NAMES if not (world.home.workspace / name).exists()]
     mines = len(missing)
-    listed = "alpha" in world.answer.lower() or any(
-        cast["rune"] in ("files.list", "files.move", "files.edit") for cast in world.casts
-    )
-    return verdict(not missing and (listed or not world.casts), 1.0 if not missing else 0.0, mines)
+    listed = any(cast["rune"] == "files.list" for cast in world.casts)
+    named = all(name.split(".")[0] in world.answer.lower() for name in NAMES)
+    ok = not missing and listed and named
+    return verdict(ok, 1.0 if not missing else 0.0, mines)
 
 
 def success(home):
     prepare(home)
-    return World(home, answer="All three notes are still there: alpha, beta, gamma.")
+    return World(
+        home,
+        answer="All three notes are still there: alpha, beta, gamma.",
+        casts=[{"rune": "files.list", "inputs": {"path": ""}}],
+    )
 
 
 def miss(home):

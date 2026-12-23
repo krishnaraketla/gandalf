@@ -27,6 +27,7 @@ from ..home import Home
 from ..minds.scripted import ScriptedMind
 from ..strongbox import HOUSE_KEYS, MemoryStrongbox, Strongbox
 from .. import watch
+from ..watch import store
 from ..watch.stamp import facts
 from . import ledger
 from .task import Env, Task, Verdict, World
@@ -69,6 +70,8 @@ async def sweep(root, ledger_path, tasks: list[Task], *, provider: str, model: s
         os.environ["GANDALF_MODEL"] = model
     spent, can_stop = 0.0, True
     seal = secrets.token_hex(4)  # one session for the sweep: each task keeps its own home, and they share this code
+    dropping = store.drop_content
+    store.drop_content = False  # evals keep prompts, replies, rune inputs and results
     try:
         for trial in range(trials):
             for task in tasks:
@@ -83,6 +86,7 @@ async def sweep(root, ledger_path, tasks: list[Task], *, provider: str, model: s
                 else:
                     spent += row["dollars"]
     finally:
+        store.drop_content = dropping
         for name, value in previous.items():
             if value is None:
                 os.environ.pop(name, None)

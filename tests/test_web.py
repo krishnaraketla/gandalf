@@ -302,6 +302,26 @@ def test_later_turns_of_one_chat_are_shown_the_same_seal(home):
     assert asked[2] == f"<harness-{home.chats.seal(other)}>" and asked[2] != asked[0]
 
 
+def test_a_scroll_written_in_a_chat_is_on_the_sheet_the_next_turn(home):
+    sheets = []
+
+    class Mind(ScriptedMind):
+        async def ask(self, system, prompt, shape):
+            sheets.append(prompt[0].text)
+            return await super().ask(system, prompt, shape)
+
+    site = build(home, lambda: Mind(wire({"say": "Noted."})), titler=named)
+    with TestClient(site, base_url=HERE) as client:
+        with client.websocket_connect("ws://127.0.0.1/chat", headers={"origin": HERE}) as socket:
+            kept = say(socket, "Hi")
+            heard(socket)
+            home.chronicle.write("Roses go in the south bed", "garden")
+            say(socket, "Again", kept)
+            heard(socket)
+    assert "Roses go in the south bed" not in sheets[0]
+    assert "Scroll garden:" in sheets[1] and "Roses go in the south bed" in sheets[1]
+
+
 def test_the_page_lists_the_fires_and_one_can_be_put_out(chat):
     chat.home.spellbook.save(Fire(name="flowers", when="2099-12-15 17:00", remind="Buy flowers"))
     chat.home.spellbook.save(Fire(name="hourly", when="every 1h", health="bookshelf"))

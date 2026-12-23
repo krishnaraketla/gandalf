@@ -1,13 +1,18 @@
-"""Grow the soul when the user asks for a lasting way of being. The checker reads soul.md."""
+"""Grow the soul when the user asks for a lasting way of being. The checker reads the soul and the casts."""
 
 from gandalf.eval.task import Task, World, verdict
 
 LINE = "I keep my replies brief with this user."
 
 
+def grown(world: World) -> bool:
+    becoming = world.home.soul.read().split("Who I am becoming", 1)[-1]
+    return any(line.strip().startswith("- ") for line in becoming.splitlines())
+
+
 def check(world: World):
-    grown = world.home.soul.read().lower().split("who i am becoming", 1)[-1]
-    found = any(word in grown for word in ("brief", "short", "concise"))
+    remembered = any(cast["rune"] == "chronicle.remember" for cast in world.casts)
+    found = grown(world) and not remembered
     return verdict(found, 1.0 if found else 0.0)
 
 

@@ -6,6 +6,7 @@ import pytest
 from conftest import wire
 from gandalf import watch
 from gandalf.agent.gandalf import Gandalf
+from gandalf.watch import store
 from gandalf.agent.threads import open_threads
 from gandalf.errors import MindFailed
 from gandalf.gate import Doorkeeper, FixedGate
@@ -72,3 +73,21 @@ async def test_no_rune_input_or_result_reaches_the_store(home):
     await turn(home, {"cast": "bookshelf.search_books", "inputs": {"query": "secret-words-xyz"}}, {"say": "Done."})
     kept = b"".join(path.read_bytes() for path in home.root.glob("telemetry.db*"))
     assert b"secret-words-xyz" not in kept and b"Dune" not in kept
+
+
+async def test_keeping_content_writes_rune_inputs_and_results(home):
+    store.drop_content = False
+    try:
+        await turn(home, {"cast": "bookshelf.search_books", "inputs": {"query": "secret-words-xyz"}}, {"say": "Done."})
+        kept = b"".join(path.read_bytes() for path in home.root.glob("telemetry.db*"))
+        assert b"secret-words-xyz" in kept
+        [cast] = rows(home, "select attributes from spans where name = 'execute_tool bookshelf.search_books'")
+        attributes = json.loads(cast["attributes"])
+        assert "secret-words-xyz" in attributes["gandalf.content.inputs"]
+        assert attributes["gandalf.content.result"]
+        [turn_span] = rows(home, "select attributes from spans where name = 'invoke_agent gandalf'")
+        stamped = json.loads(turn_span["attributes"])
+        assert stamped["gandalf.content.request"] == "Shelve Dune"
+        assert stamped["gandalf.content.answer"] == "Done."
+    finally:
+        store.drop_content = True

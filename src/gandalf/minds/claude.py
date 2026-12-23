@@ -14,7 +14,7 @@ class ClaudeMind:
 
     async def ask(self, system: str, prompt, shape):
         # Claude caches tools → system → messages only when cache_control marks the static prefix.
-        with watch.model_call("anthropic", self.model) as answered:
+        with watch.model_call("anthropic", self.model, system, prompt) as answered:
             reply = await self.client.beta.messages.parse(
                 model=self.model,
                 max_tokens=16000,
@@ -26,7 +26,7 @@ class ClaudeMind:
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",  # if a safety filter declines, the API retries on a fallback model
             )
-            answered(reply.usage, reply.model, reply.stop_reason)
+            answered(reply.usage, reply.model, reply.stop_reason, reply.parsed_output)
             if reply.stop_reason == "refusal":
                 raise MindFailed(f"{self.model} declined the request")
             if reply.parsed_output is None:

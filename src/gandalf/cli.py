@@ -32,9 +32,14 @@ grimoire, record = home.grimoire, home.record
 
 
 @app.callback()
-def measure():
+def measure(
+    keep_content: bool = typer.Option(
+        False, "--keep-content/--drop-content",
+        help="Keep prompts, replies, rune inputs and results in telemetry.db. Dropped by default.",
+    ),
+):
     """Every command's model calls are measured into the home's telemetry.db."""
-    watch.start(home.root)
+    watch.start(home.root, drop_content=not keep_content)
 
 
 def command(work):

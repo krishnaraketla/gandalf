@@ -26,7 +26,7 @@ class OllamaMind:
         sent = {"model": self.model, "stream": False, "format": shape.model_json_schema(),
                 "options": {"num_ctx": self.context},
                 "messages": [{"role": "system", "content": system}, *wire(prompt, plain)]}  # no replayed tool calls
-        with watch.model_call("ollama", self.model) as answered:
+        with watch.model_call("ollama", self.model, system, prompt) as answered:
             try:
                 reply = await self.client.post(self.URL, json=sent)
             except httpx.ConnectError as error:
@@ -34,7 +34,7 @@ class OllamaMind:
             body = reply.json()
             if reply.is_error:
                 raise MindFailed(f"Ollama could not run {self.model}: {body.get('error', reply.status_code)}")
-            answered(body, body.get("model", ""), body.get("done_reason", ""))
+            answered(body, body.get("model", ""), body.get("done_reason", ""), body.get("message", {}).get("content", ""))
             try:
                 return shape.model_validate_json(body["message"]["content"])
             except ValidationError as error:

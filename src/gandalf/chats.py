@@ -36,7 +36,7 @@ class FileChats:
             self.add(chat, {"type": "title", "text": title})
 
     def delete(self, chat: str) -> None:
-        """Forgets a chat, when it was last looked at, and whether it was pinned."""
+        """Forgets a chat, when it was last looked at, whether it was pinned, and its seal."""
         if self.has(chat):
             self._file(chat).unlink()
             self._seen_file(chat).unlink(missing_ok=True)

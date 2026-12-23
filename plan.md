@@ -300,8 +300,10 @@ is in `docs/research/telemetry/`. All six steps are built:
   `telemetry.db` (SQLite). `usage.py` evens out the providers' token counts, `prices.py` prices
   them (Claude 5.5 models and Fable 5.2 only: OpenAI and DeepSeek calls keep tokens with no cost
   until their prices are checked on the providers' own pages), `context.py` gives the window used and
-  the prompt's split by part, `store.py` writes only the allow-listed attributes in `KEPT` (counts,
-  timings, names: never words or secrets) and sweeps once a day, `sweep.py` keeps 30 days of spans
+  the prompt's split by part, `store.py` writes the allow-listed attributes in `KEPT` (counts,
+  timings, names) and, unless content is dropped, `gandalf.content.*` (prompts, replies, rune
+  inputs and results). Content is dropped by default, kept for evals, and never includes Strong Box
+  secrets. The store sweeps once a day, `sweep.py` keeps 30 days of spans
   and rolls model calls into a `daily` table, `report.py` is the Watch page's SQL, `scores.py` the
   thumbs, `process.py` memory, CPU, files and sizes.
 - **Spans:** `invoke_agent gandalf` (a turn: moves, casts, repeated casts, rejected replies,

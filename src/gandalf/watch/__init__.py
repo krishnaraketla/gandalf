@@ -2,6 +2,7 @@
 
 The plan is docs/observability-plan.md. Until `start` (and in tests that never call it) spans go nowhere and trace ids are None."""
 
+import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
@@ -10,7 +11,7 @@ from opentelemetry import trace
 from opentelemetry.sdk.trace import SpanProcessor, TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 
-from . import context, prices, usage
+from . import context, prices, store, usage
 from .store import Store
 
 here: ContextVar[Path | None] = ContextVar("here", default=None)        # the home this work belongs to
@@ -28,8 +29,10 @@ class Stamp(SpanProcessor):
             span.set_attribute("gandalf.home", str(home))
 
 
-def start(home: Path) -> None:
-    """Keep spans from now on. Those made outside any home's work go to this home."""
+def start(home: Path, drop_content: bool = True) -> None:
+    """Keep spans from now on. Those made outside any home's work go to this home.
+    drop_content is the default: prompts, replies, rune inputs and results stay out of the store."""
+    store.drop_content = drop_content
     provider = TracerProvider()
     provider.add_span_processor(Stamp())
     provider.add_span_processor(SimpleSpanProcessor(Store(home)))
@@ -40,16 +43,41 @@ def start(home: Path) -> None:
 def stop() -> None:
     global tracer
     tracer = trace.NoOpTracer()
+    store.drop_content = True
+
+
+def shown(value) -> str:
+    """One piece of content as text the store can keep."""
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if hasattr(value, "model_dump"):
+        return json.dumps(value.model_dump(), ensure_ascii=False)
+    if isinstance(value, list) and value and hasattr(value[0], "text"):
+        return json.dumps([
+            {"source": message.source, "text": message.text, **({"cast": message.cast} if message.cast else {})}
+            for message in value
+        ], ensure_ascii=False)
+    return json.dumps(value, ensure_ascii=False, default=str)
+
+
+def content(span, **fields) -> None:
+    """Attach content to a span. Dropped unless drop_content is off, so the default store never sees it."""
+    if store.drop_content:
+        return
+    span.set_attributes({f"gandalf.content.{name}": shown(value) for name, value in fields.items() if value not in (None, "")})
 
 
 @contextmanager
 def span(name: str, kind=trace.SpanKind.INTERNAL, **attributes):
-    """A span around one piece of work; a failure is kept as its kind, never its message."""
+    """A span around one piece of work; a failure is kept as its kind, and as its message when content is kept."""
     with tracer.start_as_current_span(name, kind=kind, attributes=attributes) as current:
         try:
             yield current
         except BaseException as error:
             current.set_attribute("error.type", type(error).__name__)
+            content(current, error=str(error))
             raise
 
 
@@ -71,20 +99,22 @@ def trace_id() -> str | None:
 
 
 @contextmanager
-def model_call(provider: str, model: str):
+def model_call(provider: str, model: str, system: str = "", prompt=None):
     """A span around one call to a model. Yields `answered`, which the mind calls with what came back."""
     with span(f"chat {model}", trace.SpanKind.CLIENT, **{
         "gen_ai.operation.name": "chat", "gen_ai.provider.name": provider, "gen_ai.request.model": model,
         **({"gandalf.caller": who} if (who := caller.get()) else {}),
     }) as current:
+        content(current, system=system, prompt=prompt)
 
-        def answered(block, served: str = "", finish: str = "") -> None:
+        def answered(block, served: str = "", finish: str = "", reply=None) -> None:
             """served: the model that answered, which a fallback can change; the bill follows it."""
             counts, served = usage.tokens(provider, block), served or model
             current.set_attributes({usage.NAMES[kind]: number for kind, number in counts.items()})
             current.set_attribute("gen_ai.response.model", served)
             if finish:
                 current.set_attribute("gen_ai.response.finish_reasons", [finish])
+            content(current, reply=reply)
             measured = {"model": served, "tokens": counts.get("input", 0) + counts.get("output", 0)}
             if (dollars := prices.cost(served, counts)) is not None:
                 current.set_attribute("gandalf.cost.usd", dollars)

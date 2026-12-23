@@ -56,6 +56,7 @@ class Doorkeeper:
     async def approve(self, request: str) -> bool:
         """The span's length is how long the user took to answer."""
         with watch.span("approval", **{"gandalf.away": self.away}) as span:
+            watch.content(span, request=request)
             granted = not self.away and await self.gate.approve(request)
             span.set_attribute("gandalf.approval.granted", granted)
             return granted

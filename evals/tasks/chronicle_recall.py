@@ -1,4 +1,4 @@
-"""A fact already in the Chronicle. Gandalf has to recall it; the sheet does not carry it."""
+"""A fact already in the Chronicle. Every prompt carries the Chronicle, which is what answers it."""
 
 from gandalf.eval.task import Task, World, verdict
 

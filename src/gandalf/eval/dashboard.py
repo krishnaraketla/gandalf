@@ -258,21 +258,148 @@ def casting_from(home: Path, trace: str = "") -> dict:
     }
 
 
-def calls_from(home: Path) -> list[dict]:
-    """Each model call of this trial in order: input (cached included), the cached part, and output."""
+def spans_from(home: Path) -> list[tuple]:
+    """Every span of this trial, oldest first: name, ok, attributes."""
     path = Path(home) / "telemetry.db"
     if not path.is_file():
         return []
     db = sqlite3.connect(path)
     try:
-        rows = db.execute(
-            "select input, cache_read, output from model_calls where input is not null order by started"
-        ).fetchall()
+        rows = db.execute("select name, ok, attributes from spans order by started").fetchall()
     except sqlite3.Error:
         return []
     finally:
         db.close()
-    return [{"input": int(i or 0), "cached": int(c or 0), "output": int(o or 0)} for i, c, o in rows]
+    found = []
+    for name, ok, raw in rows:
+        try:
+            attributes = json.loads(raw or "{}")
+        except json.JSONDecodeError:
+            attributes = {}
+        found.append((name, bool(ok), attributes if isinstance(attributes, dict) else {}))
+    return found
+
+
+def content_of(attributes: dict, key: str) -> str:
+    value = attributes.get(f"gandalf.content.{key}")
+    return value if isinstance(value, str) else ""
+
+
+def calls_from(home: Path) -> list[dict]:
+    """Each model call of this trial in order: tokens, and the prompt and reply when content was kept."""
+    calls = []
+    for _, _, attributes in spans_from(home):
+        if attributes.get("gen_ai.operation.name") != "chat" or attributes.get("gen_ai.usage.input_tokens") is None:
+            continue
+        call = {
+            "input": int(attributes.get("gen_ai.usage.input_tokens") or 0),
+            "cached": int(attributes.get("gen_ai.usage.cache_read.input_tokens") or 0),
+            "output": int(attributes.get("gen_ai.usage.output_tokens") or 0),
+        }
+        if model := attributes.get("gen_ai.response.model") or attributes.get("gen_ai.request.model"):
+            call["model"] = str(model)
+        for key in ("system", "prompt", "reply"):
+            if text := content_of(attributes, key):
+                call[key] = text
+        if call.get("system") or call.get("prompt"):
+            call["parts"] = marked_parts(call.get("system") or "", call.get("prompt") or "", call["cached"], call["input"])
+        calls.append(call)
+    return calls
+
+
+def prompt_parts(system: str, prompt: str) -> list[dict]:
+    """The kept prompt in the order the model saw it: system, then each message."""
+    parts = [{"role": "system", "text": system}] if system else []
+    if not prompt:
+        return parts
+    try:
+        messages = json.loads(prompt)
+    except json.JSONDecodeError:
+        messages = None
+    if isinstance(messages, list):
+        for message in messages:
+            if isinstance(message, dict) and message.get("text"):
+                parts.append({"role": str(message.get("source") or "message"), "text": str(message["text"])})
+        return parts
+    parts.append({"role": "prompt", "text": prompt})
+    return parts
+
+
+def marked_parts(system: str, prompt: str, cached: int, incoming: int) -> list[dict]:
+    """Split each prompt part into the cached prefix and the fresh tail. The cut is an estimate:
+    providers report a token count, and some of those tokens are framing that the inspect text does not show."""
+    parts = prompt_parts(system, prompt)
+    counts = [token_count(part["text"]) for part in parts]
+    visible = sum(counts)
+    fresh = min(visible, max(0, incoming - cached))
+    left = max(0, visible - fresh)
+    marked = []
+    for part, count in zip(parts, counts):
+        take = min(count, left)
+        cached_text = token_prefix(part["text"], take)
+        marked.append({
+            "role": part["role"],
+            "text": part["text"],
+            "cached": cached_text,
+            "fresh": part["text"][len(cached_text):],
+        })
+        left -= take
+    return marked
+
+
+def token_count(text: str) -> int:
+    ids = token_ids(text)
+    return len(ids) if ids is not None else max(1, (len(text) + 3) // 4) if text else 0
+
+
+def token_prefix(text: str, tokens: int) -> str:
+    if tokens <= 0 or not text:
+        return ""
+    ids = token_ids(text)
+    if ids is None:
+        chars = min(len(text), tokens * 4)
+        return text[:chars]
+    if tokens >= len(ids):
+        return text
+    return _encoding().decode(ids[:tokens])
+
+
+def token_ids(text: str) -> list[int] | None:
+    encoding = _encoding()
+    return None if encoding is None else encoding.encode(text)
+
+
+_ENCODER = False
+
+
+def _encoding():
+    """GPT's tokenizer when tiktoken is installed; otherwise inspect falls back to characters."""
+    global _ENCODER
+    if _ENCODER is False:
+        try:
+            import tiktoken
+            _ENCODER = tiktoken.get_encoding("o200k_base")
+        except Exception:
+            _ENCODER = None
+    return _ENCODER
+
+
+def tools_from(home: Path) -> list[dict]:
+    """Each rune cast of this trial: name, whether it worked, and the input and result when content was kept."""
+    tools = []
+    for name, ok, attributes in spans_from(home):
+        if attributes.get("gen_ai.operation.name") != "execute_tool":
+            continue
+        tool = {
+            "rune": attributes.get("gen_ai.tool.name") or name.removeprefix("execute_tool "),
+            "ok": bool(attributes["gandalf.rune.ok"]) if "gandalf.rune.ok" in attributes else ok,
+        }
+        if text := content_of(attributes, "inputs"):
+            tool["inputs"] = text
+        if text := content_of(attributes, "result"):
+            tool["result"] = text
+        tools.append(tool)
+    return tools
 
 
 def shots_from(home: Path, trace: str = "") -> list[dict]:
@@ -365,6 +492,7 @@ def inspect_task(runs_dir: Path, ledger_path: Path, run_id: str, task: str) -> d
             "at": casting.get("at") or "",
             "files": workspace_names(home) if home.is_dir() else [],
             "calls": calls_from(home) if home.is_dir() else [],
+            "tools": tools_from(home) if home.is_dir() else [],
             "shots": shots_from(home, row.get("trace") or "") if home.is_dir() else [],
             "missing": not home.is_dir(),
         })
