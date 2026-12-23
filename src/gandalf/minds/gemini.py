@@ -24,7 +24,6 @@ class GeminiMind:
                 model=self.model,
                 messages=gemini_messages(self.model, system, prompt),
                 response_format=shape,  # the reply is constrained to this schema by the API itself
-                reasoning_effort="low",
             )
             choice = reply.choices[0]
             answered(reply.usage, reply.model, choice.finish_reason, choice.message.parsed)

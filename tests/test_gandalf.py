@@ -201,6 +201,12 @@ async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
     assert "\nNow: " in clock and clock.index("Now:") < clock.index("Your next move:")
     assert later[0] == sheet  # the prefix holds across moves
     assert later[1:1 + len(talk)] == talk  # talk only grows
-    names = [line.split("(")[0] for line in sheet.split("\nSpells:\n")[0].splitlines() if line.startswith("- ")]
-    assert names == sorted(names)
-    assert "- bookshelf.search_books(query): " in sheet
+    runes = sheet.split("\nSpells:\n")[0]
+    assert "\nbrowser\n- browser." in runes and "\nfiles\n- files." in runes
+    assert runes.index("\nbrowser\n") < runes.index("\nfiles\n") < runes.index("\nbookshelf\n")
+    names = [line.split("(")[0] for line in runes.splitlines() if line.startswith("- ")]
+    assert names[:1] and "- bookshelf.search_books(query): " in sheet
+    assert "does not send the form" in sheet and "ask first" in sheet
+    assert "maker publishes a server" in sheet
+    assert "last tab stays open" in sheet and "Nothing is sent" in sheet
+    assert "exact version" in sheet and "Nothing of the user's is sent" in sheet

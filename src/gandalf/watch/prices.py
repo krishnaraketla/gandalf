@@ -4,7 +4,7 @@ A model not listed here has no known price: its cost is left out, never guessed.
 
 from datetime import date
 
-AS_OF = "2026-12-18"
+AS_OF = "2026-12-22"
 WRITE = 1.25  # a cache write costs this many times the input price (Claude's five-minute cache, OpenAI's 30-minute write)
 
 # dollars per million tokens: input, output, cache read. A model not in this table has no verified
@@ -24,6 +24,11 @@ WRITE = 1.25  # a cache write costs this many times the input price (Claude's fi
 # gpt-5.4 Standard pricing, verified 2026-12-17 from
 # https://developers.openai.com/api/docs/models/gpt-5.4 (input $2.50, cached input $0.25,
 # output $15.00 per 1M). Above 272k input tokens the long rate is 2x input / 1.5x output.
+# gpt-5.4-mini Standard, verified 2026-12-22 from
+# https://developers.openai.com/api/docs/models/gpt-5.4-mini (input $0.75, cached input $0.075,
+# output $4.50 per 1M). gpt-5.4-nano Standard, verified the same day from
+# https://developers.openai.com/api/docs/models/gpt-5.4-nano (input $0.20, cached input $0.02,
+# output $1.25 per 1M). Both have a 400k window; no long-prompt rate is listed on those pages.
 # DeepSeek's rows are the peak rate (off-peak is half), read 2026-12-17 from
 # https://api-docs.deepseek.com/quick_start/pricing. deepseek-chat is not on that page, so it is
 # not priced: a guess from a third-party listing would invent a bill.
@@ -43,6 +48,8 @@ PRICES = {
     "gpt-6-luna": (2.00, 10.00, 0.10),
     "gpt-5-nano": (0.05, 0.40, 0.005),
     "gpt-5.4": (2.50, 15.00, 0.25),
+    "gpt-5.4-mini": (0.75, 4.50, 0.075),
+    "gpt-5.4-nano": (0.20, 1.25, 0.02),
     "gemini-2.5-pro": (1.25, 10.00, 0.125),
     "gemini-3.1-pro": (2.00, 12.00, 0.20),
     "gemini-4-hydrogen": (1.50, 7.50, 0.075),

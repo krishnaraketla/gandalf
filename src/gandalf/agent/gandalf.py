@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import secrets
 from datetime import datetime
 from pathlib import Path
@@ -15,7 +16,7 @@ from ..gate import Doorkeeper
 from ..home import Home
 from ..minds import Mind
 from ..minds.mind import Message
-from ..native import TRUSTED
+from ..native import TRUSTED, found as native_families
 from .moves import Reply, as_dict, typed
 from .talk import SHOWN, framed, outcome, own, recalled
 
@@ -146,11 +147,15 @@ class Gandalf:
         raise MindFailed(f"the mind gave no usable move.{problem}")
 
     async def runes(self) -> str:
-        listed = []
-        for app in sorted(self.threads):
+        families = native_families()
+        native = [app for app in sorted(families) if app in self.threads]
+        threads = [app for app in sorted(self.threads) if app not in families]
+        groups = []
+        for app in native + threads:
             tools = sorted((await self.threads[app].list_tools()).tools, key=lambda tool: tool.name)
-            listed += [f"- {app}.{tool.name}({needs(tool.input_schema or {})}): {tool.description}" for tool in tools]
-        return "\n".join(listed)
+            lines = [f"- {app}.{tool.name}({needs(tool.input_schema or {})}): {short(tool.description)}" for tool in tools]
+            groups.append(app + "\n" + "\n".join(lines))
+        return "\n\n".join(groups)
 
     async def cast(self, rune: str, inputs: dict) -> tuple[bool, str]:
         app = rune.partition(".")[0]
@@ -179,3 +184,29 @@ def needs(schema: dict) -> str:
     """A rune's inputs by name, with the type of any that is not a string."""
     kinds = {name: spec.get("type", "string") for name, spec in schema.get("properties", {}).items()}
     return ", ".join(name if kind == "string" else f"{name}: {kind}" for name, kind in kinds.items())
+
+
+CAVEAT = re.compile(
+    r"\b(not|never|only|unless|until|asks?|approv\w*|password|secret|maker|third-party|"
+    r"official|checkout|payment|paying|instead|cannot|can't|empty|exactly|exact|stays?|"
+    r"nothing|needs?|replaces?|sent|sends|may|fetch|then|background|minutes)\b"
+)
+
+
+def short(description: str) -> str:
+    """The first sentence, plus later sentences that keep a caveat or name another rune."""
+    text = " ".join((description or "").split())
+    kind = ""
+    if text.endswith(")") and " (" in text:
+        body, tail = text.rsplit(" (", 1)
+        kind = f" ({tail}"
+    else:
+        body = text
+    sentences = [part.strip() for part in body.split(". ") if part.strip()]
+    if not sentences:
+        return text
+    kept = [sentences[0].rstrip(".")]
+    for sentence in sentences[1:]:
+        if CAVEAT.search(sentence.lower()) or any("." in word.strip(".,;:") for word in sentence.split()):
+            kept.append(sentence.rstrip("."))
+    return ". ".join(kept) + "." + kind

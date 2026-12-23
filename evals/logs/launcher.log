@@ -68,3 +68,20 @@
 === DONE gpt-5.4 exit=0 2026-12-22T20:05:40Z ===
 === START gpt-5.4 2026-12-23T01:44:23Z log=evals/logs/on-demand-gpt-5.4-20261223T014423.log ===
 === DONE gpt-5.4 exit=0 2026-12-23T01:46:47Z ===
+=== START gpt-5.4 chat-wise-low-effort pass@1 20261223T031114 log=/Users/krishna/gandalf/evals/logs/chat-wise-low-effort-gpt-5.4-passat1-20261223T031114.log ===
+=== DONE gpt-5.4 chat-wise-low-effort pass@1 exit=0 2026-12-23T03:14:10Z ===
+=== START grouped-runes pass@1 openai 20261223T035055 ===
+=== START gpt-5.4 2026-12-23T03:50:55Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-gpt-5.4-passat1-20261223T035055.log ===
+=== START gpt-5.4-nano 2026-12-23T03:50:55Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-gpt-5.4-nano-passat1-20261223T035055.log ===
+=== START gpt-5.4-mini 2026-12-23T03:50:55Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-gpt-5.4-mini-passat1-20261223T035055.log ===
+=== DONE gpt-5.4-mini exit=1 2026-12-23T03:51:07Z ===
+=== DONE gpt-5.4 exit=1 2026-12-23T03:51:09Z ===
+=== STOPPED collided parallel grouped-runes sweeps 2026-12-23T03:51:28Z ===
+=== START grouped-runes pass@1 openai sequential 20261223T035130 ===
+=== START gpt-5.4 2026-12-23T03:51:30Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-gpt-5.4-passat1-20261223T035130.log ===
+=== DONE gpt-5.4 exit=0 2026-12-23T03:53:12Z ===
+=== START gpt-5.4-mini 2026-12-23T03:53:12Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-gpt-5.4-mini-passat1-20261223T035312.log ===
+=== DONE gpt-5.4-mini exit=0 2026-12-23T03:54:38Z ===
+=== START gpt-5.4-nano 2026-12-23T03:54:38Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-gpt-5.4-nano-passat1-20261223T035438.log ===
+=== DONE gpt-5.4-nano exit=0 2026-12-23T03:55:51Z ===
+=== ALL DONE 2026-12-23T03:55:51Z ===

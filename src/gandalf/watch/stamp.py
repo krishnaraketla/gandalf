@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import prices
 
-HARNESS = "on-demand"  # chat-wise seal and sheet; effort is low
+HARNESS = "grouped-runes-short-desc"  # chat-wise sheet, runes grouped by family then thread, short descriptions
 RULES = Path(__file__).parents[1] / "agent" / "prompt.md"
 
 

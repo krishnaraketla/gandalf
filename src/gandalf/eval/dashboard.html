@@ -129,7 +129,8 @@
     const pct = (n) => n == null ? "—" : Math.round(n * 100) + "%";
     const tok = (n) => n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n);
     const NAMES = {
-      "gpt-5.4": "GPT 5.4", "gpt-6.2-sol": "GPT 6.2", "gemini-3.7-flash": "Gemini 3.7",
+      "gpt-5.4": "GPT 5.4", "gpt-5.4-mini": "GPT 5.4 mini", "gpt-5.4-nano": "GPT 5.4 nano",
+      "gpt-6.2-sol": "GPT 6.2", "gemini-3.7-flash": "Gemini 3.7",
       "gemini-4-hydrogen": "Gemini 4", "gemini-3.1-pro-preview": "Gemini 3.1",
     };
     const short = (m) => NAMES[m] || m;
@@ -138,7 +139,9 @@
       "full-paste": "full-paste is the baseline. Every move rebuilds one sheet and pastes the full context into the next step: the clock first, then every rune, spell, Signal Fire and the Chronicle, then the conversation so far. Nothing earlier is trimmed.",
       "cache-order": "cache-order keeps the same full context, but puts stable text first and the clock last: soul and rules, then runes, spells, fires and the Chronicle, then the conversation. Lists are sorted so the same state yields the same bytes. The prompt-injection seal is minted once per turn, so each new turn and each eval task gets a new code.",
       "chat-wise": "chat-wise keeps the cache-order prompt. The prompt-injection seal is made once for a chat and reused on later turns. An eval sweep shares one seal, so the next task can reuse the cached prefix.",
-      "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt, including full rune descriptions and the Chronicle. Effort is low.",
+      "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt. The sheet lists rune names and inputs, and leaves out the Chronicle. Gandalf recalls the Chronicle with a cast. Effort is low.",
+      "chat-wise-low-effort": "chat-wise-low-effort keeps the chat-wise seal and the cache-order prompt, including full rune descriptions and the Chronicle. Effort is low.",
+      "grouped-runes-short-desc": "grouped-runes-short-desc keeps the chat-wise seal, the cache-order prompt, full Chronicle, and default effort. Native families come first, then connected threads, each under a heading. Each rune keeps a short description, with caveats kept.",
     };
     let REPORT, modelFilter = "all", harnessFilter = "all", picked = null;
 
@@ -210,7 +213,7 @@
         : "No pairs in this filter";
       const models = [...new Set(REPORT.pairs.map((p) => p.model))].sort();
       const found = [...new Set(REPORT.pairs.map((p) => p.harness))];
-      const harnesses = [...["full-paste", "cache-order", "chat-wise", "on-demand"].filter((h) => found.includes(h)), ...found.filter((h) => !["full-paste", "cache-order", "chat-wise", "on-demand"].includes(h))];
+      const harnesses = [...["full-paste", "cache-order", "chat-wise", "chat-wise-low-effort", "on-demand", "grouped-runes-short-desc"].filter((h) => found.includes(h)), ...found.filter((h) => !["full-paste", "cache-order", "chat-wise", "chat-wise-low-effort", "on-demand", "grouped-runes-short-desc"].includes(h))];
       $("app").innerHTML = `
         <h2>Pairs</h2>
         <div class="filters">

@@ -84,6 +84,9 @@ def test_cost_follows_the_price_of_each_kind_of_token():
     # gpt-5.4: $2.50 fresh, $15 out, $0.25 cache read; long rate past 272k
     assert prices.cost("gpt-5.4", {"input": 100_000, "output": 100_000, "cache_read": 0}) == pytest.approx(1.75)
     assert prices.cost("gpt-5.4", {"input": 272_001, "output": 1_000_000}) == pytest.approx(272_001 * 5 / 1e6 + 22.5)
+    # mini and nano must not inherit gpt-5.4 by prefix
+    assert prices.cost("gpt-5.4-mini", {"input": 1_000_000, "output": 1_000_000, "cache_read": 0}) == pytest.approx(5.25)
+    assert prices.cost("gpt-5.4-nano", {"input": 1_000_000, "output": 1_000_000, "cache_read": 0}) == pytest.approx(1.45)
     # past 272k tokens, input doubles and output is 1.5 times
     assert prices.cost("gpt-6.2-sol", {"input": 272_001, "output": 1_000_000}) == pytest.approx(272_001 * 4 / 1e6 + 15)
     assert prices.cost("gpt-6-luna", {"input": 272_001, "output": 1_000_000}) == pytest.approx(272_001 * 4 / 1e6 + 15)
