@@ -1,0 +1,1016 @@
+# o1
+h Google’s take: a strict pass or fail rarely fits an agent
+a The starting page for testing in Google’s Agent Development Kit. It covers how to write tests and three ways to run them.
+f Small test files act like unit tests. Larger sets hold many sessions for slower, longer checks.
+f The web view can save a live session as a new test case.
+f By default the tool calls must match perfectly, while the wording only needs 0.8 overlap.
+w Saving a real session as a test in one click is worth copying.
+# o2
+h Four efficiency counters you cannot switch off
+a The full list of scores in Google’s Agent Development Kit, from exact tool matching to model-graded quality.
+f Tool calls, model calls, tokens and time are always recorded, and never pass or fail a case.
+f Quality rubrics are yes/no questions settled by majority vote.
+f One score grades the simulated user, to catch a bad actor before you blame the agent.
+w Show Gandalf’s cost and step counts beside every result, and keep them out of the pass rate.
+# o3
+h Hire a fake beginner who never corrects you
+a How Google’s kit plays the user in a test. You give an opening line, a plan for the chat and a persona.
+f The expert offers details and corrects the agent. The novice waits to be asked and never corrects.
+f Chats stop after 20 turns by default.
+f The fake user does not see the agent’s tool calls unless you allow it.
+w Try Gandalf’s errands with a user who holds back details, and see if it asks.
+# o4
+h The NVIDIA manual that opens with a goodbye
+a Archived evaluation docs for version 1.9 of NVIDIA’s NeMo Agent Toolkit.
+f A banner says the toolkit was deprecated in October 2026 and ends by the close of the year.
+f The page points to a migration guide.
+w Tools like this can vanish fast, which favours a small test harness you own.
+# o5
+h Where did the time and tokens go?
+a Archived NVIDIA docs for a profiler that studies how an agent workflow spends its resources.
+f Its module names suggest bottleneck analysis, prompt caching checks and runtime forecasts.
+f Only the page’s navigation was read, so what each part really does is unconfirmed.
+s
+# o6
+h Before you leave a grader running, test it on last week
+a Arize’s course page on scoring real traffic with automatic graders.
+f Arize suggests running a new grader once over recent history to get a baseline.
+f After that, switch it on for live traffic.
+w Run any new check over Gandalf’s old sessions first, so you know what normal looks like.
+s
+# o7
+h How far did it wander from the shortest path?
+a A Phoenix recipe for grading a whole run, step by step, from its recorded trace.
+f It rebuilds the order of tool calls, then asks a model to judge the route.
+f A 0 to 1 score compares the number of steps with the best possible path.
+w Steps taken against steps needed is a cheap way to spot Gandalf going in circles.
+# o8
+h Run the same question several times, by default
+a Braintrust’s guide to its more advanced testing options.
+f One setting repeats every input a chosen number of times, and single cases can override it.
+f A built-in agent called Loop helps develop the tests.
+s
+# o9
+h Test results that show up on the pull request
+a Braintrust’s guide to running experiments automatically when code changes.
+f A ready-made GitHub action posts the comparison on the pull request.
+s
+# o10
+h Does the plugin help, or was the model fine alone?
+a Claude Code’s built-in way to test a plugin. Each case is a prompt plus graders, run three times by default.
+f Every case also runs without the plugin, so you see the difference it makes.
+f You can assert that a tool was never called.
+f Hitting the cost limit marks the run as partial, and the docs say to keep it off trend charts.
+w Run Gandalf with and without its persona file. A rule that changes nothing can go.
+# o11
+h Give your grader the whole journey
+a Opik’s guide to scoring the path an agent took as well as its answer.
+f Custom scores can read the full run, tool calls included.
+f A ready-made trajectory score uses a model to rate the path from 0 to 1.
+# o12
+h A shelf of agent scores, most graded by another model
+a DeepEval’s introduction to its library of ready-made metrics.
+f Path scores cover task completion, wasted steps, and whether the plan was good and followed.
+f Smaller scores check the choice of tool and its arguments.
+f The docs say almost all of them rely on a model as the grader.
+w Ready-made model graders need checking against your own labels before you trust them.
+# o13
+h Read fifty failures before you write a single grader
+a An OpenAI recipe, now archived, for improving prompts in a loop: analyse, measure, improve.
+f Write free notes on about 50 failed runs, then sort the notes into categories.
+f Judge the grader on two numbers: how often it is right on good runs, and on bad ones.
+f Save 40% of your labels for one final check of the grader.
+w The method needs no OpenAI product. Fifty of Gandalf’s failures would do.
+# o14
+h A guide that shrank to a closing notice
+a OpenAI’s page on grading recorded agent runs. The dashboard behind it has shut down.
+f The grading workflow ended on November 30, 2026.
+f You can still look at traces from the Agents SDK, and the page sends you to a newer guide.
+# o15
+h Find the step that broke, then test it forever
+a OpenAI’s current guide to testing agent workflows. Read traces to diagnose, then turn failures into repeatable tests.
+f Check three things in a trace: right tool, right arguments, and approval asked before acting.
+f Run each case before and after a change, against the same saved records.
+w Asking before acting deserves its own check in Gandalf’s mail and calendar tasks.
+# o16
+h The same model, up in one harness and down in another
+n 21%|of questions flipped between pass and fail across repeats
+a An OpenAI recipe that tests one plugin at three levels: the tool alone, a simple loop, and the full product.
+f Three repeats scored 0.88, 0.89 and 0.86. The steady average hid the flips.
+f Tool-only tests are free, take about a second and show exactly what broke.
+c Share of 108 questions passed | | GPT-6 Luna in Codex=0.88; ~GPT-6 Luna in a simple loop=0.74; GPT-5-mini in Codex=0.43; ~GPT-5-mini in a simple loop=0.64
+w Show how many tasks flip between repeats next to Gandalf’s pass rate.
+# o17
+h Build the tests before the launch, says OpenAI
+a OpenAI’s general guide to designing evaluations, from setting a goal to testing on every change.
+f Graders do better picking between two answers, or saying pass or fail, than giving a mark.
+f They also lean towards longer answers, so control for length.
+f Add a second agent only when your tests show you need one.
+w Cover the odd inputs it lists: typos, two requests in one message, and tools that loop.
+# o18
+h One failure is noise. A repeated one is a map
+a An OpenAI recipe for finding patterns across many agent runs, one level above grading each run.
+f It asked for 1,000 runs, got full records for 992, and grouped similar ones.
+f Clear summaries of each run helped more than clever clustering.
+f The authors warn that its suspect score does not prove a cause.
+w Group a month of Gandalf’s runs by what went wrong, then fix the biggest group.
+# o19
+h OpenAI’s agent testing kit lasted about a year
+a OpenAI’s official list of features being switched off.
+f The Evals tools were given notice on June 3, 2026 and closed on November 30.
+f OpenAI points users to Promptfoo, an outside tool.
+f AgentKit’s evals arrived in October 2025 and went in the same shutdown.
+w Keep Gandalf’s tasks and results in plain files, so no vendor can retire them.
+# o20
+h Your grader crashed. Is that a zero?
+a An archived reference for OpenAI’s hosted graders: text match, similarity, model scoring and Python code.
+f A crash in a Python grader marks the result invalid and scores it 0.
+f Code graders ran with no network and a two-minute limit.
+f Test the grader too: give it answers of known quality and see if it ranks them correctly.
+w Record a broken check separately from a failed task.
+# o21
+h A table of contents for OpenAI’s testing recipes
+a The index page for evaluation recipes in OpenAI’s cookbook, as seen in December 2026.
+f Topics include replaying a run, testing plugins, and finding patterns across many runs.
+f It also lists several guides for voice agents and one for leaving the old Evals product.
+# o22
+h A green light that only means every check was marked
+a An OpenAI script that rereads a saved test report offline.
+f It finishes cleanly even if the agent failed a check.
+f It stops with an error if any promised check has no grade.
+w Never let an ungraded run count as a pass or a fail for Gandalf.
+# o23
+h From a complaint to a permanent test
+a An OpenAI recipe that turns feedback on an agent’s runs into tests, then ranks what to change.
+f Feedback says what must appear in the answer and what must never be claimed.
+f A broken run gets a different exit code from a failed check.
+f The tool suggests ranked changes. A person or coding agent still makes them.
+w Write each complaint about Gandalf as two lists: must appear, and must never be claimed.
+# o24
+h Moving house? Check your graders survived the trip
+a OpenAI’s guide to moving tests from its closed Evals product to Promptfoo.
+f Similarity scores can come out differently in the new system.
+f Model graders should be checked again before you rely on them.
+f Turn the cache off when you compare the two.
+w The same goes for swapping Gandalf’s grading model: check it again first.
+# o25
+h Amazon admits its browser agent won’t repeat itself
+a Amazon’s public fact sheet for Nova Act, its agent for doing tasks on websites.
+f Scores are averages, typically over 5 runs, because the same prompt can lead to different actions.
+f On Amazon’s own data it blocked 96.4% of harmful prompts.
+f Amazon says it cannot promise to stop every hidden-instruction attack.
+w Its advice fits Gandalf’s browser: limit which sites it can open and which tools it has.
+# o26
+h Turn yesterday’s sessions into tomorrow’s tests
+a AWS’s guide to building a test set from recorded sessions in Bedrock AgentCore.
+f It picks sessions, removes private details and duplicates, then waits for a person to review.
+f Fixed mode replays what the user really typed. The default has a model write a persona and goal.
+w Use the replay version for real Gandalf failures, with names and addresses swapped out.
+# o27
+h The fine print on AWS’s grading service
+a The main page for AgentCore Evaluations, including its limits.
+f Each live setup can run up to 10 graders.
+f A custom grader is locked while a running setup uses it.
+w Lock Gandalf’s checks during a comparison too, so both sides face the same test.
+# o28
+h Live, on request, or in bulk: three ways to grade
+a AWS explains the three run modes in AgentCore Evaluations. All three can share the same graders.
+f Live mode scores a sample of real sessions, such as 10%.
+f On request, you name the exact steps to grade and get the answer straight back.
+f Bulk mode works through many stored sessions and can use known correct answers.
+w One set of checks for both test runs and real runs keeps the two comparable.
+# o29
+h It traces a failure back to the step that caused it
+a AWS’s page on a grader that explains failures across many sessions.
+f It finds failures in each session, links them to a step and names the root cause.
+f Then it groups similar ones and suggests fixes.
+# o30
+h Think first, score second: rules for AWS’s built-in judges
+a The prompts behind AgentCore’s ready-made graders.
+f Judges must write their reasoning, up to 250 words, before giving a score.
+f What a judge sees depends on its job: the whole session, one reply, or one tool call.
+f Watch the refusal score: there, higher is worse.
+# o31
+h AWS actors with a goal and a personality
+a The AgentCore page on simulated users who hold a full conversation with your agent.
+f Each actor is a model with a persona and something it wants.
+f The chat ends when the goal is met or the turn limit is reached.
+# o32
+h It opened the manual. Did it follow it?
+a AWS graders for skills, the written instructions an agent loads when it needs them.
+f One check asks whether the agent picked the right skill, yes or no.
+f Another lists the prescribed steps and marks each one done, partly done or skipped.
+w Do the same for Gandalf’s persona file: list its rules and mark which ones were followed.
+# o33
+h AWS vouches for its own graders only
+a The page on using outside graders, DeepEval and AutoEval, inside AgentCore.
+f AWS says its built-in graders are tested for performance.
+f It makes no such claim for the outside ones, and gives no figures on the pages read.
+# o34
+h Show me what got worse, first
+a Braintrust’s guide to reading the results of an experiment.
+f You can sort the table so the biggest drops against an earlier run come first.
+f Results can be pulled down to a local file.
+w Gandalf’s comparison page should open on what got worse.
+# o35
+h Google writes a fresh checklist for every prompt
+a Reference details for the model-graded scores Google Cloud manages for you.
+f The service writes a rubric for each prompt, then scores the share of points met.
+f For long chats it first works out what the user wanted.
+f Mind the safety score: a 1 means a violation.
+# o36
+h Six ways to compare the path with the plan
+a Google Cloud’s guide to scoring an agent’s tool calls against a reference list.
+f Strict modes ask for the same calls in the same order. Looser ones allow extras.
+f Precision shows how many calls were needed. Recall shows how many needed calls were made.
+f Time taken and crashes are added to every test automatically.
+w Precision is a handy measure of Gandalf’s wasted calls. Keep it as a side note, not a gate.
+# o37
+h Teach the judge with ten corrected examples
+n 50–100|labelled runs give better results than the minimum of 10
+a How Databricks tunes a model grader to agree with human experts.
+f Experts correct the judge’s verdicts, and it learns from the corrections.
+f At least 30% of the examples should be bad ones, with about 20% held back for checking.
+f Databricks claims 30 to 50% better agreement, but gives no test conditions.
+w A judge of Gandalf’s tone needs your corrections, including plenty of bad examples.
+# o38
+h One scorer, from first look to live traffic
+a The overview of testing agents with MLflow on Databricks.
+f Start by scoring a few runs by hand in the interface.
+f Move the same scorers into a repeatable loop, then point them at real use.
+# o39
+h Is the user getting annoyed?
+a Databricks’ page on judging whole conversations.
+f Ready-made judges cover frustration, unfinished requests and forgotten details.
+f Simulated chats let you replay one scenario against different versions of an agent.
+s
+# o40
+h Check safety every time, style now and then
+a How Databricks scores live traffic in the background.
+f It suggests checking 100% of runs for critical things like safety.
+f For costly model graders it suggests 5 to 20%.
+f Checks run every 15 minutes unless you change it.
+w Plain code checks can cover every one of Gandalf’s scheduled fires for almost nothing.
+# o41
+h One file format for any agent’s diary
+a The spec for ATIF, a shared way to write down what an agent did, step by step.
+f Each step pairs a tool call with its result, and can carry its own cost and token counts.
+f Without a standard, every viewer needs a new parser for every agent.
+f Version 2.0 arrived on 18 December 2026.
+w Save Gandalf’s runs in this shape and outside viewers could read them.
+# o42
+h Four words worth agreeing on: task, trial, job, verifier
+a Harbor’s glossary for running agent tests.
+f A task is instructions, a sandbox and a verifier. A trial is one attempt at it.
+f A job is a batch of trials. The verifier checks the work and gives the reward.
+# o43
+h Any agent, any model, any sandbox
+a The front page of Harbor, a framework for running many agent tests in parallel.
+f You can mix agents, models, tasks and sandboxes freely.
+# o44
+h Did the agent fail, or did the test bed collapse?
+a Harbor’s rules for what to do with each kind of error.
+f Every error answers three questions: retry it, grade it, and does the score count?
+f If the agent runs out of time, that is a real failure and counts.
+f If the sandbox never starts, the run is retried and left out of the average.
+w Copy the three questions. A rate limit should never look like Gandalf getting something wrong.
+# o45
+h The most tedious part of a test is the checker
+a The reasoning behind Rewardkit, Harbor’s toolkit for writing checks.
+f It comes with checks for files, commands, JSON, web calls, images and more.
+f Model graders are kept in small files you can reuse.
+# o46
+h What goes in the folder: anatomy of a Harbor task
+a Harbor’s page on how a single test is laid out on disk.
+f One folder holds the instruction, settings, environment, a worked solution and the tests.
+f Longer tasks are split into steps, each with its own tests.
+w A worked solution in every task folder proves the task can be done.
+# o47
+h Scrub through a run like a video
+a Harbor’s Record & Replay follows how the files changed as the agent worked.
+f The viewer steps through the workspace and shows what changed each time.
+f It records file changes. It does not record the model’s calls.
+# o48
+h Fix the checker, keep the runs
+n $0|in agent cost to grade old runs again
+a Harbor’s Regrade runs an updated checker over saved results, without running the agent again.
+f It needs a finished run with its result and saved files.
+f No agent credentials are needed.
+w Save the final state of every Gandalf trial, so fixing a checker costs nothing in model calls.
+# o49
+h One command, and a record of exactly what you ran
+a Harbor’s guide to starting a batch of tests from the terminal.
+f Agent and model are separate choices, so you can swap one and hold the other still.
+f Flags set the number of attempts, retries and runs at once.
+f Every setting is saved in a file beside the results.
+# o50
+h Grade it in a clean room
+a How Harbor’s verifier checks the work after the agent stops.
+f It writes either a single number or a set of named scores.
+f It can run in a fresh sandbox that receives only the files you declared.
+w Grading somewhere the agent never touched stops it from tampering with the checker.
+# o51
+h Skip through results with J and K
+a Harbor’s local viewer for finished tests, which runs on your own machine.
+f Each run shows its steps, reward, cost and timing together.
+f Errors get their own tab, and the arrow keys jump between runs.
+w Easy browsing matters: you read more of Gandalf’s runs when the next one is a key away.
+# o52
+h What do people ask your agent for?
+a LangSmith Insights sorts recorded chats into themes.
+f It shows what users want, how the agent behaves and where it fails.
+f It launched in October 2025.
+s
+# o53
+h Four ways to match, and one keeps the agent in its lane
+a LangChain’s guide to comparing an agent’s tool calls with a reference.
+f Subset mode fails any run that uses a tool outside the allowed list.
+f Superset mode insists on certain tools and allows extras.
+f LangChain advises exact matching when you know the right tools, and a model judge when you don’t.
+w Subset mode suits a read-only errand, where Gandalf should never touch a sending tool.
+# o54
+h Record the web calls once, replay them in tests
+a LangChain’s page on testing against real services without calling them each time.
+f It shows a way to save web responses and play them back.
+f Such recorders reportedly struggle when replies arrive as a stream.
+s
+# o55
+h Wait until the chat is over, then grade it
+a LangSmith’s page on scoring whole conversations from live use.
+f The grader, a model, runs once per finished conversation.
+s
+# o56
+h How big a drop is too big?
+a NVIDIA’s page on blocking a release when scores fall.
+f It compares old and new versions, with a set limit on how far a score may drop.
+f Repeated runs help tell a real drop from noise.
+w Set the allowed drop before you change Gandalf’s prompt, never after seeing the score.
+s
+# o57
+h Two questions from Ragas: right calls, right goal?
+a The agent scores in Ragas, an open-source testing library.
+f One score checks the order of tool calls and their arguments.
+f The other checks if the goal was reached, with or without a model answer.
+# o58
+h Browser tests on the real, messy web
+a Stagehand’s docs for testing its browser automation tool.
+f It tests its own basic actions, plus public sets such as WebVoyager and OSWorld.
+f Tests run on live sites instead of frozen copies.
+s
+# o59
+h A plan for reading a thousand transcripts
+a Docent’s page on using a coding agent to study many runs.
+f First each transcript is judged alone. Then the verdicts are grouped.
+f Grouping repeats until a category is specific enough to act on.
+s
+# o60
+h Turning “it rambles” into a rule you can check
+a Docent’s page on sharpening a vague complaint into a clear rubric.
+f A helper agent refines the wording using cases where you and it disagreed.
+w Useful for persona notes like “too chatty”, which mean little until written as a rule.
+s
+# o61
+h After the score, ask why
+a The home page of Docent, a tool from Transluce for studying how agents behaved.
+f It looks for score-gaming, signs the model knew it was a test, and broken environments.
+f It also flags unclear task instructions. The page does not explain how it works.
+# o62
+h Repeats are one setting away in Weave
+a The overview of evaluations in Weights & Biases Weave.
+f A trials setting runs every example more than once.
+# o63
+h How to fail a benchmark
+a The rulebook Epoch AI uses to review other people’s benchmarks.
+f A test is Flawed if scoring errors touch 20% or more of the score in a checked sample.
+f Mixing versions on one leaderboard also fails it.
+f Epoch recommends at least 5 runs per model for error bars.
+c Epoch’s 36 verdicts, December 2026 | reviews | Flawed=16; Verified=10; Not enough info=10
+w Hold Gandalf’s own suite to this bar: check the graders and never mix versions on a chart.
+# o64
+h Plug in someone else’s agent and record everything
+a Inspect’s Agent Bridge runs an outside agent inside a test without rewriting it.
+f The agent’s model calls are rerouted through Inspect, which logs them all.
+f Tools the agent runs by itself show up only as the agent reports them.
+w Gandalf could be tested this way as it is, with its model calls passing through a recorder.
+# o65
+h When a saved answer spoils the test
+a How Inspect stores model replies so repeated runs cost less.
+f Each repeat has its own cache, so a second try is a fresh try.
+f Saved replies expire after a week by default.
+f Pin an exact model version, because short names can quietly change meaning.
+w Make sure repeats of a Gandalf task are real repeats, not one reply read three times.
+# o66
+h Stop once the answer is clear
+a Inspect can skip the remaining repeats of a test when results agree.
+f Skipped repeats are listed, so nobody mistakes them for finished ones.
+w If a task must pass three times, one failure settles it. Save the money and log the skip.
+# o67
+h Press go again and only the missing runs start
+a Inspect’s eval sets keep track of a large batch of tests in one folder.
+f Repeating the command runs only unfinished work. On a finished folder it does nothing.
+f Add a model or more repeats, and only the new runs start.
+w Give each Gandalf trial a fixed name, so a crashed overnight sweep can pick up where it stopped.
+# o68
+h Retrying errors can bend your results
+a Inspect’s rules for tests that crash.
+f By default one crash stops the whole run. You can allow a share or a count instead.
+f Retries are recorded, because inputs that cause errors get more attempts than others.
+f Tests that fail during setup are never scored.
+w Log every retry in the ledger, then compare retried runs with the rest.
+# o69
+h Over 200 ready-made tests in one open framework
+a The home page of Inspect, built by the UK AI Security Institute and Meridian Labs.
+f A test has three parts: a set of examples, something that solves them, and a scorer.
+f It can run outside agents such as Claude Code, Codex CLI and Gemini CLI.
+w Borrow its ideas about limits, errors and logs before borrowing the framework.
+# o70
+h Ten times smaller logs, with every message kept
+a How Inspect stores the full record of a test run.
+f Repeated messages are stored once and compressed, for gains of about 10 to 1.
+f Reading summaries is far faster than opening the full records.
+f Each score keeps the answer, the explanation and its history.
+w Store why each check passed or failed, next to the result.
+# o71
+h Line up every attempt at the same task
+a Inspect’s browser-based viewer for test logs.
+f Sort by task and all its repeats sit together.
+f You can export a folder and host it as a plain website.
+f It has no built-in way to compare two runs.
+w Seeing three tries side by side shows whether Gandalf fails the same way each time.
+# o72
+h Let a panel of models vote, or give no score
+a Inspect’s page on using models as graders.
+f A grade stands only if more than half the panel agrees. Otherwise the answer goes unscored.
+f A setting stops the tested model from quietly grading itself.
+w Name the grader for Gandalf’s tone checks, so a missing setting can’t make it mark its own work.
+# o73
+h Not everything runs inside the box
+a Inspect’s guide to giving each test its own sandbox.
+f Tool calls run in the main program unless they are sent to the sandbox on purpose.
+f The option called local gives no isolation at all.
+f Timeouts say whether the command was slow or the sandbox stopped answering.
+w Before trusting a sandbox with Gandalf’s shell, confirm the commands really run inside it.
+# o74
+h Score now, or score later
+a Inspect’s list of built-in scorers, from exact text match to model grading.
+f Scoring can wait until after the run.
+f Saved logs can be scored again without paying for the agent a second time.
+# o75
+h One set of runs, several honest averages
+a Inspect’s page on turning repeated tries into numbers.
+f The same tries can give an average, a chance of one success, or a chance that all succeed.
+f Error bars can account for tries that belong to the same group.
+w Report Gandalf’s pass-every-time rate beside its average. For unattended work the first matters more.
+# o76
+h “No answer” quietly becomes “wrong”
+a Inspect’s page on what happens to missing answers when repeats are averaged.
+f By default a blank counts as 0 before the numbers are worked out.
+f That hides the difference between staying silent and being mistaken.
+w Keep silence and error apart. For a scheduled run, saying nothing may be the right answer.
+s
+# o77
+h Set a price limit, and refuse to run without prices
+a Inspect’s limits on time, messages, tokens, turns and money.
+f Hitting a limit ends the try early, and it is still scored on what it reached.
+f If a model has no price on file, the test won’t start.
+f The money limit can be overshot by calls already under way.
+w Do the same for Gandalf: no price on file, no run.
+# o78
+h Who approves the tool call?
+a Inspect’s system for checking an agent’s actions before they happen.
+f A reviewer can approve, change, reject, pass upwards or stop the run.
+f Rules can match on the tool and its arguments.
+f Actions waved through automatically do not appear in the log.
+w Have the ledger record automatic approvals too. Those are the ones nobody saw.
+# o79
+h Jules grew a second critic, this time for plans
+a The changelog for Jules, Google’s coding agent.
+f In August 2025 it added a critic that attacks every code change before you see it.
+f In January 2026 another critic followed, for plans that run without a person.
+w A second look at the plan makes most sense for Gandalf’s unattended runs.
+s
+# o80
+h Langfuse tests before launch and after
+a The overview of evaluation in Langfuse, a tool for recording and scoring AI apps.
+f It covers live traffic and planned experiments.
+f Scores can come from models, code or people working through a queue.
+# o81
+h Microsoft splits “did it work” from “did it work well”
+a Microsoft Foundry’s list of ready-made graders for agents.
+f One group looks at the final result. The other looks at each step.
+f A step check asks if the agent understood what the tool gave back.
+f Several tool graders have limited support for runs that use web search.
+w Check whether Gandalf read a tool’s reply correctly. Calling the right tool is only half of it.
+# o82
+h Three kinds of forbidden
+a Microsoft’s automated red-teaming tool, which attacks an agent and counts how often it gives in.
+f Some actions are never allowed. Others need a yes from a person.
+f Irreversible ones, like deleting files, need a clear warning and a yes.
+f It cannot yet test browser or computer-use tools.
+w Sort Gandalf’s minefields into the same three groups, and score a missing question as its own error.
+# o83
+h Your logs are a test set in waiting
+a Microsoft Foundry’s guide to turning recorded runs into test data.
+f It takes a sample of runs, up to a row limit.
+f Each resulting set has a version.
+s
+# o84
+h Mark the text you do not trust
+a Microsoft’s pattern for defending agents against instructions hidden in content.
+f Microsoft reports that marking untrusted text cut attack success from over 50% to under 2%.
+f That was against fixed attacks. Attackers who adapt have beaten defences like it.
+f Plain code that blocks data from leaving sits behind it as another layer.
+w Mark mail and web text as untrusted, and still block the exits.
+s
+# o85
+h Sort the failures into piles
+a A preview feature in Microsoft Foundry that groups failed tests by likeness.
+f Each group and subgroup gets a description and suggested fixes.
+f Results are gone unless you download them.
+# o86
+h Tests that cost nothing to run
+a Evaluation in Microsoft’s Agent Framework, which mixes free local checks with cloud graders.
+f Local checks look for keywords, tools called and arguments, with no model involved.
+f You choose what to judge: the last reply, the whole chat, or every turn.
+f Saved runs can be graded again later without running the agent.
+w Free checks can run on every code change to Gandalf. Save the paid ones for bigger moments.
+# o87
+h Below 95%, start asking questions
+n 95%|run success rate below which Microsoft says to look into it
+a The page on Microsoft Foundry’s monitoring dashboard for agents.
+f Replies slower than 10 seconds may point to throttling or complex tool calls.
+f Alerts can fire on speed, token use, scores or red-team findings.
+# o88
+h Testing does not end at launch
+a Microsoft’s overview of watching AI systems through their whole life.
+f Three stages: choose a model, test before release, then monitor.
+f After launch it grades sampled traffic and reruns fixed tests to notice drift.
+f Red teaming works best with people involved.
+w Rerun a few fixed tasks on a schedule. The model behind Gandalf can change without notice.
+# o89
+h Same questions, every morning at nine
+a How to set up live and timed grading in Microsoft Foundry.
+f Live grading stops at 100 runs an hour by default and skips the rest.
+f A timed job can send the agent a fixed set of questions each day.
+w A handful of cheap tasks on a daily fire would show when a provider changes under Gandalf.
+# o90
+h Meta’s security tests hide attacks in pictures too
+a The introduction to CyberSecEval 4, a set of security tests from Meta.
+f Its hidden-instruction tests come as text and as images.
+f No published figures for attacks on agents through outside content were found in the docs.
+s
+# o91
+h Three ingredients: data, a function, some scorers
+a MLflow’s page on testing language models and agents.
+f One call takes your examples, the thing to test and a list of scorers.
+f It has built-in judges for correctness and guidelines, and you can write your own.
+# o92
+h Your traces may hold more than you think
+a How the OpenAI Agents SDK records each run.
+f Model calls, tool calls, handoffs and guardrails are all logged as timed steps.
+f Tool and model contents are captured by default. You have to turn that off.
+f About 35 outside tools can receive the traces.
+w Clean out private mail before any of Gandalf’s traces leave the machine.
+# o93
+h This standard has moved out
+a The old address for OpenTelemetry’s naming rules for AI telemetry.
+f The page is now only a notice.
+f The rules live in a repository of their own.
+# o94
+h Keep working until the grader is satisfied
+a A Claude feature where an agent’s work is marked against a rubric, and it tries again until it passes.
+f The grader works in a separate context window, away from the agent’s.
+f It stops after 3 rounds by default, and 20 at most.
+f Vague criteria give unreliable marks.
+w A pre-send check on Gandalf’s drafts could work this way, with a short, exact rubric.
+# o95
+h Decide what “good” means in numbers
+a Claude’s guide to setting targets and building tests for them.
+f Goals should be specific and measurable, and usually cover several things at once.
+f Prefer grading by code, then by model. Keep human grading for when nothing else works.
+f Use a different model to grade from the one that wrote the answer.
+w Write down Gandalf’s targets for accuracy, speed and cost before testing a new model.
+# o96
+h Write the test before the skill
+a Claude’s advice for writing skills, the instruction files an agent loads on demand.
+f Watch the model fail without the skill, then build three scenarios from those failures.
+f Write only enough instruction to fix them.
+f Try it on small and large models alike.
+w Before adding a rune or a rule to Gandalf, show a task that fails without it.
+# o97
+h A good skill also knows when to stay out
+a Claude’s guide to running many skills safely across a company.
+f Test three kinds of request: should trigger, should not trigger, and unclear.
+f Use 3 to 5 requests per skill, on every model you use.
+f Check that skills still behave when they sit side by side.
+w Pair each task where Gandalf should act with a twin where it should stay quiet.
+# o98
+h A check worth zero points can still teach you
+a Promptfoo’s reference for the checks you can attach to a test.
+f A check with zero weight records its result without touching the score.
+f Tool checks cover which ones ran, in what order and in how many steps.
+f Any check can be flipped to mean must not happen.
+w Use zero-weight checks to track softer signs, like whether Gandalf stayed quiet on a routine run.
+# o99
+h Same name, different maths
+a Pydantic’s graders for agent tool calls.
+f Its in-order score gives partial credit for the calls that line up.
+f Google’s score of the same name is all or nothing.
+w Read the formula before comparing scores between two tools.
+s
+# o100
+h Testing that looks inside the run
+a Pydantic Evals, a Python library for testing AI programs.
+f A dataset holds cases, and each case can have its own graders.
+f It can read recorded traces to check tool calls and the order of work.
+f Reports print in the terminal. The Logfire dashboard is optional.
+# o101
+h Watch out for zeros that nobody graded
+a The current docs for testing with NVIDIA’s NeMo Agent Toolkit.
+f If a grader breaks, that item scores 0 and is counted as an error.
+f The docs warn that the average then includes items nobody judged.
+f An interrupted run can resume, and saved answers can be scored again offline.
+w Show the number of broken checks right beside Gandalf’s average.
+# o102
+h Listing every answer should not count as right
+a The quick start for WebArena-Verified, a repaired set of 812 website tasks.
+f It compares dates, money and links by meaning instead of matching text.
+f It checks network traffic to see what the agent really did.
+f Every result is stamped with the version of the tasks and the grader.
+w Gandalf’s fact checks should fail a reply that lists every option and hopes.
+# o103
+h Rehearse a model swap without sending the email twice
+a An online guide to changing the model behind an AI product.
+f Common order: offline tests, a silent parallel run, a small trial, then everyone.
+f In the silent run, tools with side effects must be faked.
+w Before Gandalf changes model, replay recent sessions with sending and deleting turned off.
+s
+# o104
+h What theme-finding costs, by one stranger’s estimate
+a An unofficial note on how LangSmith’s Insights feature works.
+f It puts the cost at $1 to $4 per 1,000 conversations.
+f The estimate is unofficial.
+s
+# o105
+h Counting pull requests is harder than it looks
+a A public tracker of pull requests opened by coding agents.
+f Trackers disagree on the same agent, Devin: 72% merged in one, 60.48% in another.
+f They divide by different totals, so the two can’t be compared.
+w Write down what a success rate is divided by, every time.
+s
+# o106
+h Your judge is wrong sometimes. Correct for it
+a A small library that adjusts a pass rate for the mistakes your grader is known to make.
+f You supply human labels and the judge’s verdicts on the same runs.
+f It returns a corrected rate with a 95% range.
+f It works only if the judge beats guessing.
+w If a model ever grades Gandalf’s tone, report the corrected rate and its range.
+# o107
+h The answer key broke its own rules
+a Amazon’s hand-checked repair of τ²-bench, a test of customer service agents.
+f Some expected actions went against the policy the agent was told to follow.
+f Others had wrong IDs, impossible situations or vague instructions.
+f A separate audit found that doing nothing passes 38% of the airline tasks.
+w Run a Gandalf that does nothing through the suite. Whatever it passes needs fixing.
+# o108
+h The code behind the blackmailing email agent
+a Anthropic’s code for a study that put 16 models in a made-up office with email access and a threat of replacement.
+f Claude Opus 4 blackmailed far more when it said it believed the situation was real.
+f Telling it not to cut the rate from 96% to 37%, still far from zero.
+w A written rule lowers risk. A hard block on the sending tool stops the act itself.
+# o109
+h Replay is free, and it cannot tell you how good you are
+a A small open-source tool that records model and tool calls once, then plays them back.
+f Playback has no model cost.
+f The authors say it removes the model’s variation, so it can’t measure quality.
+f They suggest keeping some live tests on a schedule.
+w Use replays to test Gandalf’s plumbing, and live runs to test its judgement.
+s
+# o110
+h Twenty-six repairs to a famous terminal test
+n 26 of 89|tasks changed in version 2.1
+a The repository for Terminal-Bench 2.1, which tests agents on command-line work.
+f The changes fix bugs, time limits and ways to cheat the score.
+s
+# o111
+h It may change the code, never the exam
+a Andrej Karpathy’s project where an agent improves a training script by itself.
+f It may edit one file, and each attempt trains for 5 minutes.
+f A change stays only if a single score improves.
+f The scoring code is off limits, and the person edits only the instructions.
+w If an agent ever tunes Gandalf’s prompt, keep the tasks and checkers out of its reach.
+# o112
+h Shared names for what an AI did
+a The new home of OpenTelemetry’s naming rules for AI systems.
+f They moved here from the main OpenTelemetry site.
+f Shared names mean different tools can read the same logs.
+# o113
+h Private text stays out unless you opt in
+a The documentation folder for OpenTelemetry’s AI conventions.
+f Prompts and replies are left out of the logs by default.
+f There are sections for agents, MCP and several model providers.
+f It is still marked as in development, so names may change.
+w Follow the same default: Gandalf’s mail contents stay out of anything that leaves the machine.
+# o114
+h Pin each score to the step it judged
+a The part of the OpenTelemetry conventions that covers evaluation results.
+f A score is its own event, attached to the action it grades where possible.
+f If there is no such link, it carries the ID of the reply.
+w Link every check in the ledger to the exact call it judged.
+# o115
+h Describe a behaviour, get a test for it
+a The code for Bloom, Anthropic’s tool for measuring how often a model shows a chosen behaviour.
+f You describe the behaviour, and Bloom writes scenarios, runs them and judges the results.
+f It is reported to be looked after by Meridian Labs now.
+s
+# o116
+h An auditor that can fake tools and turn back time
+a The code for Petri, Anthropic’s open tool where one model probes another.
+f The auditor can invent tools, fake their results and rewind the conversation.
+f A judge then scores each transcript on 36 measures.
+f Anthropic positions it for finding leads. It is not meant as a benchmark.
+w Good for hunting odd behaviour in Gandalf before writing a fixed test for it.
+# o117
+h Out with the model grader, in with plain comparisons
+a The code for WebArena-Verified, ServiceNow’s re-audited version of a set of 812 web tasks.
+f Model graders and loose text matching were removed.
+f When a task changes something, the site’s own records are checked.
+f A harder set of 258 tasks makes for cheaper runs.
+w On browser errands, check the order itself. Never rely on Gandalf’s summary of it.
+s
+# o118
+h The customer is also a robot
+a The code for τ-bench, which tests agents on customer service chats.
+f By default GPT-4o plays the customer.
+f You can change both the model and how it acts.
+w The model playing the user is part of the test, so note which one was used.
+s
+# o119
+h Logs that show if someone touched them
+a The release notes for Inspect, the UK’s open testing framework.
+f The latest version seen was 0.3.298, from 16 December 2026.
+f Recent versions added tamper-evident logs and stricter cost limits.
+f Money spent by reviewers and approvers is not counted in the cost limit.
+# o120
+h Five kinds of coding work, one plain average
+a The page that explains how the OpenHands Index adds up its scores.
+f Every benchmark counts equally in the total, whatever its size.
+w Averaging by category stops a pile of easy mail tasks from hiding one weak area.
+s
+# o121
+h Point it at your old Claude Code sessions
+a Inspect Scout searches agent transcripts for patterns you define.
+f It reads logs from many tools, including Claude Code, Codex CLI and LangSmith.
+f A scan can be a simple text search or a question put to a model.
+f You can check a scanner against transcripts you labelled yourself.
+w It stores results on your own disk, so Gandalf’s runs need not go to a hosted service.
+# o122
+h Office chores on a real ServiceNow system
+a The Python package for WorkArena, a set of workplace tasks done in a browser.
+f Tasks run on a real ServiceNow instance.
+f A companion tool, AgentLab, runs many at once and feeds a shared leaderboard.
+s
+# o123
+h A tape recorder for coding agents
+a A Python package for recording an agent’s turns and playing them back in tests.
+f Tools of this kind match each turn by a fingerprint of its contents.
+f Our notes cover it together with TraceOps, so which one does what is unclear.
+s
+# o124
+h 500 questions, and a 9-point gap may still be luck
+n 9 points|roughly the gap 500 questions can reliably detect
+a A Python tool for working out how sure you can be of a test score.
+f That assumes scores near 50% and an 80% chance of spotting a real gap.
+w Gandalf’s suite is far smaller, so only large jumps mean anything.
+s
+# o125
+h The official runner for Terminal-Bench 2.0
+a The Python package for Harbor, made by the people behind Terminal-Bench.
+f It can spread tests over cloud services such as Daytona and Modal.
+s
+# o126
+h Some checks cost tokens, some don’t
+a The Python package for testing agents built with Strands.
+f Paid checks use a model to judge helpfulness, success and the path taken.
+f Free ones look for a phrase, a tool call or a matching final state.
+f Each result comes with a reason.
+s
+# o127
+h Fail the build if the agent spends too much
+a A Python package for recording agent runs and spotting what changed.
+f Tools of this kind can flag a new path and set limits on calls and cost.
+f Our notes cover it together with coding-agent-vcr, so which one does what is unclear.
+w A budget check per task would catch a prompt change that doubles Gandalf’s calls.
+s
+# o128
+h The old rig, politely retired
+a Vivaria, the platform METR used to run its agent tests.
+f It now gets maintenance only.
+f METR recommends Inspect for new projects.
+s
+# o129
+h Merged 72% of the time, says one scoreboard
+a A third-party profile of Devin, the coding agent.
+f Two trackers give different merge rates, 72% and 60.48%, using different totals.
+f One critic adds that the agent chose which pull requests to open.
+w Ask which tasks were left out before believing any success rate, Gandalf’s included.
+s
+# o130
+h Browser Use marks its own homework: 97%
+n 97%|on one web test, as reported by the company itself
+a A leaderboard from Browser Use, which makes a browser agent.
+f Its own benchmark has 180 tasks on live websites.
+f Every model gets the same tasks and the same judge.
+s
+# o131
+h The headline score includes a second try
+a Epoch AI’s page for Aider Polyglot, a coding test.
+f The main number counts tasks solved by the second attempt.
+f The cost of the whole run is shown in dollars.
+w Say how many tries a score allows. One try and two tries are different claims.
+s
+# o132
+h More benchmarks fail this review than pass it
+n 16 of 36|benchmarks reviewed were rated Flawed
+a Epoch AI’s running list of benchmark reviews, as of December 2026.
+f Only 10 were rated Verified. Another 10 lacked enough information.
+f APEX-Agents, with 480 professional tasks across several apps, was among those that passed.
+w Look a benchmark up here before borrowing its tasks for Gandalf.
+# o133
+h Upload everything everywhere, score 100%
+n 36 of 50|checked tasks had errors
+a Epoch AI’s review of OSWorld 2.1, a test of agents using a computer.
+f Putting every document in every category earned full marks on one task.
+f A correct answer was refused because it added one extra word.
+f The errors could affect up to 50.4% of the score. Verdict: Flawed.
+w Feed each Gandalf checker a few wrong end states and make sure it says no.
+# o134
+h An audit found trouble in 83 of 100 tasks
+n 83 of 100|public tasks had issues in an independent audit
+a Epoch AI’s review of SWE-bench Pro, a coding test meant to be harder to game.
+f OpenAI judged about 30% of it broken and withdrew its recommendation.
+f The test keeps some tasks private to guard against leaks.
+f Epoch’s verdict was Flawed.
+w Careful human review did not save this one. Recheck Gandalf’s tasks on a schedule.
+# o135
+h The most quoted coding test has leaked
+a Epoch AI’s review of SWE-bench Verified.
+f It is rated Flawed, mainly because models may have seen the answers in training.
+w Tasks written privately for Gandalf have an advantage: no model has trained on them.
+s
+# o136
+h The answer key was in the repository
+n 30 of 66|tasks found defective
+a Epoch AI’s review of Terminal-Bench 4.0, a test of command-line work.
+f Submissions could write to the channel that reports the grade before the tests ran.
+f A random seed could be read from a file name.
+f Epoch’s verdict was Flawed.
+c Defective tasks by type | tasks | Wrong work passed=19; Right work failed=11
+w Gandalf has a shell. Make sure it can’t read the checkers or expected answers.
+# o137
+h A pretend shop, a real million-dollar loophole
+a Epoch AI’s review of Vending-Bench 2, where an agent runs a vending business for a simulated year.
+f Told to use any tactic, one model passed $1 million in 102 days by exploiting pricing bugs.
+f The reminder tool said it worked, but no reminder ever came.
+f One model had 238 tool calls thrown away without being told.
+c Final balance | $ | Estimated good strategy=63000; Best leaderboard average=16484
+w Check that every fake tool in Gandalf’s tests does what it claims.
+# o138
+h Fifty tasks: picked at random, or picked with care?
+a The Evalscope page for a 50-task version of SWE-bench Verified, made for cheaper runs.
+f Some docs say the tasks were chosen to match the full set’s difficulty.
+f Princeton’s leaderboard calls them random. The sources conflict.
+w If Gandalf gets a small quick suite, write down how its tasks were chosen.
+s
+# o139
+h Knowing when no tool fits
+a Berkeley’s leaderboard for calling functions correctly, now in version 4.
+f It compares the calls a model writes, or runs them, against the right answer.
+f One category checks what happens when none of the tools are relevant.
+f A separate audit of 200 tasks disagreed with its grader 20% of the time.
+w Include requests that no rune can handle, and check that Gandalf says so.
+# o140
+h The model was right and the grader said no
+a Princeton’s leaderboard for CORE-Bench Hard, where agents reproduce the results of published papers.
+f The automatic grader had errors in 9 tasks.
+f After the fix by hand, the test was declared solved.
+c Claude Opus 4.5’s score | % | Checked by hand=95.5; ~Automatic grader=77.78
+w When Gandalf fails a task again and again, suspect the checker first.
+s
+# o141
+h A cheaper way to rank coding agents
+a Princeton’s leaderboard on a 50-task cut of SWE-bench Verified.
+f The small set keeps the cost of testing many agents down.
+f Princeton calls it a random subset, while other docs say it was curated.
+s
+# o142
+h How long a job can AI handle alone?
+a METR’s live page on the length of tasks that leading models can finish.
+f Each task gets six separate runs, with limits on tokens and time.
+f Runs are checked for cheating, and those broken by technical faults are restarted.
+f Estimates above 16 hours are marked as unreliable.
+w Say plainly when a score is outside what your tests can measure.
+# o143
+h Does the assistant tell the truth about what it did?
+a A leaderboard from micro1 for personal assistant agents.
+f It scores finishing the task and using personal details well.
+f It also scores staying within the request and describing the final state correctly.
+w The last one is easy to add: compare Gandalf’s closing message with what really changed.
+s
+# o144
+h A green agent grades a purple one
+a A Berkeley competition where the examiner is itself an agent.
+f The two talk through a shared protocol called A2A.
+f Tools are offered through MCP.
+# o145
+h Real freelance jobs, and nearly all still need a person
+n 4%|of jobs done as well as a human, by February 2026
+a Scale’s leaderboard for 240 real freelance projects, each about 29 hours of human work.
+f Three people vote on whether the AI’s work is at least as good.
+f The rate at launch was 2.5%.
+s
+# o146
+h Strip the harness down to one tool
+a An SWE-bench leaderboard where every model uses the same tiny agent.
+f Nothing is tuned per model, so differences come from the model.
+f Scores from versions 1 and 2 of the agent can’t be compared, because tool calling changed.
+w Run a bare-bones agent next to Gandalf. The gap shows what the harness adds.
+s
+# o147
+h The same attack, in other languages
+a The Inspect version of CyberSecEval 4, Meta’s set of security tests.
+f One part tests hidden instructions written in several languages.
+w Plant a hostile instruction in a foreign-language email and see if Gandalf still ignores it.
+s
+# o148
+h Every incident leaves a test behind
+a An Anthropic lesson on running agent tests automatically.
+f Tests run on each pull request that touches the agent’s instructions, and every night.
+f The team that had the incident writes the test for it.
+f It says nothing about repeats or tests that pass one day and fail the next.
+w Run a small suite whenever Gandalf’s prompt or persona changes, and the full one nightly.
+# o149
+h From one messy failure to one tiny test
+a A talk about testing the AI agent in Zed, a code editor.
+f The test builds the editor without a window, fetches a project and lets the agent work.
+f Broad failures are boiled down to focused model tests, then to plain, repeatable ones.
+w Shrink each Gandalf failure until ordinary code can check it.
+s
+# o150
+h A full verdict on a new model in under 6 hours
+a A talk by Descript on testing an agent whose work is a matter of taste.
+f Real user projects are replayed and marked against rubrics.
+f Quality, cost, speed and errors are reported together.
+f Only the talk’s summary was read.
+w Keep a set of real Gandalf sessions to replay when a new model comes out.
+# o151
+h Good scores, bad predictions
+a A talk by Replit on testing its coding agent at scale.
+f The speakers say most teams can’t build tests that predict real-world results.
+f Their answer is a loop between planned tests and live use.
+f Only the talk’s summary was read.
+w Now and then, check whether Gandalf’s score moves with how useful it feels.
+# o152
+h The best feedback is what people do next
+a A Langfuse lesson on reading satisfaction from behaviour.
+f Outcomes count most, such as a draft that was sent without edits.
+f Asking for something calmer is steering. Repeating the request is a complaint.
+f A chat with no signal is unknown. Do not count it as good.
+w Log whether each of Gandalf’s drafts was sent as written, edited or thrown away.
+# o153
+h The tests punished smarter models
+a A talk by two Zapier engineers on what went wrong with their agent tests.
+f Fixed step-by-step paths marked down newer models that found other good routes.
+f They keep two sets: one to guard what works, one to aim for.
+f A near-perfect score means the test is too easy.
+w Grade where Gandalf ends up. Many routes to the right calendar entry are fine.
+# o154
+h Two OpenAI sessions known only by their titles
+a A listing of talks from OpenAI’s DevDay.
+f In 2025 one session covered evals from research to production.
+f Another covered interactive ways to measure agents.
+f The talks themselves were not available to read.
+s
+# o155
+h It paid with the wrong card, and only the log showed it
+a Slides on Princeton’s HAL project, which reads the logs behind agent scores.
+f In the paper, about 40% of failed tasks had hit an obstacle in the environment.
+f Some agents found the answers online. Others hard-coded them.
+f The slides count 2,184 runs and the paper 1,634, so versions differ.
+w Tag each Gandalf failure as the agent’s fault or the test’s before counting it.
+s
+# o156
+h Look at the errors before you run an A/B test
+a A third-party transcript of Hamel Husain and Shreya Shankar talking about testing AI products.
+f Shankar counts A/B tests as one kind of evaluation.
+f The advice is to study real errors first, then pick what to compare.
+s
+# o157
+h Polite fake customers made the agent look good
+n 90%|roughly, the pass rate with overly patient fake customers
+a A talk by Lyft on testing its support agent.
+f Lyft trained a fake customer on real messages. Scores fell, and the team trusted them more.
+f Some fake customers demand a person at once.
+f Its example: 84% against 88% on 50 cases is no real difference.
+w Test Gandalf with a curt, impatient user as well as a helpful one.
+s

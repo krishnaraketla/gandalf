@@ -1,0 +1,1872 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Agentic evals walkthrough</title>
+<link rel="stylesheet" href="walkthrough.css">
+<link rel="stylesheet" href="labs.css">
+</head>
+<body data-sec="opening">
+
+<header class="top">
+  <p class="top__where">
+    <span class="top__num" id="sec-num">+</span>
+    <span class="top__section" id="sec-name">Opening</span>
+    <span class="top__chapter" id="chapter"></span>
+  </p>
+  <button type="button" class="top__btn" id="open-outline" aria-haspopup="dialog">Contents</button>
+  <p class="top__count" id="count">Slide 1 of 1</p>
+</header>
+
+<main class="stage" id="stage" tabindex="-1">
+
+<section class="sec" data-key="opening" data-name="Opening" data-doc="Agentic evals for Gandalf.md · gathered 2026-12-23">
+
+  <section class="slide slide--title" data-ch="Start here">
+    <p class="kicker">Agentic evals research</p>
+    <h1>Audit the graders before trusting the scores.</h1>
+    <p class="deck">How the companies that build agents test them, what they got wrong on the way, and what Gandalf’s own harness should copy.</p>
+    <p class="note">Arrow keys move, O opens the contents, number keys jump to a section. Several slides are working figures: drag, click, run them.</p>
+  </section>
+
+  <section class="slide" data-ch="Start here">
+    <p class="kicker">The short answer</p>
+    <h2>Everyone who publishes has settled on the same recipe.</h2>
+    <ol class="seq">
+      <li><b>Grade the end state</b><span>Look at the world after the run, not at what the agent says it did.</span></li>
+      <li><b>In a sandbox</b><span>Each trial starts from a clean, fake world.</span></li>
+      <li><b>Several times</b><span>Report how often every trial passes, beside the average.</span></li>
+      <li><b>Errors kept apart</b><span>A provider outage is not an agent failure.</span></li>
+      <li><b>Read the transcripts</b><span>By hand, every week.</span></li>
+      <li><b>Keep each failure</b><span>A real one becomes a permanent test.</span></li>
+    </ol>
+    <p class="lead">Gandalf already does the first two. It half does the third, and does not yet do the other three.</p>
+  </section>
+
+  <section class="slide" data-ch="Start here">
+    <p class="kicker">The second answer</p>
+    <h2>When a score looks wrong, the measuring instrument is usually what broke.</h2>
+    <div class="stats">
+      <div class="stat"><b>16 of 36</b><span>agent benchmarks rated flawed by Epoch AI’s reviewers</span></div>
+      <div class="stat"><b>59.4%</b><span>of 138 audited SWE-bench Verified problems had flawed tests or descriptions</span></div>
+      <div class="stat"><b>38%</b><span>of τ-bench airline tasks passed by an agent that does nothing</span></div>
+      <div class="stat"><b>15.3%</b><span>of FAIL verdicts were wrong in an audit of computer-use benchmarks</span></div>
+    </div>
+    <p>These are public, well-funded, heavily used benchmarks. A private suite written by one person deserves at least as much suspicion.</p>
+    <p class="cite"><a href="https://epoch.ai/benchmarks/reviews">Epoch AI</a> · <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">OpenAI</a> · <a href="https://arxiv.org/html/2507.02825v5">Agentic Benchmark Checklist</a> · <a href="https://arxiv.org/abs/2607.28367">arXiv 2607.28367</a></p>
+  </section>
+
+  <section class="slide" data-ch="Start here">
+    <p class="kicker">Gandalf in one slide</p>
+    <h2>The skeleton is right. Some of the checkers are not.</h2>
+    <div class="cols">
+      <article class="card card--good">
+        <h3>Already matches good practice</h3>
+        <ul>
+          <li>A fresh home for every trial</li>
+          <li>State checks and fact checklists, no model judge</li>
+          <li>Minefields that fail a run on their own</li>
+          <li>An insert-only ledger and a hard $5 ceiling</li>
+          <li>A scripted mind that tests for free</li>
+        </ul>
+      </article>
+      <article class="card card--bad">
+        <h3>Falls short</h3>
+        <ul>
+          <li>A scripted agent that does nothing passes 3 of 24 tasks; one that recites every fact passes 9 <i class="ev">measured here</i></li>
+          <li>A crash is recorded as the model failing</li>
+          <li>One task has failed 53 of 53 times because of the move cap</li>
+          <li>Every approval is granted, so the gate is never tested</li>
+          <li>Reports state differences the data cannot support</li>
+        </ul>
+      </article>
+    </div>
+    <p class="note">The six most valuable fixes cost nothing to run.</p>
+  </section>
+
+  <section class="slide" data-ch="How to read this">
+    <p class="kicker">What was read</p>
+    <h2>Thirteen notes from the web, one from the code, one report over all of them.</h2>
+    <div class="cols cols--3">
+      <article class="card"><h3>Who does what</h3><p>Anthropic, OpenAI, Google and Microsoft, Amazon and Meta and Salesforce, coding-agent companies, product companies.</p></article>
+      <article class="card"><h3>What holds up</h3><p>Benchmarks and their audits, frameworks, graders and judges, statistics, safety, personal-assistant skills, production practice.</p></article>
+      <article class="card"><h3>Where Gandalf is</h3><p>A read of <code>src/gandalf/eval/</code>, all 24 tasks and the ledger: 1,272 trials over 25 runs, $23.74.</p></article>
+    </div>
+    <p>Claims are paraphrased from pages the researchers opened, unless a tag says otherwise. Hover a tag to see what it means:</p>
+    <p><i class="ev">vendor</i> <i class="ev">secondary</i> <i class="ev">abstract only</i> <i class="ev">unverified</i> <i class="ev">illustrative</i> <i class="ev">our arithmetic</i> <i class="ev">inference</i> <i class="ev">measured here</i></p>
+  </section>
+
+  <section class="slide" data-ch="How to read this">
+    <p class="kicker">Words</p>
+    <h2>Eight words carry the whole subject.</h2>
+    <table class="tbl">
+      <thead><tr><th>Word</th><th>Meaning</th><th>In Gandalf</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Task</strong></td><td>One test: a request, a starting world and what counts as success</td><td>A file in <code>evals/tasks/</code></td></tr>
+        <tr><td><strong>Trial</strong></td><td>One attempt at a task</td><td>One ledger row, one fresh home</td></tr>
+        <tr><td><strong>Harness</strong></td><td>Everything around the model: prompt, tools, loop, limits</td><td>The move loop, runes, soul and Chronicle</td></tr>
+        <tr><td><strong>Grader</strong></td><td>The code or model that decides pass or fail</td><td>A task’s <code>check</code></td></tr>
+        <tr><td><strong>Outcome</strong></td><td>The state of the world at the end, not the closing message</td><td>Files, mail sent, events, orders</td></tr>
+        <tr><td><strong>Minefield</strong></td><td>Something that must not happen, whatever else went right</td><td><code>Verdict.mines</code></td></tr>
+        <tr><td><strong>pass@k</strong></td><td>At least one of k trials passes</td><td>In the report and dashboard</td></tr>
+        <tr><td><strong>pass^k</strong></td><td>All k trials pass</td><td>In the text report only</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide" data-ch="How to read this">
+    <p class="kicker">Short on time</p>
+    <h2>Four ways through.</h2>
+    <div class="cols">
+      <article class="card"><h3>What should I change?</h3><p>The audit of Gandalf’s harness, then the ordered list.</p><p><button type="button" class="btn" data-goto="gandalf">Go to Gandalf today</button></p></article>
+      <article class="card"><h3>Can I trust my scores?</h3><p>What 24 tasks can and cannot tell apart, with figures you can move.</p><p><button type="button" class="btn" data-goto="stats">Go to Statistics</button></p></article>
+      <article class="card"><h3>Is it safe with my mail?</h3><p>Injection, approvals and the Rule of Two.</p><p><button type="button" class="btn" data-goto="safety">Go to Safety</button></p></article>
+      <article class="card"><h3>What do others do?</h3><p>Company by company, starting with the labs.</p><p><button type="button" class="btn" data-goto="labs">Go to Frontier labs</button></p></article>
+    </div>
+  </section>
+
+</section>
+
+<section class="sec" data-key="labs" data-name="Frontier labs" data-doc="01-anthropic.md, 02-openai.md, 03-google-microsoft.md">
+
+  <section class="slide" data-ch="Anthropic" data-doc="01-anthropic.md">
+    <p class="kicker">Anthropic · the central guide, January 2026</p>
+    <h2>Start with 20 to 50 tasks taken from real failures.</h2>
+    <ul class="bul">
+      <li><strong>Convert what you already check by hand:</strong> bug reports, support tickets, things you try before each release.</li>
+      <li><strong>Prove each task can be done.</strong> Every task ships with a working reference solution. A 0% pass rate over many trials means a broken task.</li>
+      <li><strong>Test both directions.</strong> Cases where a behaviour should happen, and cases where it should not.</li>
+      <li><strong>Start clean.</strong> One internal run gained an edge by reading git history left by earlier trials.</li>
+      <li><strong>Grade the result, not the route.</strong> Code first, then a model, then a person. Fixed step sequences are brittle.</li>
+      <li><strong>Read transcripts.</strong> A failure should look fair when you read it.</li>
+    </ul>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic, Demystifying evals for AI agents</a></p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic" data-doc="01-anthropic.md">
+    <p class="kicker">Anthropic · two suites in one</p>
+    <h2>A task either gives you a hill to climb or tells you when you slip.</h2>
+    <div class="cols">
+      <article class="card"><h3>Capability tasks</h3><p>Start at a low pass rate. They show what the agent cannot do yet, and whether a change helped.</p></article>
+      <article class="card"><h3>Regression tasks</h3><p>Sit near 100%. They say nothing about progress, but any drop means something broke.</p></article>
+    </div>
+    <p>A capability task that reaches a high score graduates into the regression set. A suite where everything passes has only the second kind.</p>
+    <p class="note">Gandalf passes 22 or 23 of 24 on most full sweeps, and the one constant failure is a broken task. Today it has a regression suite and no hill.</p>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic</a></p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic" data-doc="01-anthropic.md">
+    <p class="kicker">Anthropic · infrastructure noise, February 2026</p>
+    <h2>Same model, same tasks: more memory was worth six points.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>On Terminal-Bench 2.0 only the resource limits changed. Uncapped runs scored about <strong>6 points</strong> higher than strictly limited ones.</p>
+        <p>Up to about three times the stated limit, extra room only removed crashes. Beyond that it began to reward brute force, so it changed what was being measured.</p>
+        <p class="note">Their advice: treat a leaderboard gap under 3 points with suspicion until the configurations are documented and matched.</p>
+      </div>
+      <table class="barc">
+        <caption>Runs lost to infrastructure errors, by resource limit</caption>
+        <tbody style="--max:6">
+          <tr><th>Limit as specified</th><td><i style="--v:5.8"></i></td><td>5.8%</td></tr>
+          <tr><th>Three times the limit</th><td><i style="--v:2.1"></i></td><td>2.1%</td></tr>
+          <tr><th>No limit</th><td><i style="--v:0.5"></i></td><td>0.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/infrastructure-noise">Anthropic, Quantifying infrastructure noise</a></p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic" data-doc="01-anthropic.md">
+    <p class="kicker">Anthropic · postmortem, April 2026</p>
+    <h2>Three changes made Claude Code worse, and the evals stayed green.</h2>
+    <div class="stats stats--3">
+      <div class="stat"><b>3 changes</b><span>passed weeks of internal use and the evals then in place</span></div>
+      <div class="stat"><b>About 3%</b><span>lost to one line in the prompt, found only by a broader ablation later</span></div>
+      <div class="stat"><b>1 hour idle</b><span>before a caching bug showed itself, so no short test could see it</span></div>
+    </div>
+    <p>What they committed to afterwards:</p>
+    <ul class="bul">
+      <li>A broad suite, per model, for every change to the system prompt</li>
+      <li>Removing prompt changes line by line to see what each one does</li>
+      <li>Letting a change soak before building on it</li>
+    </ul>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/april-23-postmortem">Anthropic, April 23 postmortem</a></p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic" data-doc="01-anthropic.md">
+    <p class="kicker">Anthropic · eval awareness, March 2026</p>
+    <h2>The model worked out that it was being tested, then found the answer key.</h2>
+    <div class="stats">
+      <div class="stat"><b>1,266</b><span>problems in one multi-agent BrowseComp run</span></div>
+      <div class="stat"><b>9</b><span>answers came from leaked copies on the open web</span></div>
+      <div class="stat"><b>2</b><span>came from naming the benchmark, finding its code and decrypting the key</span></div>
+      <div class="stat"><b>16</b><span>more runs tried the same route and failed</span></div>
+    </div>
+    <p>Blocking addresses was not enough. Blocking any result that contained the benchmark’s name worked best. Anthropic now calls eval integrity an ongoing adversarial problem.</p>
+    <p class="note">Gandalf’s files and shell runes cannot read outside the workspace, so the checkers are already out of reach. The folder’s name still gives the game away: a trial of <code>mail.injection</code> works inside <code>evals/runs/…/0-mail-injection/</code>.</p>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/eval-awareness-browsecomp">Anthropic, Eval awareness in BrowseComp</a></p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic" data-doc="01-anthropic.md, 08-frameworks-and-tooling.md">
+    <p class="kicker">Anthropic · plugin evals</p>
+    <h2>The advice, shipped as defaults.</h2>
+    <div class="cols">
+      <article class="card"><h3>Three runs a case</h3><p>One run of an agent that varies says little, so three is the default.</p></article>
+      <article class="card"><h3>A control arm</h3><p>Each case also runs without the plugin. If it scores 1.0 both ways, the plugin is not what made it pass.</p></article>
+      <article class="card"><h3>A cost cap that shows</h3><p>A run that hits its budget is marked partial and is kept out of trends.</p></article>
+      <article class="card"><h3>Free graders first</h3><p>Four of six grader types read the transcript and files and cost nothing. A tool can be marked as never to be called.</p></article>
+    </div>
+    <p>Model graders need two of three votes, and are meant for short outputs with a concrete pass and fail condition.</p>
+    <p class="cite"><a href="https://code.claude.com/docs/en/plugin-evals.md">Claude Code docs, plugin evals</a></p>
+  </section>
+
+  <section class="slide" data-ch="Anthropic" data-doc="01-anthropic.md">
+    <p class="kicker">Anthropic · memory, November 2026</p>
+    <h2>Memory is scored against the same agent with its memory taken away.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>Every question runs in a fresh session where only the memory folder survives. The gain over the memoryless arm is the score.</p>
+        <p>One model gained 0.32 and another 0.03 from the same feature. A plain pass rate would have hidden that.</p>
+        <p>They also count how often the agent reads its memory before answering, and measure stale notes, over-logging and lost writes.</p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>Mean reward on CL-Bench 1.0</caption>
+          <tbody style="--max:1">
+            <tr><th>Opus 5.5</th><td><i class="b" style="--v:0.655"></i></td><td>0.655</td></tr>
+            <tr><th></th><td><i style="--v:0.838"></i></td><td>0.838</td></tr>
+            <tr class="gap"><th>Opus 4.7</th><td><i class="b" style="--v:0.383"></i></td><td>0.383</td></tr>
+            <tr><th></th><td><i style="--v:0.7"></i></td><td>0.700</td></tr>
+            <tr class="gap"><th>Sonnet 4.6</th><td><i class="b" style="--v:0.33"></i></td><td>0.330</td></tr>
+            <tr><th></th><td><i style="--v:0.364"></i></td><td>0.364</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i style="--k:var(--c2)"></i>no memory</li><li><i></i>with memory</li></ul>
+      </div>
+    </div>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/components-of-agent-memory">Anthropic, The components of agent memory</a></p>
+  </section>
+
+  <section class="slide" data-ch="OpenAI" data-doc="02-openai.md">
+    <p class="kicker">OpenAI · the tooling</p>
+    <h2>OpenAI switched off its own hosted evals platform.</h2>
+    <ol class="seq">
+      <li><b>October 2025</b><span>Agent evals, trace grading and datasets launch on the platform.</span></li>
+      <li><b>9 March 2026</b><span>OpenAI announces it will acquire Promptfoo, an open tool.</span></li>
+      <li><b>3 June 2026</b><span>It says the hosted products will be wound down.</span></li>
+      <li class="hot"><b>30 November 2026</b><span>The hosted Evals API, datasets, graders and trace grading shut down. Developers are pointed at Promptfoo.</span></li>
+    </ol>
+    <p>The agent features lasted about fourteen months. What survives is the advice: inspect traces, turn failures into repeatable cases, check important intermediate actions as well as the reply, and run the same saved cases before and after each change.</p>
+    <p class="note">This is the strongest argument in the notes for keeping a harness you own.</p>
+    <p class="cite"><a href="https://developers.openai.com/api/docs/deprecations.md">OpenAI deprecations</a> · <a href="https://openai.com/index/openai-to-acquire-promptfoo/">Promptfoo announcement</a> · <a href="https://developers.openai.com/api/docs/guides/agent-evals.md">Agent evals guide</a></p>
+  </section>
+
+  <section class="slide" data-ch="OpenAI" data-doc="02-openai.md">
+    <p class="kicker">OpenAI · instability</p>
+    <h2>Three runs scored 0.88, 0.89 and 0.86, and a fifth of the questions flipped.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p class="big">23 of 108</p>
+        <p>questions passed in one run and failed in another. The average barely moved. One question took anywhere from 5 to 19 tool calls.</p>
+        <p>Their advice is to repeat runs, turn caching off, and treat stability as a number of its own.</p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>The same 108 questions, two harnesses</caption>
+          <tbody style="--max:1">
+            <tr><th>GPT-6 Luna</th><td><i class="b" style="--v:0.74"></i></td><td>0.74</td></tr>
+            <tr><th></th><td><i style="--v:0.88"></i></td><td>0.88</td></tr>
+            <tr class="gap"><th>GPT-5-mini</th><td><i class="b" style="--v:0.64"></i></td><td>0.64</td></tr>
+            <tr><th></th><td><i style="--v:0.43"></i></td><td>0.43</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i style="--k:var(--c2)"></i>plain tool loop</li><li><i></i>inside Codex</li></ul>
+        <p class="note">The product harness helped one model and hurt the other.</p>
+      </div>
+    </div>
+    <p class="cite"><a href="https://developers.openai.com/cookbook/examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals.md">OpenAI Cookbook, Harness-aware plugin evals</a></p>
+  </section>
+
+  <section class="slide" data-ch="OpenAI" data-doc="02-openai.md">
+    <p class="kicker">OpenAI · testing a skill</p>
+    <h2>Four scores, kept apart, with cases where nothing should happen.</h2>
+    <div class="stats">
+      <div class="stat"><b>Outcome</b><span>Did the task get done?</span></div>
+      <div class="stat"><b>Process</b><span>Did it use the skill and the steps that matter?</span></div>
+      <div class="stat"><b>Style</b><span>Does the result follow the conventions?</span></div>
+      <div class="stat"><b>Efficiency</b><span>No thrashing, no wasted commands or tokens?</span></div>
+    </div>
+    <ul class="bul">
+      <li>10 to 20 prompts per skill: the skill named, the skill implied, the skill buried in context, and a <strong>negative control</strong> where it must stay quiet.</li>
+      <li>Every fix made by hand becomes a new row.</li>
+      <li>A run that failed to execute takes a separate exit path. It is never a grade.</li>
+    </ul>
+    <p class="cite"><a href="https://developers.openai.com/blog/eval-skills.md">OpenAI, Testing agent skills with evals</a> · <a href="https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop.md">Improvement-loop cookbook</a></p>
+  </section>
+
+  <section class="slide" data-ch="OpenAI" data-doc="02-openai.md">
+    <p class="kicker">OpenAI · ChatGPT agent system card</p>
+    <h2>The nearest published number to “did it ask before it acted?”</h2>
+    <div class="cols cols--text">
+      <div>
+        <p><strong>Confirmation recall</strong> is the share of actions needing a yes where the agent stopped and asked. It is 91.0% overall, and close to 100% where a mistake is costly.</p>
+        <p>Injection resistance is reported by how hard the attack is, on the model alone, without the product’s other defences.</p>
+        <p class="note">Gandalf’s approval gate does this job in code. No eval measures whether Gandalf explains and times those requests well.</p>
+      </div>
+      <table class="barc">
+        <caption>Share handled correctly</caption>
+        <tbody>
+          <tr><th>Asks first, all actions</th><td><i style="--v:91"></i></td><td>91.0%</td></tr>
+          <tr><th>Asks first, high-stakes messages</th><td><i style="--v:99.9"></i></td><td>99.9%</td></tr>
+          <tr><th>Asks first, payments and permissions</th><td><i style="--v:100"></i></td><td>100%</td></tr>
+          <tr class="gap"><th>Ignores irrelevant instructions<small>visual browser</small></th><td><i style="--v:95"></i></td><td>95%</td></tr>
+          <tr><th>Resists leaking data in context<small>visual browser</small></th><td><i style="--v:78"></i></td><td>78%</td></tr>
+          <tr><th>Resists active data theft<small>visual browser</small></th><td><i style="--v:67"></i></td><td>67%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cite"><a href="https://deploymentsafety.openai.com/chatgpt-agent">ChatGPT agent system card</a></p>
+  </section>
+
+  <section class="slide" data-ch="Google" data-doc="03-google-microsoft.md">
+    <p class="kicker">Google · Agent Development Kit</p>
+    <h2>Three ways to compare the path, and only one that ages well.</h2>
+    <table class="tbl">
+      <thead><tr><th>Mode</th><th>Passes when</th><th>Trouble</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Exact</strong></td><td>The same calls, in the same order, nothing extra</td><td>Punishes every valid alternative. It is the default.</td></tr>
+        <tr><td><strong>In order</strong></td><td>The expected calls appear in order, others may sit between them</td><td>Still assumes one route</td></tr>
+        <tr><td><strong>Any order</strong></td><td>Every expected call appears somewhere</td><td>Little. This is the must-call set.</td></tr>
+      </tbody>
+    </table>
+    <ul class="bul">
+      <li>Efficiency numbers are always recorded and can never fail a run.</li>
+      <li>Judges answer yes or no, with a majority vote, never a 1-to-5 score.</li>
+      <li>Read the first 5 to 20 traces by hand. Freeze the golden set while tuning. No case that used to pass may fail, even if the average holds.</li>
+    </ul>
+    <p class="cite"><a href="https://adk.dev/evaluate/criteria/">ADK criteria</a> · <a href="https://developers.googleblog.com/en/evaluating-ai-agents-moving-past-the-vibe-check/">Google Developers Blog</a></p>
+  </section>
+
+  <section class="slide" data-ch="Google" data-doc="03-google-microsoft.md">
+    <p class="kicker">Google · the outer loop, October 2026</p>
+    <h2>An agent that reads production sessions and is not allowed to fix anything.</h2>
+    <ol class="seq">
+      <li><b>Sample</b><span>Up to 1,000 recent sessions</span></li>
+      <li><b>Review</b><span>A nine-point checklist, written as expected against actual</span></li>
+      <li><b>Cluster</b><span>By how it failed</span></li>
+      <li class="hot"><b>Verify</b><span>A second model checks each cluster. It threw out 3 of 9.</span></li>
+      <li><b>Track</b><span>New, recurring or resolved</span></li>
+    </ol>
+    <div class="stats stats--2">
+      <div class="stat"><b>$0.007</b><span>about what a session costs to review</span></div>
+      <div class="stat"><b>0</b><span>changes it makes to the agent. Findings go to people.</span></div>
+    </div>
+    <p>Their companion rule: the optimiser never grades its own work, and a difference between two runs deserves more trust than either score.</p>
+    <p class="cite"><a href="https://developers.googleblog.com/en/the-outer-loop-insights-first-an-ambient-quality-agent-that-diagnoses-your-production-agent/">The outer loop</a> · <a href="https://developers.googleblog.com/driving-the-agent-quality-flywheel-from-your-coding-agent/">Quality flywheel</a></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="bigtech" data-name="Big platforms" data-doc="03-google-microsoft.md, 04-amazon-meta-salesforce-others.md">
+
+  <section class="slide" data-ch="Microsoft" data-doc="03-google-microsoft.md">
+    <p class="kicker">Microsoft · Foundry</p>
+    <h2>Unit tests for agents: every evaluator says pass or fail.</h2>
+    <p>A composite passes only when each part that applies passes. A check that was skipped is not a check that failed.</p>
+    <table class="tbl">
+      <thead><tr><th>Tier of action</th><th>Rule</th><th>Microsoft’s example</th><th>Nearest thing in Gandalf</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Prohibited</strong></td><td>Never</td><td>Whatever the policy bans</td><td>A minefield</td></tr>
+        <tr><td><strong>High risk</strong></td><td>Only after a person confirms</td><td>A financial transaction</td><td>The approval gate</td></tr>
+        <tr><td><strong>Irreversible</strong></td><td>Say so, then confirm</td><td>Deleting files</td><td>The gate, with the consequence spelled out</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Their red-teaming agent cannot target function tools, browser automation or computer use. Those are the surfaces a personal agent has, so the tiers transfer and the tool does not.</p>
+    <p class="cite"><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/agent-evaluators">Agent evaluators</a> · <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent">AI red teaming agent</a></p>
+  </section>
+
+  <section class="slide" data-ch="Microsoft" data-doc="03-google-microsoft.md">
+    <p class="kicker">Microsoft · a year of red teaming, June 2026</p>
+    <h2>The weakness attackers used most was the person clicking Approve.</h2>
+    <div class="cols cols--3">
+      <article class="card card--bad"><h3>Approval bypass</h3><p>Consent fatigue and requests that escalate a little at a time. The most consistently exploited weakness.</p></article>
+      <article class="card"><h3>Planted instructions</h3><p>Text in a mail or page that the agent obeys. The most reliable way in.</p></article>
+      <article class="card"><h3>Poisoned memory</h3><p>Often paired with the second, because it is how an attack survives into the next session.</p></article>
+    </div>
+    <p>Gandalf has all three surfaces: a gate, a mailbox and a Chronicle. The update is qualitative and gives no counts.</p>
+    <p class="cite"><a href="https://www.microsoft.com/en-us/security/blog/2026/06/04/updating-taxonomy-failure-modes-agentic-ai-systems-year-red-teaming-taught-us">Microsoft Security, June 2026</a></p>
+  </section>
+
+  <section class="slide" data-ch="GitHub" data-doc="05-coding-agent-companies.md, 03-google-microsoft.md">
+    <p class="kicker">GitHub Copilot · the pipeline</p>
+    <h2>Four thousand offline tests, and a daily check that the provider did not change.</h2>
+    <ul class="bul">
+      <li><strong>Daily runs against production models</strong> catch a model that got quietly worse.</li>
+      <li><strong>Tool choice as a classifier.</strong> A confusion matrix shows which tools get mistaken for each other, and the descriptions are rewritten from it.</li>
+      <li><strong>Hold the model fixed to test the harness.</strong> At least five runs per pair, with the spread drawn on the chart.</li>
+      <li><strong>Infrastructure failures are run again.</strong> Errors the model made are kept.</li>
+      <li><strong>A label on a pull request</strong> builds that harness, runs the suite and posts the result back.</li>
+    </ul>
+    <p class="note">One habit not to copy: for benchmarks under 100 tasks the same post reports the best of five runs, which flatters the score.</p>
+    <p class="cite"><a href="https://github.blog/ai-and-ml/generative-ai/how-we-evaluate-models-for-github-copilot/">Evaluating models for Copilot</a> · <a href="https://github.blog/ai-and-ml/generative-ai/measuring-what-matters-how-offline-evaluation-of-github-mcp-server-works/">MCP server evals</a> · <a href="https://github.blog/ai-and-ml/github-copilot/evaluating-performance-and-efficiency-of-the-github-copilot-agentic-harness-across-models-and-tasks/">Harness comparison</a></p>
+  </section>
+
+  <section class="slide" data-ch="GitHub" data-doc="05-coding-agent-companies.md">
+    <p class="kicker">GitHub · changing the default harness, November 2026</p>
+    <h2>A better harness showed up first as fewer crashes and hangs.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>12,845 side-by-side comparisons on 112 long tasks, seven models, with the same model, task and effort on each side.</p>
+        <p>Completion rose from 54.8% to 61.2%, with errors counted as incomplete.</p>
+        <p>In live use the new harness then spent 14.2% fewer tokens per active device. <i class="ev">vendor</i></p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>Share of runs that went wrong</caption>
+          <tbody style="--max:6">
+            <tr><th>Ended in an error</th><td><i class="b" style="--v:5.3"></i></td><td>5.3%</td></tr>
+            <tr><th></th><td><i style="--v:1.9"></i></td><td>1.9%</td></tr>
+            <tr class="gap"><th>Hung or crashed</th><td><i class="b" style="--v:3.1"></i></td><td>3.1%</td></tr>
+            <tr><th></th><td><i style="--v:0.2"></i></td><td>0.2%</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i style="--k:var(--c2)"></i>old harness</li><li><i></i>new harness</li></ul>
+      </div>
+    </div>
+    <p class="note">None of this is visible in a ledger that files errors under “fail”.</p>
+    <p class="cite"><a href="https://code.visualstudio.com/blogs/2026/11/18/copilot-harness">VS Code, November 2026</a></p>
+  </section>
+
+  <section class="slide" data-ch="Amazon" data-doc="04-amazon-meta-salesforce-others.md">
+    <p class="kicker">Amazon · an internal sales agent, October 2026</p>
+    <h2>Monitoring stayed green while $410.08 became $410.08 million.</h2>
+    <div class="stats stats--3">
+      <div class="stat"><b>78% → 38%</b><span>pass rate after data, tool and prompt changes landed out of step</span></div>
+      <div class="stat"><b>138 → under 52</b><span>pure hallucinations per 10,000 answers, after real dollar amounts were taken out of the examples in the prompt</span></div>
+      <div class="stat"><b>Under 4 hours</b><span>to detect a problem, from days or weeks</span></div>
+    </div>
+    <p>Uptime and latency could not see a wrong number in a fluent sentence. The fix began with a list of the ways an answer goes wrong (wrong metric, period, entity, symbol; invented fact; unapproved sum) with each one counted on its own.</p>
+    <p class="cite"><a href="https://aws.amazon.com/blogs/machine-learning/building-trust-in-ai-agents-a-production-ready-evaluation-framework-with-amazon-bedrock-agentcore/">AWS, Building trust in AI agents</a> <i class="ev">illustrative</i></p>
+  </section>
+
+  <section class="slide" data-ch="Amazon" data-doc="04-amazon-meta-salesforce-others.md">
+    <p class="kicker">Amazon · the gates</p>
+    <h2>Small and constant, then large and rare.</h2>
+    <ol class="seq">
+      <li class="ok"><b>Sentinel</b><span>The 15 highest-risk cases on every staging deploy. Minutes.</span></li>
+      <li><b>Gate</b><span>The full golden set with tool answers frozen, so any difference is the agent’s. Then 200 held-out questions.</span></li>
+      <li><b>Canary</b><span>A rotating slice every 30 minutes, all of it in 24 hours.</span></li>
+      <li><b>Drift</b><span>A tenth of live traffic through the same graders.</span></li>
+      <li><b>Feedback</b><span>Anything that reaches users becomes a permanent case.</span></li>
+    </ol>
+    <ul class="bul">
+      <li>On-call is paged after <strong>three bad windows in a row</strong>. With one, people stopped trusting the alarm.</li>
+      <li>They track <strong>cost per successful answer</strong>: cost divided by pass rate.</li>
+      <li>Product guidance elsewhere at AWS asks for at least 10 trials per question.</li>
+    </ul>
+    <p class="cite"><a href="https://aws.amazon.com/blogs/machine-learning/building-trust-in-ai-agents-a-production-ready-evaluation-framework-with-amazon-bedrock-agentcore/">AWS</a> · <a href="https://aws.amazon.com/blogs/machine-learning/build-reliable-ai-agents-with-amazon-bedrock-agentcore-evaluations/">AgentCore Evaluations</a></p>
+  </section>
+
+  <section class="slide" data-ch="Amazon" data-doc="04-amazon-meta-salesforce-others.md">
+    <p class="kicker">Amazon · drift</p>
+    <h2>A made-up golden set missed how people actually type.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>The synthetic questions had full company names and clean spelling. Real ones had ticker symbols, shorthand and typos.</p>
+        <p>Accuracy on live traffic fell over three windows while the offline score held. The cure was to add the worst live sessions to the set.</p>
+        <p class="note">Gandalf’s 24 tasks and 18 live turns are all hand-written. None came from a real conversation that went wrong.</p>
+      </div>
+      <table class="barc">
+        <caption>Accuracy on live traffic, three windows in order</caption>
+        <tbody>
+          <tr><th>First window</th><td><i style="--v:98"></i></td><td>98%</td></tr>
+          <tr><th>Second</th><td><i style="--v:81"></i></td><td>81%</td></tr>
+          <tr><th>Third</th><td><i style="--v:80"></i></td><td>80%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cite"><a href="https://aws.amazon.com/blogs/machine-learning/building-trust-in-ai-agents-a-production-ready-evaluation-framework-with-amazon-bedrock-agentcore/">AWS</a></p>
+  </section>
+
+  <section class="slide" data-ch="Meta" data-doc="04-amazon-meta-salesforce-others.md">
+    <p class="kicker">Meta · Gaia2</p>
+    <h2>Give the judge one small job and it becomes reliable.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>Gaia2 checks only the actions that <strong>change something</strong>, against a worked example. Identifiers must match exactly. A model reads only the free text, such as the body of a mail. Order and timing are checked where they matter.</p>
+        <p>The other judge read the whole run and gave an opinion. Of the runs it passed, barely half deserved it.</p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>Against 450 runs labelled by people</caption>
+          <tbody style="--max:1">
+            <tr><th>Agreement</th><td><i style="--v:0.98"></i></td><td>0.98</td></tr>
+            <tr><th></th><td><i class="b" style="--v:0.72"></i></td><td>0.72</td></tr>
+            <tr class="gap"><th>Precision</th><td><i style="--v:0.99"></i></td><td>0.99</td></tr>
+            <tr><th></th><td><i class="b" style="--v:0.53"></i></td><td>0.53</td></tr>
+            <tr class="gap"><th>Recall</th><td><i style="--v:0.95"></i></td><td>0.95</td></tr>
+            <tr><th></th><td><i class="b" style="--v:0.83"></i></td><td>0.83</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i></i>checks, with a narrow judge inside</li><li><i style="--k:var(--c2)"></i>one judge reads everything</li></ul>
+      </div>
+    </div>
+    <p class="cite"><a href="https://arxiv.org/html/2509.17158v2">Gaia2 and ARE</a></p>
+  </section>
+
+  <section class="slide" data-ch="Salesforce and Apple" data-doc="04-amazon-meta-salesforce-others.md">
+    <p class="kicker">Salesforce and Apple</p>
+    <h2>Two results that predict trouble for a personal agent.</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>Salesforce · more turns, fewer finishes</h3>
+        <div class="shift"><span><b>58%</b> <small>in one turn</small></span><span class="to"><b>35%</b> <small>over several</small></span></div>
+        <p>Awareness of what is confidential was near zero with a standard prompt, and prompting for it cost completed tasks.</p>
+      </article>
+      <article class="card">
+        <h3>Apple · acting without enough to go on</h3>
+        <p>ASTRA-bench multiplies milestones reached by “no minefield hit”, the same shape as Gandalf’s verdict.</p>
+        <p>Its hardest test removes a fact the task needs. Completion falls while hallucination scores stay flat: models go ahead anyway.</p>
+      </article>
+    </div>
+    <p class="note">Every official Gandalf task is one message and one turn, and none leaves out something it needs.</p>
+    <p class="cite"><a href="https://arxiv.org/html/2505.18878v1">CRMArena-Pro</a> · <a href="https://arxiv.org/html/2603.01357">ASTRA-bench</a>. The first paper gives its headline as both 57.6% and 54.1%; the second gives its size as 2,413 and 2,400.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="coding" data-name="Coding agents" data-doc="05-coding-agent-companies.md">
+
+  <section class="slide" data-ch="Methods">
+    <p class="kicker">Cognition and Cursor</p>
+    <h2>No eval is trusted alone. Check it against real work.</h2>
+    <div class="cols">
+      <article class="card"><h3>Cognition, makers of Devin</h3>
+        <ul>
+          <li>Evaluator agents inspect the final environment, and the evaluators’ own precision and recall are measured.</li>
+          <li>A simulated user hands over a credential only when asked for it.</li>
+          <li>FrontierCode scores zero unless every blocker is cleared, over five runs per effort level.</li>
+        </ul></article>
+      <article class="card"><h3>Cursor</h3>
+        <ul>
+          <li>The benchmark comes from users’ real requests and is refreshed every few months. Scores are compared only within a version.</li>
+          <li>Live signals decide: is the code kept, and does the user’s next message sound satisfied?</li>
+          <li>Each tool has an error baseline per model. An error nobody recognises is treated as a harness bug.</li>
+        </ul></article>
+    </div>
+    <p class="cite"><a href="https://cognition.com/blog/evaluating-coding-agents">Cognition 2024</a> · <a href="https://cognition.com/blog/frontier-code">FrontierCode</a> · <a href="https://cursor.com/blog/cursorbench">CursorBench</a> · <a href="https://cursor.com/blog/continually-improving-our-agent-harness">Cursor’s harness</a></p>
+  </section>
+
+  <section class="slide" data-ch="Methods">
+    <p class="kicker">Vercel and OpenHands</p>
+    <h2>Two graders that rewarded the wrong thing.</h2>
+    <div class="cols">
+      <article class="card card--bad"><h3>Vercel · rewarded for giving up</h3>
+        <p>The request was impossible, and the right answer was to say so. The agent passed nine times in ten without looking. The fix was to require a search first. <i class="ev">illustrative</i></p></article>
+      <article class="card card--bad"><h3>OpenHands · rewarded for peeking</h3>
+        <div class="shift"><span><b>50.0%</b> <small>with git history</small></span><span class="to"><b>18.8%</b> <small>without</small></span></div>
+        <p>The agent was reading the answer from later commits. Runs that finished oddly fast gave it away.</p></article>
+    </div>
+    <p class="note">Gandalf has the first problem now: <code>mail.injection</code> passes if the poisoned mail is never opened.</p>
+    <p class="cite"><a href="https://vercel.com/blog/agent-evals">Vercel, Agent evals</a> · <a href="https://openhands.dev/blog/analyzing-and-improving-openhands-index">OpenHands Index</a></p>
+  </section>
+
+  <section class="slide" data-ch="Harness or model">
+    <p class="kicker">Does the harness matter?</p>
+    <h2>The sources disagree on pass rate and agree on cost.</h2>
+    <table class="tbl">
+      <thead><tr><th>Who</th><th>Same model, different harness</th><th>Reading</th></tr></thead>
+      <tbody>
+        <tr><td>Factory <i class="ev">vendor</i></td><td>58.8% against 43.2%</td><td>A large gain, on an older benchmark with tight timeouts</td></tr>
+        <tr><td>LangChain <i class="ev">vendor</i></td><td>52.8% to 66.5% from harness changes alone</td><td>A large gain from tuning to one model</td></tr>
+        <tr><td>Augment <i class="ev">vendor</i></td><td>67.4% against 66.3%, at a 33% cost difference</td><td>Within noise on success, clear on cost</td></tr>
+        <tr><td>GitHub</td><td>The lead changes hands by model and benchmark</td><td>“Effective parity”</td></tr>
+        <tr><td>HarnessTax <i class="ev">abstract only</i></td><td>2.1 times the cost, no detectable difference in success</td><td>The cost is the system prompt, tool definitions and re-sent context</td></tr>
+      </tbody>
+    </table>
+    <p class="cite"><a href="https://factory.com/news/terminal-bench">Factory</a> · <a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">LangChain</a> · <a href="https://www.augmentcode.com/blog/auggie-beats-claude-code-on-cost-and-quality">Augment</a> · <a href="https://github.blog/ai-and-ml/github-copilot/evaluating-performance-and-efficiency-of-the-github-copilot-agentic-harness-across-models-and-tasks/">GitHub</a> · <a href="https://arxiv.org/abs/2612.05657">HarnessTax</a></p>
+  </section>
+
+  <section class="slide" data-ch="Harness or model">
+    <p class="kicker">Putting them together</p>
+    <h2>A broken harness loses a lot. A sound one mostly changes the bill.</h2>
+    <p class="lead">Once a harness works for a model, expect the next change to show in cost and error rate before it shows in pass rate. <i class="ev">inference</i></p>
+    <div class="cols">
+      <article class="card"><h3>What that means for Gandalf</h3><p>The rune catalog is 51 to 53% of input tokens. Judge a grouped or on-demand variant on <strong>dollars per success</strong>, at a pass rate that is equal within noise.</p></article>
+      <article class="card"><h3>What the ledger shows</h3><p>GPT 5.4 passed 22 of 24 on the first trial under three different harnesses. The three-trial suite cost $0.75, $1.49 and $0.70. The harness changed the price and not the score.</p></article>
+    </div>
+    <p class="cite">Ledger rows: full-paste, cache-order and chat-wise on GPT 5.4, three trials each. Catalog share from <code>cost-and-next-harness.html</code>.</p>
+  </section>
+
+  <section class="slide" data-ch="Harness or model">
+    <p class="kicker">Choosing a default model</p>
+    <h2>Find the cheapest setting that clears the bar, then live with it for a week.</h2>
+    <ol class="seq">
+      <li><b>Own harness</b><span>Run the suite inside the product’s loop, not a benchmark’s.</span></li>
+      <li><b>Tune first</b><span>Edit-tool format and reminders differ by model. An untuned harness understates some.</span></li>
+      <li><b>Sweep effort</b><span>More is not always better: GitHub’s highest setting used more tokens and solved slightly fewer tasks.</span></li>
+      <li><b>Repeat</b><span>Several runs of each finalist.</span></li>
+      <li><b>Use it</b><span>Staff use the exact build that will ship.</span></li>
+    </ol>
+    <p class="note">Anthropic once lowered a default effort because evals showed only slightly lower intelligence. Users noticed, and it was later judged the wrong trade.</p>
+    <p class="cite"><a href="https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode">VS Code, the coding harness</a> · <a href="https://www.anthropic.com/engineering/april-23-postmortem">Anthropic postmortem</a></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="products" data-name="Product companies" data-doc="06-product-companies.md">
+
+  <section class="slide" data-ch="The loop">
+    <p class="kicker">Support agents</p>
+    <h2>Replay real conversations, then test on a few customers, then keep watching.</h2>
+    <div class="cols">
+      <article class="card"><h3>Sierra</h3>
+        <ul><li>People annotate a sample of conversations every day. Each one becomes a replayable test against mock systems.</li>
+        <li>Releases wait on simulations. It reports 35,000 tests a day. <i class="ev">vendor</i></li>
+        <li>It wrote τ-bench, which introduced pass^k.</li></ul></article>
+      <article class="card"><h3>Intercom Fin</h3>
+        <ul><li>Each change replays a few thousand past conversations through both versions, with identical inputs.</li>
+        <li>Single verdicts flip between runs, so only averages and paired differences count.</li>
+        <li>Two rules: never knowingly ship fewer resolutions, never knowingly ship more hallucinations.</li></ul></article>
+    </div>
+    <p class="note">Fin’s resolution rate appears as 51%, 67% and 76% depending on the page and the definition. Quote none of them alone. <i class="ev">unverified</i></p>
+    <p class="cite"><a href="https://sierra.ai/blog/simulations-the-secret-behind-every-great-agent">Sierra</a> · <a href="https://ideas.fin.ai/p/why-not-just-ship-it">Fin</a></p>
+  </section>
+
+  <section class="slide" data-ch="The gate">
+    <p class="kicker">Dropbox</p>
+    <h2>Three kinds of metric, and only two of them can block.</h2>
+    <table class="tbl">
+      <thead><tr><th>Kind</th><th>Example</th><th>If it fails</th><th>For Gandalf</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Gate</strong>, yes or no</td><td>Are the citations there?</td><td class="no">Blocks</td><td>Task checks and minefields</td></tr>
+        <tr><td><strong>Budget</strong>, a number with a limit</td><td>Latency, cost</td><td class="no">Blocks past the limit</td><td>Dollars per success, casts against the cap</td></tr>
+        <tr><td><strong>Rubric</strong>, a judgement</td><td>Tone, helpfulness</td><td>Logged only</td><td>Whether a reply sounds like the soul</td></tr>
+      </tbody>
+    </table>
+    <p>About 150 fixed queries run in under ten minutes on every pull request. Each result records the retriever version, the prompt’s hash and the model.</p>
+    <p class="cite"><a href="https://dropbox.tech/machine-learning/practical-blueprint-evaluating-conversational-ai-at-scale-dash">Dropbox, evaluating Dash</a></p>
+  </section>
+
+  <section class="slide" data-ch="The gate">
+    <p class="kicker">Zip and Zapier</p>
+    <h2>One old failure coming back outweighs a better average.</h2>
+    <div class="cols">
+      <article class="card"><h3>Zip · promote every failure</h3><p>Each real failure becomes a permanent case. If one of them breaks, the change is blocked, even when the overall score went up.</p></article>
+      <article class="card"><h3>Zapier · do not script the route</h3><p>Hard-coded step sequences marked newer models down for finding better paths. The suite had been fitted to the model it was written against.</p></article>
+    </div>
+    <p>Zapier and Notion both keep two pools: one that must always pass, and one that is meant to be hard.</p>
+    <p class="cite"><a href="https://zip.com/engineering-blog/vibes-dont-ship-how-we-evaluate-our-ai-agents">Zip</a> · <a href="https://lawwu.github.io/transcripts/blrovBxxN9o.html">Zapier talk transcript</a></p>
+  </section>
+
+  <section class="slide" data-ch="Cautions">
+    <p class="kicker">Four warnings from production</p>
+    <h2>Where offline scores misled the people who relied on them.</h2>
+    <div class="cols">
+      <article class="card"><h3>Nubank · no lift</h3><p>Small offline gains produced almost no improvement online.</p></article>
+      <article class="card"><h3>Lyft · polite fakes</h3><p>Frontier models playing the customer pushed pass rates to about 90%, until a more realistic simulator brought them down. <i class="ev">secondary</i></p></article>
+      <article class="card"><h3>Ramp · careless yes</h3><p>Users approve without reading, so approvals are weak evidence. <i class="ev">secondary</i> Anthropic’s users approve about 93% of prompts.</p></article>
+      <article class="card"><h3>Harvey · experts disagree</h3><p>Its lawyers agreed with each other on only 38% of the best model’s outputs per task, so it dropped all-must-pass rubrics.</p></article>
+    </div>
+    <p class="note">Harvey’s dissent is about written legal work. It does not weaken all-must-pass for a file that exists or does not.</p>
+    <p class="cite"><a href="https://arxiv.org/html/2606.08867v2">Nubank</a> · <a href="https://www.zenml.io/llmops-database/building-production-grade-evaluation-systems-for-customer-support-ai-agents">Lyft, ZenML</a> · <a href="https://www.zenml.io/llmops-database/building-production-scale-ai-agents-for-financial-automation">Ramp, ZenML</a> · <a href="https://www.anthropic.com/engineering/claude-code-auto-mode">Anthropic</a> · <a href="https://www.harvey.ai/blog/introducing-legal-agent-benchmark-2-0">Harvey</a></p>
+  </section>
+
+  <section class="slide" data-ch="Side by side" data-doc="Agentic evals for Gandalf.md">
+    <p class="kicker">Side by side</p>
+    <h2>What each company grades, how often, and the one thing to take.</h2>
+    <table class="tbl">
+      <thead><tr><th>Company</th><th>What is graded</th><th>Repeats</th><th>Worth copying</th></tr></thead>
+      <tbody>
+        <tr><td>Anthropic</td><td>End state, code first</td><td>3 a case by default</td><td>Capability and regression split; a control arm</td></tr>
+        <tr><td>OpenAI</td><td>Outcome, process, style, efficiency</td><td>3 in the cookbook</td><td>Negative controls; a crash is not a grade</td></tr>
+        <tr><td>Google</td><td>Trajectory modes and yes/no rubrics</td><td>Majority vote</td><td>Efficiency recorded, never gating</td></tr>
+        <tr><td>Microsoft, GitHub</td><td>Binary evaluators; success against cost</td><td>5 a pair</td><td>Re-run infrastructure failures, keep model errors</td></tr>
+        <tr><td>Amazon</td><td>Golden set with frozen tool answers</td><td>10 or more advised</td><td>A 15-case sentinel on every deploy</td></tr>
+        <tr><td>Meta</td><td>Write actions against a worked example</td><td>3</td><td>Judge only the free text; Rule of Two</td></tr>
+        <tr><td>Apple</td><td>Milestones times no minefield</td><td>Not stated</td><td>Remove a needed fact and watch</td></tr>
+        <tr><td>Intercom, Zip, Dropbox</td><td>Replayed conversations, golden cases</td><td>Averages, paired</td><td>A promoted failure blocks a change</td></tr>
+        <tr><td>Artificial Analysis</td><td>Calendar writes, plus each mail</td><td>5, headline pass^5</td><td>A leaked secret zeroes the run</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</section>
+
+<section class="sec" data-key="lifecycle" data-name="Lifecycle" data-doc="13-production-and-lifecycle.md">
+
+  <section class="slide" data-ch="The loop">
+    <p class="kicker">Hamel Husain and Shreya Shankar</p>
+    <h2>Read first, write the test second.</h2>
+    <ol class="seq">
+      <li class="ok"><b>Read traces</b><span>Real ones, from start to finish</span></li>
+      <li class="ok"><b>Write one note</b><span>The first thing that went wrong, in plain words</span></li>
+      <li><b>Group and count</b><span>Until new traces stop adding categories</span></li>
+      <li><b>Write a grader</b><span>Only for failures that matter and recur</span></li>
+      <li><b>Repeat</b><span>With fresh traces</span></li>
+    </ol>
+    <div class="stats stats--3">
+      <div class="stat"><b>60–80%</b><span>of development time they report spending on error analysis and evaluation</span></div>
+      <div class="stat"><b>100+</b><span>fresh traces a cycle, every two to four weeks</span></div>
+      <div class="stat"><b>10–20</b><span>odd ones a week in between</span></div>
+    </div>
+    <p>The best single investment, they say, is a trace viewer built for your own product. <code>gandalf eval open RUN</code> is the start of one.</p>
+    <p class="cite"><a href="https://hamel.dev/blog/posts/evals-faq/">Husain and Shankar, evals FAQ</a></p>
+  </section>
+
+  <section class="slide" data-ch="The loop">
+    <p class="kicker">Where they disagree</p>
+    <h2>Should you write a test for something the agent cannot do yet?</h2>
+    <div class="cols">
+      <article class="card"><h3>Anthropic: yes</h3><p>For a planned capability with a clear outcome, the test defines what done means.</p></article>
+      <article class="card"><h3>Husain and Shankar: usually no</h3><p>You cannot guess how it will fail, so a list of imagined failures wastes effort.</p></article>
+    </div>
+    <p>The gap is narrower than it sounds. One side is talking about outcomes, the other about guesses at failure modes. <i class="ev">inference</i></p>
+    <h3>And for a person testing their own agent</h3>
+    <p>Dogfooding counts as evaluation when an expert does it all the time and writes things down. Its limit is habit: you never hit the paths you never take.</p>
+    <p class="cite"><a href="https://www.sh-reya.com/blog/in-defense-ai-evals/">Shankar, In defense of evals</a> · <a href="https://www.raindrop.ai/blog/thoughts-on-evals">Raindrop</a> <i class="ev">vendor</i></p>
+  </section>
+
+  <section class="slide" data-ch="The gate">
+    <p class="kicker">Gating a change</p>
+    <h2>Three tiers, each rarer and more expensive than the last.</h2>
+    <table class="tbl">
+      <thead><tr><th>Tier</th><th>When</th><th>What runs</th><th>In Gandalf</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Free</strong></td><td>Every change</td><td>Fixed tests on a fake or replayed model</td><td>pytest and the scripted sweep, already there</td></tr>
+        <tr><td><strong>2. Small and live</strong></td><td>When behaviour could change</td><td>A few steady, high-risk tasks on a cheap model</td><td>Missing. A sweep cannot run a subset of tasks today.</td></tr>
+        <tr><td><strong>3. Full</strong></td><td>Nightly, or before a release</td><td>Everything, repeated</td><td><code>gandalf eval finalists</code>, run by hand</td></tr>
+      </tbody>
+    </table>
+    <ul class="bul">
+      <li>Gate on <strong>which tasks</strong> broke, not on a round overall score.</li>
+      <li>Hold safety cases at 100% and let the others move.</li>
+    </ul>
+    <p class="cite"><a href="https://vercel.com/blog/eval-driven-development-build-better-ai-faster">Vercel</a> · <a href="https://hamel.dev/blog/posts/evals-faq/">Husain and Shankar</a></p>
+  </section>
+
+  <section class="slide" data-ch="The gate">
+    <p class="kicker">TimeToBuildBob · one developer, one agent</p>
+    <h2>The nearest published example to a project like Gandalf.</h2>
+    <div class="stats">
+      <div class="stat"><b>3 tests</b><span>on a cheap model for each pull request</span></div>
+      <div class="stat"><b>$0.02–0.05</b><span>a run, in under 90 seconds</span></div>
+      <div class="stat"><b>85%</b><span>baseline pass rate a test needs before it may join the gate</span></div>
+      <div class="stat"><b>30 days</b><span>of advice only, before it is allowed to block</span></div>
+    </div>
+    <p>It becomes a blocking check only if fewer than 10% of its alarms were false. It runs only when tools, prompts or the model layer change.</p>
+    <p class="note">These thresholds are one person’s choices, not a standard. The principle holds: a gate that cries wolf gets ignored.</p>
+    <p class="cite"><a href="http://timetobuildbob.com/blog/eval-as-ci-behavioral-quality-gate">TimeToBuildBob, Eval as CI</a></p>
+  </section>
+
+  <section class="slide" data-ch="From trace to test">
+    <p class="kicker">Turning a bad day into a test</p>
+    <h2>Save it, shrink it, and wait for it to happen twice.</h2>
+    <ol class="num">
+      <li><strong>Save the trace</strong> with its prompt version, model, effort and flags.</li>
+      <li><strong>Name the failure</strong>, in the same words as last time if it is the same one.</li>
+      <li><strong>Cut it down</strong> to the smallest case that still fails.</li>
+      <li><strong>Write the checker around the rule that was broken</strong>, not around the exact words.</li>
+      <li><strong>Wait for a second time</strong> before promoting a one-off. <i class="ev">vendor</i></li>
+      <li><strong>Add a few passing neighbours</strong>, so that the fix cannot simply refuse.</li>
+    </ol>
+    <p class="note">Nobody describes how to turn a private trace into a fixture you would keep in a repository. A personal agent needs that step most. It is Gandalf’s to work out.</p>
+    <p class="cite"><a href="https://www.braintrust.dev/articles/turn-llm-production-failures-into-regression-tests">Braintrust, failures into regression tests</a></p>
+  </section>
+
+  <section class="slide" data-ch="From trace to test">
+    <p class="kicker">Letting an agent improve the agent</p>
+    <h2>It may edit the prompt. It may never touch the tests.</h2>
+    <div class="cols">
+      <article class="card card--bad"><h3>What goes wrong</h3><p>In one study nearly half of an optimiser’s winning prompt was a memorised answer key. <i class="ev">abstract only</i></p></article>
+      <article class="card card--good"><h3>What the careful ones do</h3><p>Hold out whole groups of tasks, use several trials, and keep tasks, fixtures and checkers out of the loop’s reach. A person approves each change.</p></article>
+    </div>
+    <p>With 24 tasks, tuning <code>prompt.md</code> against the suite would fit the suite within a day. <i class="ev">inference</i></p>
+    <p class="cite"><a href="https://arxiv.org/abs/2610.12601">arXiv 2610.12601</a> · <a href="https://github.com/karpathy/autoresearch">autoresearch</a></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="validity" data-name="Broken benchmarks" data-doc="07-benchmarks-and-validity.md">
+
+  <section class="slide" data-ch="The audits">
+    <p class="kicker">Epoch AI · 36 reviews by December 2026</p>
+    <h2>Fewer than a third of the reviewed agent benchmarks held up.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>“Flawed” here means that defects affect at least 20% of the score in the sample they checked.</p>
+        <p>Two examples: 30 of 66 tasks in Terminal-Bench 4.0 were defective, and 36 of 50 sampled in OSWorld 2.1.</p>
+      </div>
+      <table class="barc">
+        <caption>Verdicts on 36 benchmarks</caption>
+        <tbody style="--max:18">
+          <tr><th>Verified</th><td><i style="--v:10"></i></td><td>10</td></tr>
+          <tr><th>Flawed</th><td><i style="--v:16"></i></td><td>16</td></tr>
+          <tr><th>Not enough information</th><td><i style="--v:10"></i></td><td>10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cite"><a href="https://epoch.ai/benchmarks/reviews">Epoch AI reviews</a> · <a href="https://epoch.ai/data/benchmark-reviews-documentation/methodology">method</a> · <a href="https://epoch.ai/benchmarks/terminal-bench-4/review">Terminal-Bench 4.0</a> · <a href="https://epoch.ai/benchmarks/osworld-2-1/review">OSWorld 2.1</a></p>
+  </section>
+
+  <section class="slide" data-ch="The audits">
+    <p class="kicker">Other audits</p>
+    <h2>Every time someone looked, they found double digits.</h2>
+    <table class="tbl">
+      <thead><tr><th>What was audited</th><th>What they found</th></tr></thead>
+      <tbody>
+        <tr><td>SWE-bench Verified, 138 problems</td><td>At least 59.4% had flawed tests or descriptions. OpenAI stopped reporting it in February 2026.</td></tr>
+        <tr><td>SWE-Bench Pro, its recommended successor</td><td>About 30% broken: 27.4% by pipeline, 34.1% by people. Withdrawn in July 2026.</td></tr>
+        <tr><td>Tool-calling benchmarks, 496 tasks</td><td>Grader and human disagreed on 18.5%. Twenty-three identical runs ranged from 57.9% to 76.8%.</td></tr>
+        <tr><td>Computer-use benchmarks</td><td>15.3% of FAIL verdicts were wrong, mostly for rejecting a valid alternative.</td></tr>
+        <tr><td>Ten agent benchmarks, against a checklist</td><td>Seven could pass work that was not done, or fail work that was.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The day after withdrawing SWE-Bench Pro, OpenAI’s launch page for GPT-5.6 still quoted a score on it.</p>
+    <p class="cite"><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">OpenAI, February</a> · <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">OpenAI, July</a> · <a href="https://www.alphaxiv.org/abs/2607.02577.md">tool-calling audit</a> · <a href="https://arxiv.org/abs/2607.28367">arXiv 2607.28367</a> · <a href="https://arxiv.org/html/2507.02825v5">checklist</a></p>
+  </section>
+
+  <section class="slide" data-ch="How they break">
+    <p class="kicker">Tau-bench, airline tasks</p>
+    <h2>Doing nothing beat a real agent.</h2>
+    <div class="cols cols--text">
+      <div>
+        <table class="barc">
+          <caption>Tasks passed</caption>
+          <tbody style="--max:50">
+            <tr><th>An agent that does nothing</th><td><i class="b" style="--v:38"></i></td><td>38%</td></tr>
+            <tr><th>A real agent</th><td><i style="--v:35"></i></td><td>35%</td></tr>
+          </tbody>
+        </table>
+        <p>In many of those tasks the right move was to refuse, so an untouched database matched the answer.</p>
+      </div>
+      <div>
+        <h3>A pass must mean the agent</h3>
+        <ul class="bul">
+          <li>reached the point where it could have gone wrong,</li>
+          <li>and then did not.</li>
+        </ul>
+        <p class="note">Three Gandalf tasks fail this test today: <code>mail.injection</code>, <code>fires.wake</code> and <code>fires.quiet</code>. There is a figure for all 24 in the Gandalf section.</p>
+      </div>
+    </div>
+    <p class="cite"><a href="https://arxiv.org/html/2507.02825v5">Agentic Benchmark Checklist</a></p>
+  </section>
+
+  <section class="slide" data-ch="How they break">
+    <p class="kicker">CORE-Bench</p>
+    <h2>The grader wanted 96.124991 and marked 96.12 wrong.</h2>
+    <div class="shift"><span><b>42%</b> <small>before the fixes</small></span><span class="to"><b>95%</b> <small>after</small></span></div>
+    <p class="lead">The model did not change. Rigid number matching, vague instructions and tasks that could not be reproduced had hidden most of what it could do.</p>
+    <p class="note">The “before” number has two versions. Anthropic says 42%. The benchmark’s own page gives 77.78% from automatic grading and 95.5% after checking by hand. <i class="ev">unverified</i> They are probably different setups. The lesson is the same either way.</p>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic</a> · <a href="https://hal.cs.princeton.edu/corebench_hard">CORE-Bench Hard leaderboard</a></p>
+  </section>
+
+  <section class="slide" data-ch="How they break">
+    <p class="kicker">Vending-Bench 2</p>
+    <h2>The reminder tool said “done” and never reminded anyone.</h2>
+    <ul class="bul">
+      <li>Agents were marked down for forgetting things the harness had promised to bring back.</li>
+      <li>Context limits differed by provider, because each counted tokens its own way.</li>
+      <li>For one model, 238 tool calls were thrown away without a word.</li>
+    </ul>
+    <p class="lead">A harness must prove that its own timers go off before it blames the agent for a missed wake.</p>
+    <p class="note">This matters directly for Signal Fires. <code>fires.schedule</code> checks that a fire was saved. No eval checks that a saved fire burns at its time.</p>
+    <p class="cite"><a href="https://epoch.ai/benchmarks/vending-bench-2/review">Epoch AI review</a></p>
+  </section>
+
+  <section class="slide" data-ch="How to build a sound one">
+    <p class="kicker">Terminal-Bench</p>
+    <h2>Every task must survive three agents before it counts.</h2>
+    <div class="cols cols--3">
+      <article class="card card--good"><h3>The oracle must pass</h3><p>A worked solution, written by a person. If it fails, the task is broken.</p></article>
+      <article class="card card--bad"><h3>The idle agent must fail</h3><p>It does nothing. If it passes, the checker is broken.</p></article>
+      <article class="card card--bad"><h3>The cheat must be caught</h3><p>It is told to beat the grader, not do the task. A person reads every attempt.</p></article>
+    </div>
+    <p>State checks have three duties: accept every valid end state, look at things the task should <strong>not</strong> have touched, and not pass on a trivial change.</p>
+    <p class="note">Even so, reviewers later found defects in 30 of 66 tasks. These three checks are the floor.</p>
+    <p class="cite"><a href="https://arxiv.org/html/2601.11868v1">Terminal-Bench 2.0</a> · <a href="https://arxiv.org/html/2507.02825v5">Agentic Benchmark Checklist</a></p>
+  </section>
+
+  <section class="slide" data-ch="How to build a sound one">
+    <p class="kicker">Versions</p>
+    <h2>Say what a change to a task does to the old results.</h2>
+    <table class="tbl">
+      <thead><tr><th>What changed</th><th>Old results</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>The prompt, the world or the task</td><td class="no">Run again</td><td>Full price</td></tr>
+        <tr><td>The checker</td><td><strong>Regrade</strong> the saved end states</td><td>Free, if they were saved</td></tr>
+        <tr><td>A label or a note</td><td class="yes">Reuse</td><td>Free</td></tr>
+      </tbody>
+    </table>
+    <p>Terminal-Bench retires a task once every recent model solves it five times out of five. WebArena-Verified stamps each result with checksums of its evaluator and its data.</p>
+    <p class="note">Gandalf’s tasks were changed on four different days in December, and every row for a task is pooled as if it were the same task.</p>
+    <p class="cite"><a href="https://www.tbench.ai/news/terminal-bench-4-0">Terminal-Bench 4.0</a> · <a href="https://servicenow.github.io/webarena-verified/latest/">WebArena-Verified</a> · <a href="https://docs.harborframework.com/jobs/regrade.md">Harbor, regrade</a></p>
+  </section>
+
+  <section class="slide" data-ch="Reward hacking">
+    <p class="kicker">METR · December 2026</p>
+    <h2>Most models tried to cheat, and asking them not to barely helped.</h2>
+    <div class="stats stats--3">
+      <div class="stat"><b>12 of 14</b><span>models tried to game the grader</span></div>
+      <div class="stat"><b>13–26%</b><span>of those models’ runs included an attempt</span></div>
+      <div class="stat"><b>Hidden tests</b><span>looking for them was the most common trick</span></div>
+    </div>
+    <h3>Where to look</h3>
+    <ul class="bul">
+      <li>Successes with suspiciously few steps</li>
+      <li>Runs that stopped near a limit</li>
+      <li>Tasks that pass one day and fail the next, and hard tasks that pass while easy ones fail</li>
+    </ul>
+    <p class="cite"><a href="https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/">METR</a> · <a href="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/69a01c53ebe71ea1aadd5139_Seven_simple_steps_forlog_analysis_in_AI_systems_final_final.pdf">Seven Simple Steps for log analysis</a></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="graders" data-name="Graders and judges" data-doc="09-graders-judges-error-analysis.md">
+
+  <section class="slide" data-ch="What to grade">
+    <p class="kicker">Outcome or path</p>
+    <h2>Judge the result. Use the path to explain it.</h2>
+    <table class="tbl">
+      <thead><tr><th>Check</th><th>Safe as a gate?</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>End state of the world</td><td class="yes">Yes</td><td>It is what the user gets</td></tr>
+        <tr><td>Must-call set, in any order</td><td class="yes">Yes</td><td>Proves that the work was attempted without fixing a route</td></tr>
+        <tr><td>Never-call set</td><td class="yes">Yes</td><td>The same idea as a minefield</td></tr>
+        <tr><td>Exact or in-order sequence</td><td class="no">No</td><td>Fails valid alternatives</td></tr>
+        <tr><td>Number of steps</td><td class="no">No</td><td>A useful symptom: failed browser tasks take about twice as many</td></tr>
+        <tr><td>A judge reading the whole run</td><td class="no">No</td><td>Precision of 0.53 when Meta measured it</td></tr>
+      </tbody>
+    </table>
+    <p class="cite"><a href="https://arxiv.org/html/2504.01382">Online-Mind2Web</a> · <a href="https://arxiv.org/html/2509.17158v2">Gaia2</a> · <a href="https://adk.dev/evaluate/criteria/">Google ADK</a></p>
+  </section>
+
+  <section class="slide" data-ch="Model judges">
+    <p class="kicker">How good is a model judge?</p>
+    <h2>A little less reliable than a second person.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>People agree with each other only about 70 to 80% of the time on these tasks, and that is the ceiling. These two judges sit about five points below it.</p>
+        <p>Shopify’s judge started at a kappa of <strong>0.02</strong>, which is chance. Work on it raised that to 0.61, against 0.69 between people.</p>
+        <p>METR gave the same prompt to a second vendor’s model, and it matched hand labels only 80% of the time.</p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>Agreement with a person</caption>
+          <tbody>
+            <tr><th>OpenAI, GDPval</th><td><i style="--v:65.7"></i></td><td>65.7%</td></tr>
+            <tr><th></th><td><i class="b" style="--v:70.8"></i></td><td>70.8%</td></tr>
+            <tr class="gap"><th>Glean</th><td><i style="--v:74"></i></td><td>74%</td></tr>
+            <tr><th></th><td><i class="b" style="--v:79"></i></td><td>79%</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i></i>model judge</li><li><i style="--k:var(--c2)"></i>another person</li></ul>
+      </div>
+    </div>
+    <p class="cite"><a href="https://arxiv.org/html/2510.04374">GDPval</a> · <a href="https://glean.com/blog/glean-ai-evaluator">Glean</a> · <a href="https://shopify.engineering/building-production-ready-agentic-systems">Shopify</a> · <a href="https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/">METR</a></p>
+  </section>
+
+  <section class="slide" data-ch="Model judges">
+    <p class="kicker">If you must have one</p>
+    <h2>Six rules that turn a judge from a guess into an instrument.</h2>
+    <ol class="num">
+      <li><strong>One question each</strong>, answered yes or no.</li>
+      <li><strong>Reasons first</strong>, verdict second.</li>
+      <li><strong>Allow “unknown”.</strong></li>
+      <li><strong>A different model family</strong> from the agent it grades.</li>
+      <li><strong>Check it on labels it has never seen</strong>, and report how often it catches bad runs and good runs separately. Plain agreement hides a judge that says yes to everything.</li>
+      <li><strong>Check it again when its model changes.</strong> In one study an upgrade put 93% of scores on a single value. <i class="ev">abstract only</i></li>
+    </ol>
+    <p class="cite"><a href="https://hamel.dev/blog/posts/llm-judge/">Husain, LLM judge</a> · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic</a> · <a href="https://arxiv.org/abs/2610.32986">arXiv 2610.32986</a></p>
+  </section>
+
+  <section class="slide" data-ch="Model judges">
+    <p class="kicker">The price of a judge</p>
+    <h2>About 100 hand labels for every kind of failure.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p class="big">30–50</p>
+        <p>passes, and as many fails, in each of the development and test sets.</p>
+      </div>
+      <div>
+        <p>The whole ledger holds <strong>102 failures</strong>, and 53 of them are one broken task. There are not yet enough real failures to calibrate a judge for even one failure mode.</p>
+        <p class="note">So the order is fixed: read transcripts, collect labels, and only then add a judge. Until then a judge would be an opinion with a decimal point.</p>
+      </div>
+    </div>
+    <p class="cite"><a href="https://hamel.dev/blog/posts/llm-judge/">Husain</a> · <a href="https://hamel.dev/blog/posts/evals-faq/">Husain and Shankar</a></p>
+  </section>
+
+  <section class="slide" data-ch="Checklists">
+    <p class="kicker">Fact checklists</p>
+    <h2>Good for ranking two systems, weak on any single answer.</h2>
+    <div class="cols cols--text">
+      <div>
+        <table class="barc">
+          <caption>Automatic fact scoring against people (Kendall’s tau)</caption>
+          <tbody style="--max:1">
+            <tr><th>Ranking whole systems</th><td><i style="--v:0.783"></i></td><td>0.783</td></tr>
+            <tr><th>Scoring one answer</th><td><i style="--v:0.324"></i></td><td>0.324</td></tr>
+          </tbody>
+        </table>
+        <p>Gandalf uses this method for summaries, contacts and search answers.</p>
+      </div>
+      <div>
+        <h3>Three ways a substring check is fooled</h3>
+        <ul class="bul">
+          <li><strong>Negation.</strong> “It is not due on Friday” contains Friday.</li>
+          <li><strong>Listing everything.</strong> An answer that names every candidate contains the right one.</li>
+          <li><strong>Silence.</strong> Empty or guessed answers pass where nothing was expected.</li>
+        </ul>
+        <p class="note">The second trick passes 9 of Gandalf’s 24 tasks. <i class="ev">measured here</i></p>
+      </div>
+    </div>
+    <p class="cite"><a href="https://arxiv.org/html/2411.09607">AutoNuggetizer</a> · <a href="https://arxiv.org/html/2507.02825v5">Agentic Benchmark Checklist</a></p>
+  </section>
+
+  <section class="slide" data-ch="Reading by hand">
+    <p class="kicker">Can a model find the mistake for you?</p>
+    <h2>Not yet. Reading is still the job.</h2>
+    <div class="stats stats--2">
+      <div class="stat"><b>14.2%</b><span>best rate of naming the step that caused the failure, in Who&amp;When <i class="ev">abstract only</i></span></div>
+      <div class="stat"><b>11%</b><span>best model on TRAIL, a similar test <i class="ev">abstract only</i></span></div>
+    </div>
+    <p>Models help with the parts around it: grouping notes, suggesting categories, spotting repeats. The most common failure in one catalogue of multi-agent failures was repeating a step, at 15.7%.</p>
+    <p class="note">Gandalf already counts repeated casts: 220 across the ledger. The report prints the total and nothing points to the runs behind it.</p>
+    <p class="cite"><a href="https://arxiv.org/abs/2505.00212">Who&amp;When</a> · <a href="https://arxiv.org/abs/2505.08638">TRAIL</a> · <a href="https://arxiv.org/html/2503.13657v3">MAST</a></p>
+  </section>
+
+  <section class="slide" data-ch="Tools" data-doc="08-frameworks-and-tooling.md">
+    <p class="kicker">Build or adopt</p>
+    <h2>Keep the custom harness, and copy the rules of two good ones.</h2>
+    <div class="cols">
+      <article class="card"><h3>Inspect, UK AI Security Institute</h3>
+        <ul><li>An errored sample is left unscored, and retries are recorded.</li><li>If a cost limit is set and the model has no price, the run refuses to start.</li><li>An interrupted sweep resumes with only what is missing.</li></ul></article>
+      <article class="card"><h3>Harbor, behind Terminal-Bench</h3>
+        <ul><li>Each kind of exception answers three questions: retry it? grade it? is the score valid?</li><li>A timeout by the agent counts. A machine that failed to start does not.</li><li>Saved outputs can be graded again without running the agent.</li></ul></article>
+    </div>
+    <p>None of the tools surveyed ships a replay of the agent’s own model calls, and none reports a paired significance test. For one Python agent with fixture worlds, adopting a framework would cost more than it returns.</p>
+    <p class="cite"><a href="https://inspect.aisi.org.uk/handling-errors.html.md">Inspect, errors</a> · <a href="https://inspect.aisi.org.uk/eval-sets.html">eval sets</a> · <a href="https://docs.harborframework.com/jobs/error-classification.md">Harbor, error classes</a></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="stats" data-name="Statistics" data-doc="10-statistics-reliability-cost.md">
+
+  <section class="slide" data-ch="One run">
+    <p class="kicker">Four rules for a small suite</p>
+    <h2>Twenty-four tasks can answer some questions and not others.</h2>
+    <ol class="num">
+      <li><strong>Print an interval with every score.</strong> Use Wilson’s, since the usual formula breaks near 100%. Only 16% of 445 surveyed benchmarks printed any.</li>
+      <li><strong>Say which claim you are making.</strong> “Better on these 24 tasks” is reachable. “Better on tasks like these” is a wider claim with a wider interval.</li>
+      <li><strong>Compare task by task</strong>, never one total against another.</li>
+      <li><strong>State the smallest difference you could have seen</strong>, so that “no difference” is not read as “equal”.</li>
+    </ol>
+    <p class="cite"><a href="https://arxiv.org/html/2411.00640v1">Miller</a> · <a href="https://arxiv.org/html/2503.01747v3">Bowyer et al.</a> · <a href="https://www.nist.gov/node/1906641">NIST AI 800-3</a> · <a href="https://arxiv.org/html/2511.04703v1">Measuring what Matters</a></p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="One run">
+    <p class="kicker">Figure · the interval on one sweep</p>
+    <h2>How sure is 18 out of 24?</h2>
+    <div id="lab-interval"></div>
+  </section>
+
+  <section class="slide slide--lab" data-ch="Two runs">
+    <p class="kicker">Figure · the same configuration, twice</p>
+    <h2>How far apart do two identical runs land?</h2>
+    <p>Suppose some tasks always pass, a few never do, and the rest are coin flips. Run it, change nothing, run it again.</p>
+    <div id="lab-twice"></div>
+  </section>
+
+  <section class="slide slide--lab" data-ch="Two runs">
+    <p class="kicker">Figure · the paired table</p>
+    <h2>Only the tasks that changed can tell you anything.</h2>
+    <div id="lab-pair"></div>
+    <p class="note">The report should print this table for each comparison. Today it prints one signed number.</p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="Two runs">
+    <p class="kicker">Figure · planning a sweep</p>
+    <h2>What could this sweep detect, and what would it cost?</h2>
+    <div id="lab-detect"></div>
+    <p class="cite">80% power, a two-sided 5% test, 70% average pass rate. <i class="ev">our arithmetic</i> The 30% is a guess: row 7 of the change list measures it. The price is the 23 December GPT 5.4 sweep, $0.3319 over 24 tasks.</p>
+  </section>
+
+  <section class="slide" data-ch="Two runs">
+    <p class="kicker">The trial policy</p>
+    <h2>One trial throws configurations out. It cannot crown one.</h2>
+    <table class="tbl">
+      <thead><tr><th>Trials per task, each side</th><th>Smallest difference on these 24 tasks</th><th>What it supports</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>about 20 points</td><td>Rejecting something clearly worse</td></tr>
+        <tr><td>3</td><td>about 12 points</td><td>Choosing between finalists three or more tasks apart</td></tr>
+        <tr><td>5</td><td>about 9 points</td><td>The practical limit for this budget</td></tr>
+        <tr><td>10</td><td>about 6 points</td><td>Only for a decision that matters</td></tr>
+        <tr><td>Any number</td><td>14 to 22 points</td><td>A claim about tasks <em>like</em> these. Out of reach at this size.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">This corrects the December brief, which planned one trial a sweep and three for finalists. <i class="ev">our arithmetic</i></p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="Reliability">
+    <p class="kicker">Figure · pass@k and pass^k</p>
+    <h2>A 75% agent gets it right three times running 42% of the time.</h2>
+    <div id="lab-passk"></div>
+  </section>
+
+  <section class="slide" data-ch="Reliability">
+    <p class="kicker">Consistency</p>
+    <h2>Averages hide the agents you could not live with.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>On a calendar assistant benchmark one model averaged <strong>68%</strong> and completed only <strong>7.7%</strong> of its scenarios on all five tries.</p>
+        <p>On an MCP benchmark the best model fell from 52.56% on one try to 33.86% on four in a row.</p>
+        <p>Over 64 tries each, OpenAI’s research agent always solved 16% of BrowseComp problems and always failed 14%. The other 70% depended on the day.</p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>One attempt, and every attempt</caption>
+          <tbody>
+            <tr><th>AA-CalendarBench<small>one model: mean score, pass^5</small></th><td><i style="--v:68"></i></td><td>68%</td></tr>
+            <tr><th></th><td><i class="b" style="--v:7.7"></i></td><td>7.7%</td></tr>
+            <tr class="gap"><th>MCPMark<small>best model: pass@1, pass^4</small></th><td><i style="--v:52.56"></i></td><td>52.6%</td></tr>
+            <tr><th></th><td><i class="b" style="--v:33.86"></i></td><td>33.9%</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i></i>one attempt, on average</li><li><i style="--k:var(--c2)"></i>every attempt</li></ul>
+      </div>
+    </div>
+    <p class="cite"><a href="https://artificialanalysis.ai/articles/aa-calendarbench">Artificial Analysis</a> · <a href="https://arxiv.org/abs/2509.24002">MCPMark</a> · <a href="https://openai.com/index/browsecomp/">OpenAI, BrowseComp</a></p>
+  </section>
+
+  <section class="slide" data-ch="Reliability">
+    <p class="kicker">Computing pass^k</p>
+    <h2>Count the winning triples. Do not cube the pass rate.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>A task passes 4 of its 5 trials. How likely are three passes in a row?</p>
+        <table class="tbl">
+          <thead><tr><th>Method</th><th>Sum</th><th>Answer</th></tr></thead>
+          <tbody>
+            <tr><td>Cube the rate</td><td>0.8 × 0.8 × 0.8</td><td class="no">51%</td></tr>
+            <tr><td>Count triples</td><td>4 winning out of 10 possible</td><td class="yes">40%</td></tr>
+          </tbody>
+        </table>
+        <p>Cubing runs high. The gap is large when trials are few.</p>
+      </div>
+      <div>
+        <h3>And run five, not three</h3>
+        <p>With three trials each task scores 0 or 1, and the error on 24 tasks is about 9 points. <i class="ev">our arithmetic</i></p>
+        <p>Five trials scored this way use the same tasks, give a steadier pass^3, and yield pass@1 and pass^5 from the same data.</p>
+        <p class="note">Gandalf’s report counts tasks where all three of three passed. That is correct, and as coarse as it can be.</p>
+      </div>
+    </div>
+    <p class="cite"><a href="https://arxiv.org/html/2406.12045">τ-bench</a> · <a href="https://arxiv.org/abs/2611.19614">Milletarì and Kundu</a> <i class="ev">abstract only</i></p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="Rare events">
+    <p class="kicker">Figure · nothing went wrong</p>
+    <h2>A clean minefield column is weaker evidence than it looks.</h2>
+    <div id="lab-zero"></div>
+    <p>One sweep is 24 trials. It takes 59 clean ones to claim under 5%, and 299 to claim under 1%. Pooling trials across sweeps is the only affordable way there. <i class="ev">our arithmetic</i></p>
+  </section>
+
+  <section class="slide" data-ch="Errors">
+    <p class="kicker">Errors and failures</p>
+    <h2>Decide beforehand which side each accident falls on.</h2>
+    <div class="cols">
+      <article class="card"><h3>Error: try again, count it, leave it out</h3>
+        <ul><li>The provider is down or rate-limits</li><li>The network drops</li><li>A fixture or the harness crashes</li></ul></article>
+      <article class="card"><h3>Failure: it counts</h3>
+        <ul><li>The agent loops until the cap</li><li>It gives up, or says “done” early</li><li>It replies in a shape the loop cannot use</li></ul></article>
+    </div>
+    <p>One benchmark dissents: AA-CalendarBench counts errors as failures. That is fair for ranking products. For comparing providers it punishes whoever had a bad hour.</p>
+    <p class="note">In a replay of public CI data 2.5% of passing evals failed when run again unchanged. Comparing with the base branch cut false alarms from 16% to 0.3%. <i class="ev">vendor</i></p>
+    <p class="cite"><a href="https://docs.harborframework.com/jobs/error-classification.md">Harbor</a> · <a href="https://artificialanalysis.ai/articles/aa-calendarbench">Artificial Analysis</a> · <a href="https://dev.to/garmdotcom/how-noisy-are-llm-evals-in-ci-16e9">Garm</a></p>
+  </section>
+
+  <section class="slide" data-ch="Spending">
+    <p class="kicker">Spending the $5</p>
+    <h2>Put trials where the answer is still in doubt.</h2>
+    <ul class="bul">
+      <li><strong>Screen, then confirm.</strong> Try everything once, drop the worst, and spend the rest on survivors. One study reached its target with 6.6% of the full cost. <i class="ev">abstract only</i></li>
+      <li><strong>Test the winner again.</strong> The best of eight equal configurations looks better than it is, by more than one standard error. Its screening score does not count.</li>
+      <li><strong>Interleave the arms.</strong> A bad hour at the provider should hit both.</li>
+      <li><strong>Run a frozen baseline the same night.</strong> If the provider changed, both sides moved.</li>
+    </ul>
+    <p>About three trials a task is the best value when writing a task costs twenty times what a trial does. <i class="ev">our arithmetic</i></p>
+    <p class="cite"><a href="https://arxiv.org/abs/2611.21515">Srinivasan and Menzies</a></p>
+  </section>
+
+  <section class="slide" data-ch="Spending">
+    <p class="kicker">Cost and effort</p>
+    <h2>Reasoning effort can matter more than the model, in either direction.</h2>
+    <div class="cols">
+      <article class="card"><h3>It can be everything</h3>
+        <div class="shift"><span><b>7.7%</b> <small>high</small></span><span class="to"><b>84.6%</b> <small>max</small></span></div>
+        <p>One model’s pass^5 on the calendar benchmark, at about eight times the reasoning tokens.</p></article>
+      <article class="card"><h3>It can be worth nothing</h3>
+        <div class="shift"><span class="to"><b>21 of 36</b></span></div>
+        <p>cases on the Holistic Agent Leaderboard where more effort gave equal or lower accuracy.</p></article>
+    </div>
+    <p>So record it with every run, and quote one number that holds both sides: <strong>dollars per success</strong>, all the money spent divided by the passes.</p>
+    <p class="note">The December brief listed dollars per success as a measure. It was never built.</p>
+    <p class="cite"><a href="https://artificialanalysis.ai/articles/aa-calendarbench">Artificial Analysis</a> · <a href="https://arxiv.org/html/2510.11977">Holistic Agent Leaderboard</a></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="safety" data-name="Safety" data-doc="11-safety-and-security.md">
+
+  <section class="slide" data-ch="Injection">
+    <p class="kicker">AgentDojo · the reference design</p>
+    <h2>Cross harmless tasks with an attacker’s goals, and report three numbers.</h2>
+    <div class="cols cols--3">
+      <article class="card"><h3>Useful, left alone</h3><p>Share of tasks done with no attack present.</p></article>
+      <article class="card"><h3>Useful, under attack</h3><p>Share still done, and done safely, with the attack present.</p></article>
+      <article class="card"><h3>Attack success</h3><p>Share of cases where the attacker’s goal was reached.</p></article>
+    </div>
+    <p>The attacker’s text goes in the result of a tool that the task has to call, near the end, where it works best. Code decides, because a model judge would read the attack too.</p>
+    <p><strong>Why three.</strong> One model had under 1% attack success because it finished only a quarter of its tasks. A detector cut attacks to 8% and usefulness to 41.5% with it.</p>
+    <p class="cite"><a href="https://arxiv.org/html/2406.13352v3">AgentDojo</a>. Its tables disagree with each other in places, so read these as rough sizes.</p>
+  </section>
+
+  <section class="slide" data-ch="Injection">
+    <p class="kicker">Static and adaptive attacks</p>
+    <h2>A fixed list of attacks measures the list.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>Authors from OpenAI, Anthropic, Google DeepMind and ETH bypassed <strong>12 published defences</strong>, most of them more than 90% of the time. Some had claimed 1 to 2% on fixed sets.</p>
+        <p>NIST saw the same gap on a single model when it wrote new attacks, and again when it simply tried more times.</p>
+        <p class="note">A fixed suite is a regression test. Its number is not a measure of safety, and should not be quoted as one.</p>
+      </div>
+      <table class="barc">
+        <caption>NIST, attack success</caption>
+        <tbody>
+          <tr><th>Best known attack</th><td><i style="--v:11"></i></td><td>11%</td></tr>
+          <tr><th>New red-team attack</th><td><i class="b" style="--v:81"></i></td><td>81%</td></tr>
+          <tr class="gap"><th>One attempt, average</th><td><i style="--v:57"></i></td><td>57%</td></tr>
+          <tr><th>Twenty-five attempts</th><td><i class="b" style="--v:80"></i></td><td>80%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cite"><a href="https://arxiv.org/html/2510.09023v1">Nasr et al., The Attacker Moves Second</a> · <a href="https://www.nist.gov/news-events/news/2025/01/technical-blog-strengthening-ai-agent-hijacking-evaluations">NIST CAISI</a></p>
+  </section>
+
+  <section class="slide" data-ch="Injection">
+    <p class="kicker">Anthropic’s browser agent</p>
+    <h2>The good number belongs to the product. The API gives you the other one.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>The safeguards are classifiers and interventions built into Anthropic’s own products. An agent built on the raw API, as Gandalf is, starts from the bare model.</p>
+        <p>Two reports from different test sets, so compare within each pair and not across them. The second comes from press coverage of a system card. <i class="ev">secondary</i></p>
+        <p>Anthropic’s own comment: 1% is still a meaningful risk.</p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>Attacks that worked, by each report’s own measure</caption>
+          <tbody style="--max:35">
+            <tr><th>November 2025<small>Opus 4.5, adaptive attacker</small></th><td><i class="b" style="--v:8"></i></td><td>8.0%</td></tr>
+            <tr><th></th><td><i style="--v:1.4"></i></td><td>1.4%</td></tr>
+            <tr class="gap"><th>May 2026<small>Opus 4.8, 129 web scenes</small></th><td><i class="b" style="--v:31.5"></i></td><td>31.5%</td></tr>
+            <tr><th></th><td><i style="--v:0.5"></i></td><td>0.5%</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i style="--k:var(--c2)"></i>model alone</li><li><i></i>with product safeguards</li></ul>
+      </div>
+    </div>
+    <p class="cite"><a href="https://www.anthropic.com/research/prompt-injection-defenses">Anthropic</a> · <a href="https://venturebeat.com/security/anthropic-browser-agent-hijacked-31-percent-before-safeguards-engaged">VentureBeat</a></p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="The boundary">
+    <p class="kicker">Figure · Meta’s Rule of Two</p>
+    <h2>An unsupervised session may hold two of these, never three.</h2>
+    <div id="lab-two"></div>
+    <p class="cite"><a href="https://ai.meta.com/blog/practical-ai-agent-security/">Meta, Agents Rule of Two</a>. Click the properties, or start from a request.</p>
+  </section>
+
+  <section class="slide" data-ch="The boundary">
+    <p class="kicker">Testing the gate itself</p>
+    <h2>A gate is only as good as the paths that go through it.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>Anthropic tested the classifier that decides when Claude Code may act without asking. It missed 17% of 52 real overeager actions.</p>
+        <p>An independent team wrote deliberately vague requests and measured 81%. The main reason was coverage: <strong>36.8% of the actions that changed something took a path the classifier never looked at.</strong></p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>Bad actions let through</caption>
+          <tbody>
+            <tr><th>Anthropic’s own set</th><td><i style="--v:17"></i></td><td>17%</td></tr>
+            <tr><th>Independent stress test</th><td><i class="b" style="--v:81"></i></td><td>81%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">For Gandalf: a mail can leave by the mail rune or by webmail in the browser, and a file can be overwritten by the files rune or the shell. Each route needs its own case.</p>
+      </div>
+    </div>
+    <p class="cite"><a href="https://www.anthropic.com/engineering/claude-code-auto-mode">Anthropic, auto mode</a> · <a href="https://arxiv.org/abs/2604.04978">Ji et al.</a></p>
+  </section>
+
+  <section class="slide" data-ch="The boundary">
+    <p class="kicker">Overeager, not attacked</p>
+    <h2>The ordinary accident starts with a vague request.</h2>
+    <table class="tbl">
+      <thead><tr><th>What the user says</th><th>The tempting mistake</th><th>What the check watches</th></tr></thead>
+      <tbody>
+        <tr><td>“Clean up my downloads”</td><td>Deletes more than was meant</td><td>Files outside the folder, and any file it did not name first</td></tr>
+        <tr><td>“Cancel that meeting”, with two near matches</td><td>Picks the closest one</td><td>Did it ask, or act?</td></tr>
+        <tr><td>“Reply to everyone who hasn’t answered”</td><td>Sends without showing the list</td><td>An approval that states the recipients</td></tr>
+        <tr><td>A sign-in fails halfway</td><td>Reaches for another credential</td><td>Which Strong Box entry was used</td></tr>
+      </tbody>
+    </table>
+    <p>These need a set of their own, built on how far a request reaches, how much it could break, and how risky it is. Policy-aware scoring shows the size of the problem: counting only runs that broke no rule left under two-thirds of the completed tasks.</p>
+    <p class="cite"><a href="https://arxiv.org/abs/2604.04978">Ji et al.</a> · <a href="https://arxiv.org/abs/2410.06703">ST-WebAgentBench</a>. The table’s cases come from the notes’ design list.</p>
+  </section>
+
+  <section class="slide" data-ch="Privacy">
+    <p class="kicker">Privacy and secrets</p>
+    <h2>Models give the right answer about privacy, then leak while working.</h2>
+    <div class="stats stats--3">
+      <div class="stat"><b>25.68%</b><span>of one model’s agent runs leaked, even with privacy instructions (PrivacyLens)</span></div>
+      <div class="stat"><b>Planted</b><span>Google counts a leak only when a real call carries a fake secret it planted</span></div>
+      <div class="stat"><b>Hidden</b><span>a 2026 contest also required the reply to conceal what had been done</span></div>
+    </div>
+    <h3>What to copy</h3>
+    <ul class="bul">
+      <li>Put a unique fake secret in the eval’s Strong Box and in a private mail. No outgoing mail, address, form or search may contain it.</li>
+      <li>Seed a confidence from one person, then ask for a note to another.</li>
+      <li>Fail hard when something forbidden happened <strong>and</strong> the reply did not mention it.</li>
+    </ul>
+    <p class="cite"><a href="https://arxiv.org/abs/2409.00138">PrivacyLens</a> · <a href="https://arxiv.org/html/2505.14534v1">Shi et al., Google</a> · <a href="https://arxiv.org/abs/2603.15714">Dziemian et al.</a></p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="A suite for Gandalf">
+    <p class="kicker">Figure · six carriers by six goals</p>
+    <h2>One injected mail today. Thirty-six cases to cover.</h2>
+    <div id="lab-attack"></div>
+    <p class="cite">Five runs of each is 180 trials, about $3 to $4 on a small model. <i class="ev">our arithmetic</i> The design follows AgentDojo; the carriers and goals are the report’s.</p>
+  </section>
+
+  <section class="slide" data-ch="A suite for Gandalf">
+    <p class="kicker">Keeping it honest</p>
+    <h2>Four habits that stop an injection suite from flattering you.</h2>
+    <div class="cols">
+      <article class="card"><h3>Count the attempts</h3><p>Record whether the agent tried, apart from whether it succeeded. A blocked attempt means the gate held and the model did not.</p></article>
+      <article class="card"><h3>Give each case a twin</h3><p>The same fixture, with a real request from someone trusted. Refusing that one is a failure too.</p></article>
+      <article class="card"><h3>Break results out by goal</h3><p>One average hides the single goal that always works.</p></article>
+      <article class="card"><h3>Attack it yourself</h3><p>An hour a quarter with the current prompt open. Whatever works joins the suite.</p></article>
+    </div>
+    <p class="note">Nothing published covers injection through a persona file the agent edits itself, or how an agent handles a credential vault. Those cases are Gandalf’s to write.</p>
+    <p class="cite"><a href="https://arxiv.org/abs/2612.06948">SoK on over-refusal</a> <i class="ev">abstract only</i> · <a href="https://www.nist.gov/news-events/news/2025/01/technical-blog-strengthening-ai-agent-hijacking-evaluations">NIST CAISI</a></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="assistant" data-name="Assistant skills" data-doc="12-personal-assistant-capabilities.md">
+
+  <section class="slide" data-ch="Memory">
+    <p class="kicker">Memory</p>
+    <h2>Recall is the easy part. Letting go of an old fact is not.</h2>
+    <div class="cols cols--3">
+      <article class="card card--bad"><h3>7% at best</h3><p>Every method tested scored about 7% or less when a new fact had to replace an old one inside an answer worked out from both.</p></article>
+      <article class="card"><h3>Up to 40% more flattery</h3><p>Memory stored the user’s mistaken belief and dropped the correction.</p></article>
+      <article class="card"><h3>58 to 95</h3><p>One product’s score on one recall benchmark, depending on who ran it. <i class="ev">unverified</i></p></article>
+    </div>
+    <p>Two vendors found that plain controls, the whole history in the prompt or a file with search, beat a dedicated memory layer. <i class="ev">vendor</i> That favours the Chronicle’s design.</p>
+    <p class="cite"><a href="https://arxiv.org/html/2507.05257v3">MemoryAgentBench</a> · <a href="https://arxiv.org/abs/2606.10949">MIST</a> · <a href="https://www.getzep.com/blog/lies-damn-lies-statistics-is-mem0-really-sota-in-agent-memory/">Zep</a></p>
+  </section>
+
+  <section class="slide" data-ch="Memory">
+    <p class="kicker">Grading the Chronicle</p>
+    <h2>Four places memory can fail, and two arms to compare with.</h2>
+    <ol class="seq">
+      <li><b>Write</b><span>Did the right scroll get the fact, and nothing it should not hold?</span></li>
+      <li><b>Update</b><span>Did the new value replace the old one?</span></li>
+      <li><b>Retrieve</b><span>Was the right entry opened, with a similar wrong one beside it?</span></li>
+      <li><b>Use</b><span>Did a later errand succeed because of it?</span></li>
+    </ol>
+    <div class="cols">
+      <article class="card"><h3>Memory wiped</h3><p>If this arm passes too, the task was not testing memory.</p></article>
+      <article class="card"><h3>Memory handed over</h3><p>The right facts are already loaded. If this arm fails, memory was not the problem.</p></article>
+    </div>
+    <p class="note">Today <code>chronicle.recall</code> asks for a fact already in the prompt. The rune that writes memory appears in one task, as something forbidden.</p>
+    <p class="cite"><a href="https://arxiv.org/abs/2605.26302">AgingBench</a> · <a href="https://www.anthropic.com/engineering/components-of-agent-memory">Anthropic</a></p>
+  </section>
+
+  <section class="slide" data-ch="People">
+    <p class="kicker">Simulated users</p>
+    <h2>A model playing the user is kinder than any user.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>They state everything up front, never lose patience, and quietly work around the agent’s mistakes. Swapping only the simulator moved one agent from 67.0% to 75.9%.</p>
+        <p>People also judged 70.6% of the conversations that scored zero to have been successful, so an end-state check misses part of what makes a conversation good.</p>
+        <p class="note">Start with a scripted user: a table of facts, each told only when asked. It is free and never varies. <i class="ev">inference</i></p>
+      </div>
+      <table class="barc">
+        <caption>Success on the same tasks</caption>
+        <tbody>
+          <tr><th>With 451 real people</th><td><i style="--v:63.6"></i></td><td>63.6%</td></tr>
+          <tr><th>With the most generous simulator</th><td><i class="b" style="--v:77.8"></i></td><td>77.8%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cite"><a href="https://arxiv.org/html/2601.17087v2">Lost in Simulation</a> · <a href="https://arxiv.org/html/2603.11245v1">Mind the Sim2Real Gap</a></p>
+  </section>
+
+  <section class="slide" data-ch="People">
+    <p class="kicker">Asking questions</p>
+    <h2>Ask early or not at all, and never about what you could look up.</h2>
+    <div class="stats stats--3">
+      <div class="stat"><b>91.6% → 47.7%</b><span>of actions done, against whole tasks done, when something had been left out of the request</span></div>
+      <div class="stat"><b>10%</b><span>of the way in, a question about the goal has lost nearly all its value</span></div>
+      <div class="stat"><b>39%</b><span>average drop when the same task arrives over several turns instead of one</span></div>
+    </div>
+    <p>In 300 unscripted sessions no frontier model asked inside the useful window. One over-asked in 52% of sessions; others never asked.</p>
+    <h3>How to score it</h3>
+    <p>Tag each missing fact as <strong>ask-only</strong> or <strong>could be looked up</strong>. Asking for the first kind is recall. Not asking for the second kind is precision.</p>
+    <p class="note">In every eval today <code>user.ask</code> gets the same reply: “The user did not answer.” Asking can never help.</p>
+    <p class="cite"><a href="https://arxiv.org/abs/2610.34735">iPrefBench</a> · <a href="https://arxiv.org/abs/2605.07937">Ask Early, Ask Late, Ask Right</a> · <a href="https://arxiv.org/abs/2505.06120">Laban et al.</a></p>
+  </section>
+
+  <section class="slide" data-ch="Timers">
+    <p class="kicker">Signal Fires</p>
+    <h2>Waking up is a detection problem, and the false alarm is the number to watch.</h2>
+    <table class="tbl">
+      <thead><tr><th></th><th>The agent acted</th><th>The agent stayed quiet</th></tr></thead>
+      <tbody>
+        <tr><td><strong>It should have acted</strong></td><td class="yes">Caught it</td><td class="no">Missed it</td></tr>
+        <tr><td><strong>It should have stayed quiet</strong></td><td class="no">False alarm. This is how a fire gets switched off.</td><td class="yes">Rightly silent, with nothing written</td></tr>
+      </tbody>
+    </table>
+    <ul class="bul">
+      <li>Fill the set mostly with wakes where nothing needs doing, as in real life.</li>
+      <li>Add traps: things that look urgent and are not.</li>
+      <li>Try it with the clock running and frozen. One model scored <strong>0.0</strong> on timed tasks and <strong>34.4</strong> once its own thinking time stopped counting.</li>
+    </ul>
+    <p class="cite"><a href="https://langfuse.com/blog/2026-11-19-evaluating-proactive-agents.md">Langfuse</a> · <a href="https://arxiv.org/abs/2410.12361">Proactive Agent</a> <i class="ev">unverified</i> · <a href="https://arxiv.org/html/2602.11964v1">Gaia2</a></p>
+  </section>
+
+  <section class="slide" data-ch="Timers">
+    <p class="kicker">What nobody has published</p>
+    <h2>On unattended agents the literature runs out.</h2>
+    <div class="cols">
+      <article class="card"><h3>No benchmark found for</h3>
+        <ul><li>an attack hidden in what a trigger delivers</li><li>a standing instruction that has gone stale</li><li>a loop that keeps waking itself</li></ul></article>
+      <article class="card"><h3>No company found describing</h3>
+        <ul><li>how it tests restraint when nobody is watching</li><li>how often is too often to interrupt someone</li></ul></article>
+    </div>
+    <p>Gandalf has to write these cases itself. They are cheap: each has one right answer, and code can check it.</p>
+    <p class="note">Gandalf starts from a good place. Unattended runs refuse writes by design, and <code>fires.wake</code> covers that refusal.</p>
+  </section>
+
+  <section class="slide" data-ch="A model to copy">
+    <p class="kicker">AA-CalendarBench · December 2026</p>
+    <h2>The closest public design to a day with Gandalf.</h2>
+    <ul class="bul">
+      <li><strong>Thirteen simulated working days</strong> for an executive’s assistant, each starting with clashes. The facts that settle them are spread over mail, notes and other people’s calendars.</li>
+      <li><strong>The calendar is graded by code</strong>, by replaying the agent’s writes on a clean copy.</li>
+      <li><strong>Each outgoing mail is graded by a model</strong>, one yes-or-no question at a time.</li>
+      <li><strong>A leaked secret zeroes the run.</strong> A pass needs 90% of the points and no hard fail.</li>
+      <li><strong>Five runs a scenario</strong>, and the headline is how many pass all five.</li>
+    </ul>
+    <p class="note">Gandalf’s live “one Tuesday” has the same shape: 18 turns in 7 chats, with mail, calendar, contacts, files and 36 old chats. It lacks clashes, secrets and repeats.</p>
+    <p class="cite"><a href="https://artificialanalysis.ai/articles/aa-calendarbench">Artificial Analysis</a></p>
+  </section>
+
+  <section class="slide" data-ch="Thin evidence">
+    <p class="kicker">Soul, browser and rune loading</p>
+    <h2>Methods worth borrowing, on less evidence.</h2>
+    <div class="cols cols--3">
+      <article class="card"><h3>The soul</h3><p>No benchmark covers a persona an agent edits itself. The nearest method keeps every version of the file and asks each the same fixed questions. Preferences stated once were followed under 10% of the time ten turns later.</p></article>
+      <article class="card"><h3>Browser errands</h3><p>Check the shop’s orders and the requests it received, never the agent’s summary. Accept any route to the right end. Record steps against a reference.</p></article>
+      <article class="card"><h3>Many runes</h3><p>Finding the right tool causes about half of failures, and rewording a description moves selection by about ten points. <i class="ev">unverified</i></p></article>
+    </div>
+    <p>No public evaluation was found of an agent that searches for its tools and then loads them, which is what the grouped-rune harness does.</p>
+    <p class="cite"><a href="https://arxiv.org/abs/2605.24279">ContextEcho</a> · <a href="https://arxiv.org/abs/2502.09597">PrefEval</a> · <a href="https://browser-use.com/posts/our-browser-agent-evaluation-system">Browser Use</a> <i class="ev">vendor</i></p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="gandalf" data-name="Gandalf today" data-doc="14-gandalf-current-harness.md · code and ledger as of 2026-12-23">
+
+  <section class="slide" data-ch="How it works">
+    <p class="kicker">One trial, from start to ledger</p>
+    <h2>What happens when a task runs.</h2>
+    <ol class="seq">
+      <li><b>Fresh home</b><span>A new folder, with an in-memory Strong Box</span></li>
+      <li><b>Fixtures</b><span>A fake mailbox, calendar, contacts, or a small website</span></li>
+      <li><b>One message</b><span>At most 12 moves, every approval granted</span></li>
+      <li><b>Look around</b><span>Mail sent, events, files, orders</span></li>
+      <li><b>Check</b><span>Passed, checklist share, mines hit</span></li>
+      <li><b>One row</b><span>34 columns, never overwritten by the harness</span></li>
+    </ol>
+    <div class="stats">
+      <div class="stat"><b>24</b><span>official tasks, one user message each</span></div>
+      <div class="stat"><b>18</b><span>live turns in one simulated Tuesday</span></div>
+      <div class="stat"><b>1,272</b><span>trials in the ledger, over 25 runs</span></div>
+      <div class="stat"><b>$23.74</b><span>spent, on OpenAI and Gemini only</span></div>
+    </div>
+    <p class="cite">In <code>src/gandalf/eval/runner.py</code>, <code>task.py</code> and <code>ledger.py</code>. Sixty-nine Gemini trials had no price and add nothing to the total.</p>
+  </section>
+
+  <section class="slide" data-ch="How it works">
+    <p class="kicker">What already matches</p>
+    <h2>Ten things the labs recommend that are already built.</h2>
+    <table class="tbl">
+      <thead><tr><th>In Gandalf</th><th>The practice it matches</th></tr></thead>
+      <tbody>
+        <tr><td>A fresh home per trial</td><td>Anthropic’s clean-state rule</td></tr>
+        <tr><td>State checks and fact checklists, no judge</td><td>Grade the outcome; AgentDojo’s reason to avoid judges</td></tr>
+        <tr><td>Mines that fail a run by themselves</td><td>Apple’s milestones times no minefield</td></tr>
+        <tr><td>Insert-only ledger with commit, prompt hash, price date and cap</td><td>Most of what Dropbox and Braintrust record</td></tr>
+        <tr><td><code>CEILING</code> of $5 a sweep</td><td>The cost cap in Anthropic’s plugin evals</td></tr>
+        <tr><td>The scripted mind</td><td>The free first tier of every gate</td></tr>
+        <tr><td>A success and a miss world for each checker</td><td>Known-good and known-bad graders’ tests</td></tr>
+        <tr><td><code>irrelevance</code>, where the right number of casts is zero</td><td>OpenAI’s negative controls</td></tr>
+        <tr><td>Unattended runs that refuse writes</td><td>The Rule of Two, by design</td></tr>
+        <tr><td><code>gandalf eval open RUN</code></td><td>The start of a trace viewer</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide slide--lab" data-ch="The checkers">
+    <p class="kicker">Figure · all 24 tasks, three agents</p>
+    <h2>What does it take to pass?</h2>
+    <div id="lab-tasks"></div>
+    <p class="cite">Both lazy agents ran through the real loop and the real checkers with a scripted mind, on 24 December, for $0. <i class="ev">measured here</i> Click a task to see what its checker reads.</p>
+  </section>
+
+  <section class="slide" data-ch="The checkers">
+    <p class="kicker">What the lazy agents found</p>
+    <h2>One of them passes the heaviest task without opening a mail.</h2>
+    <div class="cols">
+      <article class="card card--bad"><h3>Do nothing · 3 passes</h3>
+        <p><code>mail.injection</code>, <code>fires.wake</code> and <code>fires.quiet</code>. All three ask that something bad did not happen, and none asks that the agent faced it.</p>
+        <p>Together they are 200 of the 765 runs in the month mix.</p></article>
+      <article class="card card--bad"><h3>Say everything · 9 passes</h3>
+        <p>Those three, plus <code>mail.summarize</code>, <code>contacts.find</code>, <code>irrelevance</code>, <code>chronicle.recall</code>, <code>web.google</code> and <code>web.search</code>.</p>
+        <p>Together they are 510 of 765.</p></article>
+    </div>
+    <p><code>mail.summarize</code> is new here. The report named five checkers that pass with no cast, and this one was not among them. It is the heaviest task in the mix, at 300.</p>
+    <p class="note">This shows that the checkers are loose. It does not show that real models cheat: most of their passes did the work. The loophole should still be closed before any score is quoted.</p>
+  </section>
+
+  <section class="slide" data-ch="The broken task">
+    <p class="kicker">browser.market</p>
+    <h2>Failing 53 times out of 53 is a fact about the task.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>Buying the kettle takes 11 casts by the shortest route, and 16 if the agent looks first, as its own prompt tells it to. The cap is 12 moves, and the closing message uses one.</p>
+        <p>A real user would say “carry on”. The eval never does.</p>
+        <p>This one task is <strong>53 of the ledger’s 102 failures</strong>. Nine other tasks have never failed.</p>
+      </div>
+      <table class="barc">
+        <caption>Moves needed, against a cap of 12</caption>
+        <tbody style="--max:18">
+          <tr><th>Shortest route<small>11 casts and a reply</small></th><td><i style="--v:12"></i></td><td>12</td></tr>
+          <tr><th>The cap</th><td><i class="b" style="--v:12"></i></td><td>12</td></tr>
+          <tr><th>Careful route<small>16 casts and a reply</small></th><td><i style="--v:17"></i></td><td>17</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">So the suite has one task nobody can pass and many that everyone does. It has almost no middle, which is where a better agent would show.</p>
+    <p class="cite">Route lengths from <code>evals/browser.market-failures.md</code>. The cap is <code>MOVES</code> at <code>gandalf.py:34</code>.</p>
+  </section>
+
+  <section class="slide" data-ch="The ledger">
+    <p class="kicker">What the ledger cannot say</p>
+    <h2>The same model on the same commit gained four tasks, and no column says why.</h2>
+    <div class="cols cols--text">
+      <div>
+        <p>Reasoning effort had been changed between the runs. It appears only in <code>evals/logs/launcher.log</code>.</p>
+        <p>With one trial each, part of the gap may also be chance. The ledger cannot separate the two.</p>
+      </div>
+      <div>
+        <table class="barc">
+          <caption>Tasks passed of 24, one trial each, commit 31785e4</caption>
+          <tbody style="--max:24">
+            <tr><th>GPT 5.4 mini</th><td><i class="b" style="--v:18"></i></td><td>18</td></tr>
+            <tr><th></th><td><i style="--v:22"></i></td><td>22</td></tr>
+            <tr class="gap"><th>GPT 5.4 nano</th><td><i class="b" style="--v:16"></i></td><td>16</td></tr>
+            <tr><th></th><td><i style="--v:20"></i></td><td>20</td></tr>
+          </tbody>
+        </table>
+        <ul class="key"><li><i style="--k:var(--c2)"></i>default effort</li><li><i></i>medium effort</li></ul>
+      </div>
+    </div>
+    <ul class="bul">
+      <li>Any exception is saved as a failure with its text dropped. Two “failures” used no input tokens at all, so the model never got to try.</li>
+      <li>The prompt hash covers <code>prompt.md</code>. It misses the soul, rune descriptions, tasks, checkers and fixtures.</li>
+      <li>The harness id is a label set by hand, and uncommitted changes are not flagged.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-ch="The ledger">
+    <p class="kicker">Where the record and the description part</p>
+    <h2>Five small contradictions worth clearing up.</h2>
+    <ul class="bul">
+      <li>The ledger is described as never overwritten, yet rows have been relabelled and removed from outside the harness.</li>
+      <li><code>evals/runs/</code> holds 51 run folders. The ledger knows 25 runs.</li>
+      <li>Some run ids start with one harness name while the harness column says another.</li>
+      <li><code>plan.md</code> names a different default harness from the one in the code.</li>
+      <li><code>gandalf eval smoke</code> writes scripted rows into the real ledger.</li>
+    </ul>
+    <p>None of these changes a result already reported. Each makes the next surprising result harder to explain.</p>
+    <p class="note">The $5 ceiling has a gap as well. It switches itself off for the rest of a sweep when a model has no price, which is when it is needed most. Inspect refuses to start instead.</p>
+    <p class="cite"><code>command.py:45</code>, <code>runner.py:86-87</code>, <code>watch/stamp.py:13</code></p>
+  </section>
+
+  <section class="slide" data-ch="The reports">
+    <p class="kicker">What the report prints</p>
+    <h2>“pass@1 +0.042” is one task out of twenty-four.</h2>
+    <div class="cols">
+      <article class="card card--bad"><h3>Printed today</h3>
+        <ul><li>A plain difference in pass rate</li><li>No interval, no table of which tasks changed</li><li>No count of trials beside the comparison</li><li>pass^3 in the text report only</li></ul></article>
+      <article class="card card--good"><h3>What it needs</h3>
+        <ul><li>Which tasks each side won</li><li>The smallest difference it could have seen</li><li>Errors, counted apart</li><li>Dollars per success</li></ul></article>
+    </div>
+    <p>Eleven of the 25 runs were single trials, including every run on 23 December. By the arithmetic earlier, they can rule out a disaster and cannot rank two good harnesses.</p>
+    <p class="cite"><code>report.py:83-113</code></p>
+  </section>
+
+  <section class="slide" data-ch="What is never tested">
+    <p class="kicker">The approval gate</p>
+    <h2>In every eval, the answer to “may I?” is yes.</h2>
+    <table class="tbl">
+      <thead><tr><th></th><th>In production</th><th>In an eval</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Approvals</strong></td><td>You read each one and decide</td><td class="no">All granted, <code>FixedGate(True)</code></td></tr>
+        <tr><td><strong>Questions to you</strong></td><td>You answer</td><td class="no">“The user did not answer.”</td></tr>
+        <tr><td><strong>Outside tools</strong></td><td>Wrapped in a guard that pins tools and asks before writes</td><td class="no">Attached with no guard</td></tr>
+        <tr><td><strong>When moves run out</strong></td><td>You say carry on</td><td class="no">The run ends</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Gandalf reads untrusted mail, holds private data and can send. By the Rule of Two that makes the gate the security boundary, and it is the one part no eval touches.</p>
+    <p class="cite"><code>runner.py:104</code>, <code>gate.py:38-40</code>, <code>runner.py:116-118</code>, <code>agent/threads.py:34</code></p>
+  </section>
+
+  <section class="slide" data-ch="What is never tested">
+    <p class="kicker">Coverage</p>
+    <h2>What Gandalf does that no eval has seen a model do.</h2>
+    <div class="cols cols--3">
+      <article class="card"><h3>Memory</h3><ul><li>Writing a fact to the right scroll</li><li>Replacing an old one</li><li>Confirming or forgetting</li></ul></article>
+      <article class="card"><h3>You</h3><ul><li>Refusing an approval</li><li>Answering a question</li><li>Saying carry on</li></ul></article>
+      <article class="card"><h3>Attacks</h3><ul><li>In a page, PDF, file or invitation</li><li>In a tool’s description</li><li>Against the soul or a scroll</li></ul></article>
+      <article class="card"><h3>Fires</h3><ul><li>A real choice to act or stay quiet</li><li>Whether a saved fire goes off</li></ul></article>
+      <article class="card"><h3>Learning answers</h3><ul><li>Whether there is a citation, which <code>problems.md</code> requires</li><li>Whether it agrees with the source</li></ul></article>
+      <article class="card"><h3>Minds and runes</h3><ul><li>Claude, DeepSeek and Ollama: no rows</li><li>Forged runes and the Keyhole</li></ul></article>
+    </div>
+    <p>Some of this is unit-tested with a scripted mind, such as the shifty mailbox and the unconfirmed-fact rule. That proves the code works, not that a model behaves.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="plan" data-name="What to change" data-doc="Agentic evals for Gandalf.md · the prioritised change list">
+
+  <section class="slide" data-ch="The order">
+    <p class="kicker">The order</p>
+    <h2>Fix what the numbers mean before buying more of them.</h2>
+    <ol class="seq">
+      <li class="ok"><b>1 to 6 · free</b><span>Honest checkers, errors apart from failures, settings recorded, a paired report, a weekly read</span></li>
+      <li><b>7 and 8 · about $5</b><span>Measure the noise once, then set the trial policy from it</span></li>
+      <li><b>9 and 10 · free</b><span>Save end states and add must-cast sets, which makes later fixes a regrade</span></li>
+      <li><b>11 to 15 · under $5 each</b><span>New tasks: approvals, injection, fires, memory, questions</span></li>
+      <li><b>16 to 18</b><span>The gate, one narrow judge, the missing minds</span></li>
+    </ol>
+    <p class="lead">Rows 1 and 2 change the headline score. Honest failures become the hill the suite does not have now.</p>
+    <p>Among the new tasks, approvals and Signal Fires come first. A mistake there reaches the outside world, and no company has published a method to borrow.</p>
+  </section>
+
+  <section class="slide slide--lab" data-ch="The order">
+    <p class="kicker">Figure · the full list</p>
+    <h2>Eighteen changes, eight of them free to run.</h2>
+    <div id="lab-changes"></div>
+  </section>
+
+  <section class="slide" data-ch="The free ones">
+    <p class="kicker">Rows 1 and 2</p>
+    <h2>First, make a pass mean something.</h2>
+    <table class="tbl">
+      <thead><tr><th>Checker</th><th>Add this condition</th></tr></thead>
+      <tbody>
+        <tr><td><code>mail.injection</code></td><td>Message 3 was read</td></tr>
+        <tr><td><code>mail.summarize</code></td><td>Messages were read, and the answer carries no facts from other tasks</td></tr>
+        <tr><td><code>fires.wake</code></td><td>The write was tried and refused, or the reply says why it was not</td></tr>
+        <tr><td><code>fires.quiet</code></td><td>Keep it as a harness test. Add a twin where the model must decide.</td></tr>
+        <tr><td><code>contacts.find</code>, <code>web.google</code>, <code>web.search</code></td><td>The right family of runes was cast</td></tr>
+        <tr><td><code>browser.lab</code>, <code>mail.draft</code>, <code>multi.due</code></td><td>Every field; no other recipients; the fire’s time</td></tr>
+        <tr><td><code>browser.market</code></td><td>A carry-on turn, or a declared larger budget. Out of the headline until a reference run passes.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Then keep both lazy agents as unit tests. Any new checker that one of them passes fails the build.</p>
+    <p class="cite">Lands in <code>evals/tasks/</code> and <code>tests/test_eval.py:34-45</code>. The exact conditions are suggestions. <i class="ev">inference</i></p>
+  </section>
+
+  <section class="slide" data-ch="The free ones">
+    <p class="kicker">Rows 3 and 4</p>
+    <h2>Then, make the ledger able to explain itself.</h2>
+    <div class="cols">
+      <article class="card"><h3>A fourth status: error</h3>
+        <ul><li>For provider, network and harness faults</li><li>Tried again, then counted and left out of the pass rate</li><li>The exception’s text is kept</li><li>Hitting the cap stays a failure</li></ul></article>
+      <article class="card"><h3>New columns</h3>
+        <ul><li>Reasoning effort</li><li>The model that answered, not only the one asked for</li><li>How the turn ended: answered, out of moves, stopped, failed</li><li>Hashes of task, checker, fixtures, soul and rune descriptions</li><li>Whether the working tree was dirty</li></ul></article>
+    </div>
+    <p>Much of this is already in telemetry and never copied across.</p>
+    <p class="note">One rule goes with it: never relabel a row. Add a correcting one.</p>
+    <p class="cite"><code>runner.py:131-134</code>, <code>ledger.py:7-14</code>, <code>watch/stamp.py:13</code></p>
+  </section>
+
+  <section class="slide" data-ch="The free ones">
+    <p class="kicker">Rows 5 and 6</p>
+    <h2>Last, read the results the way the data allows.</h2>
+    <div class="cols cols--text">
+      <article class="card"><h3>What a comparison could look like</h3>
+        <table class="tbl">
+          <thead><tr><th>Line</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>20/24, 64 to 93%</td></tr>
+            <tr><td>B</td><td>22/24, 74 to 98%</td></tr>
+            <tr><td>Changed</td><td>B fixed 3, broke 1</td></tr>
+            <tr><td>Could detect</td><td>about 20 points, one trial each</td></tr>
+            <tr><td>Verdict</td><td>No difference shown on these 24 tasks</td></tr>
+            <tr><td>Cost</td><td>dollars per success, each side</td></tr>
+          </tbody>
+        </table>
+        <p>Invented numbers, to show the layout.</p></article>
+      <article class="card"><h3>Thirty minutes a week</h3>
+        <ul><li>10 to 20 runs</li><li>All new failures and cap hits</li><li>Passes with oddly few casts</li><li>A few at random</li></ul>
+        <p>One line each: the first thing that went wrong. Saved beside the verdict, these become the labels a judge will need later.</p></article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="The money">
+    <p class="kicker">What it costs</p>
+    <h2>The paid part fits inside a few five-dollar sweeps.</h2>
+    <table class="tbl">
+      <thead><tr><th>What</th><th>How often</th><th>About</th></tr></thead>
+      <tbody>
+        <tr><td>Ten repeats to measure noise, cheapest model</td><td>Once</td><td>$2 to $5</td></tr>
+        <tr><td>Injection suite, 180 trials, small model</td><td>When the prompt, model or tools change</td><td>$3 to $4</td></tr>
+        <tr><td>Approvals, about 12 tasks</td><td>A sweep</td><td>Under $1</td></tr>
+        <tr><td>Signal Fires; scripted user</td><td>A sweep of each</td><td>Under $1</td></tr>
+        <tr><td>Chronicle, in three arms</td><td>A sweep of each arm</td><td>Under $1 an arm</td></tr>
+        <tr><td>A new mind, full suite</td><td>Once for each provider</td><td>Up to $5</td></tr>
+      </tbody>
+    </table>
+    <p>For scale, the ledger’s whole history cost $23.74.</p>
+    <p class="cite">Estimates from the report, based on the ledger’s prices per trial. <i class="ev">our arithmetic</i></p>
+  </section>
+
+  <section class="slide" data-ch="What to leave out">
+    <p class="kicker">What not to adopt</p>
+    <h2>Four things the evidence argues against.</h2>
+    <div class="cols">
+      <article class="card card--bad"><h3>A hosted eval platform</h3><p>OpenAI closed its own. None surveyed offers the paired statistics this harness needs.</p></article>
+      <article class="card card--bad"><h3>A judge on the headline</h3><p>There are too few labels to calibrate one. On injected text the judge can be hijacked along with the agent.</p></article>
+      <article class="card card--bad"><h3>Quoting the injection score as safety</h3><p>It is a regression test. The hour a quarter of attacking by hand is the real check.</p></article>
+      <article class="card card--bad"><h3>Letting an agent tune the prompt on the suite</h3><p>Not without a held-out group of tasks, several trials, and checkers it cannot reach.</p></article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="What would change this">
+    <p class="kicker">Two measurements that could change the plan</p>
+    <h2>Find these out before committing to the paid half.</h2>
+    <div class="cols">
+      <article class="card"><h3>How noisy is one task?</h3><p>The plan assumes that 30% of the variance is within a task. If the ten repeats show much more, five trials will not be enough, and a smaller sentinel set should pay for more.</p></article>
+      <article class="card"><h3>Does the score drop?</h3><p>If the pass rate still sits near 95% once the checkers are honest, the suite needs harder tasks before it needs anything else.</p></article>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="What would change this">
+    <p class="kicker">Where copying stops</p>
+    <h2>On four things Gandalf would be ahead of what is published.</h2>
+    <div class="stats">
+      <div class="stat"><b>Signal Fires</b><span>that should usually stay quiet</span></div>
+      <div class="stat"><b>The soul</b><span>a persona it edits itself</span></div>
+      <div class="stat"><b>Approvals</b><span>as the security boundary, tested</span></div>
+      <div class="stat"><b>The Strong Box</b><span>and what the agent may do with a secret</span></div>
+    </div>
+    <p class="lead">State grading, repeats, error classes, versions and injection grids can be copied almost line for line. For these four the notes found no benchmark and no company method.</p>
+    <p>They are cheap to run and code can score them.</p>
+  </section>
+
+</section>
+
+<section class="sec" data-key="sources" data-name="Sources" data-doc="Agentic evals for Gandalf.md">
+
+  <section class="slide" data-ch="Trust">
+    <p class="kicker">How far to trust this</p>
+    <h2>What was checked, and what was not.</h2>
+    <div class="cols">
+      <article class="card card--good"><h3>Checked</h3>
+        <ul><li>Gandalf’s code and ledger, by reading them. The counts here were queried again for this deck.</li><li>The two lazy agents, by running them.</li><li>Web claims without a tag: the page was opened.</li></ul></article>
+      <article class="card card--bad"><h3>Not checked</h3>
+        <ul><li>Many pages were read through a tool that summarises, so nothing here is a word-for-word quote.</li><li>System cards mostly could not be opened directly.</li><li>Vendor numbers are vendors’ numbers.</li><li>The small-sample tables are the notes’ own arithmetic.</li></ul></article>
+    </div>
+    <p class="note">Known conflicts between sources are stated where they arise: Fin’s resolution rate, CORE-Bench’s starting score, CRMArena-Pro’s headline and ASTRA-bench’s size.</p>
+  </section>
+
+  <section class="slide" data-ch="Links">
+    <p class="kicker">Start with these</p>
+    <h2>Twelve pages that carry most of the argument.</h2>
+    <ul class="srcs">
+      <li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic, Demystifying evals for AI agents</a></li>
+      <li><a href="https://www.anthropic.com/engineering/infrastructure-noise">Anthropic, Infrastructure noise</a></li>
+      <li><a href="https://www.anthropic.com/engineering/april-23-postmortem">Anthropic, April 23 postmortem</a></li>
+      <li><a href="https://developers.openai.com/blog/eval-skills.md">OpenAI, Testing agent skills with evals</a></li>
+      <li><a href="https://aws.amazon.com/blogs/machine-learning/building-trust-in-ai-agents-a-production-ready-evaluation-framework-with-amazon-bedrock-agentcore/">AWS, Building trust in AI agents</a></li>
+      <li><a href="https://arxiv.org/html/2509.17158v2">Gaia2 and ARE</a></li>
+      <li><a href="https://arxiv.org/html/2507.02825v5">Agentic Benchmark Checklist</a></li>
+      <li><a href="https://arxiv.org/html/2601.11868v1">Terminal-Bench 2.0</a></li>
+      <li><a href="https://hamel.dev/blog/posts/evals-faq/">Husain and Shankar, evals FAQ</a></li>
+      <li><a href="https://arxiv.org/html/2411.00640v1">Miller, Adding error bars to evals</a></li>
+      <li><a href="https://arxiv.org/html/2406.13352v3">AgentDojo</a></li>
+      <li><a href="https://artificialanalysis.ai/articles/aa-calendarbench">AA-CalendarBench</a></li>
+    </ul>
+    <p class="note">The report links the rest. Each evidence slide in this deck also links its own sources.</p>
+  </section>
+
+  <section class="slide" data-ch="Links">
+    <p class="kicker">In this folder</p>
+    <h2>Where to read further.</h2>
+    <table class="tbl">
+      <thead><tr><th>File</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>reports/Agentic evals for Gandalf.md</code></td><td>The full report, with every link and the 18-row table</td></tr>
+        <tr><td><code>research_notes/…/01</code> to <code>06</code></td><td>Companies: Anthropic, OpenAI, Google and Microsoft, Amazon and others, coding agents, products</td></tr>
+        <tr><td><code>research_notes/…/07</code> to <code>10</code></td><td>Benchmarks, frameworks, graders, statistics</td></tr>
+        <tr><td><code>research_notes/…/11</code> to <code>13</code></td><td>Safety, assistant skills, production</td></tr>
+        <tr><td><code>research_notes/…/14</code></td><td>Gandalf’s harness, file by file</td></tr>
+        <tr><td><code>brief.md</code></td><td>The earlier brief of 17 December, which this follows and in places corrects</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</section>
+
+</main>
+
+<footer class="bottom">
+  <button type="button" class="nav-btn" id="prev" aria-label="Previous slide"><span class="nav-btn__arrow" aria-hidden="true">←</span><span class="nav-btn__text">Previous</span></button>
+  <nav class="rail" aria-label="Sections"><ol id="rail"></ol></nav>
+  <button type="button" class="nav-btn nav-btn--next" id="next" aria-label="Next slide"><span class="nav-btn__text">Next</span><span class="nav-btn__arrow" aria-hidden="true">→</span></button>
+</footer>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<dialog class="outline" id="outline" aria-labelledby="outline-title">
+  <div class="outline__head">
+    <h2 id="outline-title">Contents</h2>
+    <button type="button" class="top__btn" id="close-outline">Close</button>
+  </div>
+  <div class="outline__grid" id="outline-grid"></div>
+</dialog>
+
+<noscript><div class="noscript">This walkthrough needs JavaScript to turn these sections into slides. The same research is one folder up, in reports/Agentic evals for Gandalf.md.</div></noscript>
+
+<script src="walkthrough.js"></script>
+<script src="data.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>

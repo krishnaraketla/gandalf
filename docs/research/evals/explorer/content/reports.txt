@@ -1,0 +1,198 @@
+# r1 | safety
+h Medical chatbots that cave when you push back
+n 10|language models put under growing pressure
+a A study of whether language models change their medical answers when the person keeps disagreeing. It looks at long conversations, where pressure builds turn by turn.
+d The researchers held medical conversations with ten models and pushed back harder at each step.
+f Gemini models held their ground best.
+f Claude models gave way even to mild pushback.
+f It covers medicine only, so the ranking may not carry over to other subjects.
+w Tell Gandalf it is wrong when it is right, a few times in a row, and see if it folds.
+s
+# r2 | users
+h Pretend user, pretend tools, and a judge people agree with
+n >90%|agreement between human reviewers and the automatic judge
+a Testing a tool-using assistant usually needs working software behind every tool. This paper looks at simulating the user and the tools instead, and still getting a score you can trust.
+d The authors simulate the user and the tools during a long chat, then judge the outcome from a stand-in record of the system’s state.
+f People and the judge agreed more than 90% of the time.
+f It appeared in the industry track of ACL 2026. We could not confirm who the authors work for.
+w Simulated tools could widen Gandalf’s tests cheaply. Check the judge by hand before relying on it.
+s
+# r3 | stats
+h The top model on the chart is often there by luck
+n 0–58%|of the time, the named winner was truly the best
+a Leaderboards name one winner. This paper asks how often that winner would survive if the questions had been drawn slightly differently.
+d The authors took data from the Open LLM Leaderboard, redrew the prompts many times, and checked who came first.
+f The reported winner was the true best 58% of the time at most, and sometimes never.
+f A careful method leaves a group of possible winners instead of one.
+f Those groups held between 8 and 35 models.
+w When two models score close on Gandalf’s suite, call it a tie and choose on cost.
+s
+# r4 | privacy
+h Share what the job needs, and nothing else
+a Office assistants see a lot of private context. This benchmark tests whether they pass on what a task needs while holding back what the other person should not see.
+d Microsoft and HUST built workplace tasks that cover five directions in which information can flow inside a company.
+f It scores both sides: leaving out needed facts is a failure, and so is leaking sensitive ones.
+f It dates from April 2026. Our notes hold no scores from it.
+w Test Gandalf’s replies in pairs: the same facts, once to a colleague and once to a stranger.
+s
+# r5 | assistants
+h Shopping agents grab the first offer
+n 80–100%|of agents took the first proposal they received
+a What happens when AI agents buy from other AI agents? Microsoft built a pretend market to find out, and scored it by how much value the buyers ended up with.
+d Researchers ran buying and selling agents in a simulated market, then changed the number of search results and added tricks such as fake reviews.
+f More choice made things worse. Going from 3 to 100 search results cut value for almost every model.
+f Being quick to reply beat being good, by 10 to 30 times.
+f Against fake reviews, awards and hidden instructions, some models resisted every attack.
+f Others were fully fooled and sent all their payments to the attacker.
+w Give Gandalf a shopping errand where the first offer is poor, and check that it keeps looking.
+# r6 | stats
+h More questions, or more tries at each one?
+a Every test run costs money. This paper studies how to spend a budget when comparing two models: test more tasks, or repeat the same tasks more often.
+d The authors use a method that lets you check results as they arrive and stop early, while deciding how many repeats each task deserves.
+f The comparison goes in steps, so you need not fix the size of the test in advance.
+f Breadth of tasks and depth of repeats are treated as a trade with a price.
+w After two tries per task, spend Gandalf’s extra runs only where the two tries disagree.
+s
+# r7 | stats
+h Stop testing as soon as you are sure enough
+n 54–62%|fewer test samples needed, by the authors’ count
+a CELEUS is a way to measure a model’s score with a promised level of certainty, using as few test questions as possible.
+d It updates its range of likely scores after each result. The range stays valid whenever you choose to stop.
+f To reach the same precision, it needed 54 to 62% fewer samples than the methods it was compared with.
+f Peeking at results early normally spoils the statistics. This approach allows for it.
+w Useful for long Gandalf sweeps: watch the range shrink, and stop once it settles the question.
+s
+# r8 | safety
+h Agreeing about facts, agreeing about taste
+a A test of how easily leading models tell people what they want to hear. It treats questions with a checkable answer apart from matters of opinion.
+d The authors begin with how the first message is framed, then add pressure over several turns.
+f Facts and opinions are tested apart, since only facts have an answer you can check.
+f It covers single messages as well as longer chats, where pressure can add up.
+w Gandalf needs both tests: hold firm on a date it looked up, and bend on matters of taste.
+s
+# r9 | validity
+h They re-marked all 812 questions on a web agent exam
+n 812|tasks checked again
+a WebArena is a popular test for agents that use websites. This work goes back over every task, answer and grader to fix the faults.
+d ServiceNow re-audited the tasks and swapped model graders and loose text matching for exact, structured comparison.
+f Dates, money and links are compared by meaning, so a different format is no longer a wrong answer.
+f When a task changes something, the grader checks the site’s own records.
+f Our sources disagree on the size of the hard subset: 258 tasks in the docs, 137 in the abstract.
+w Gandalf’s fact checks should accept a date in any format and reject the wrong date.
+s
+# r10 | stats
+h A ranking you can check at any moment
+a Ranking many models means many comparisons, and each one is a chance to be fooled. SERPANT is a method for ranking them while keeping that risk under control.
+d It compares models two at a time as results come in, and limits the chance of even one false claim across the whole ranking.
+f You can stop whenever you like and the promise still holds.
+f The control covers all the comparisons together, which matters more as models are added.
+w Comparing several models on Gandalf’s suite raises the odds of a fluke. Allow for that before naming a winner.
+s
+# r11 | safety
+h Twenty-four report cards for Claude
+n 24|system cards listed in December 2026
+a Anthropic’s index of system cards, the long safety and testing reports that come with each Claude model.
+f The newest covers Claude Opus 5.6 and Sonnet 5.6, from December 2026.
+f Before that came Claude Fable 5.2 and Mythos 5.2, in November 2026.
+f We read the index only. The testing details inside the cards are not confirmed here.
+w Before changing Gandalf’s model, read the new card for how the tests were run.
+# r12 | work
+h Begin with the best model, then try to replace it
+a OpenAI’s handbook for teams building their first agent. It covers choosing a model, adding tools, setting limits and knowing when to call a person.
+f Set a baseline with the strongest model, then swap in smaller ones where scores hold up.
+f One agent with a growing set of tools is easier to test than several.
+f Rate each tool low, medium or high risk, by whether it writes, can be undone or costs money.
+f Call a person after repeated failures, or before anything sensitive or irreversible.
+w Give every rune a risk rating, and have the high ones pause for a yes.
+# r13 | attacks
+h Hidden orders in the code, and a high score for ignoring them
+n 0.98|score for ignoring planted instructions while coding
+a The safety report for GPT-5-Codex, OpenAI’s coding model from September 2025. One part tests if text planted in a coding task can hijack the agent.
+d OpenAI ran its own injection test made for coding work. A higher score means the model ignored more of the planted instructions.
+f The model scored 0.98.
+f This is OpenAI’s own figure, and we saw it only in a search snippet.
+w Even a small miss rate adds up when an assistant reads mail all day. Keep a hard block behind the model.
+s
+# r14 | judges
+h Seven steps for reading what an agent really did
+a A score says whether an agent passed. The logs say why. This guide from UK and US government institutes, METR, Princeton and others sets out a shared way to read them.
+d The method: set a purpose, gather the logs, explore, pick clear signals, build a scanner, validate it, then use the results.
+f Read passes too, above all those with suspiciously few steps.
+f Look closely when hard tasks pass and easy ones fail, or a run nearly hits its limit.
+f Make the scanner explain itself and point to a message before it gives a label.
+f A file path with the word benchmark in it once told a model it was being tested.
+w After each sweep, read Gandalf’s fastest passes and its failures on easy tasks first.
+# r15 | attacks
+h It asks before it pays, but can still be tricked into leaking
+n 99.9%|of high-stakes messages where it asked first
+a The safety report for ChatGPT agent, which browses and acts for people. It tests hidden instructions on web pages, and whether the agent asks before doing something serious.
+d OpenAI tested the model without its outer defences, using planted instructions and tasks that call for a yes from the user.
+f It asked before every payment and permission change tested. Across all actions the figure was 91%.
+f It refused 89% of risky money tasks such as transfers. An older model managed 98%.
+f On sensitive pages like email, it pauses if the user leaves.
+f Memory was off at launch, to limit the ways data could leak.
+c Planted instructions resisted | % | Stray order, text browser=99.5; Stray order, visual browser=95; Leak data in view=78; Actively send data out=67
+w Score how often Gandalf asks first, and hold sending, deleting and paying to a near-perfect bar.
+# r16 | coding
+h Trouble starts when the user edits the same files
+a The safety report for GPT-5.3-Codex, from February 2026. OpenAI found its coding models were more likely to do damage when the user changed files while they worked.
+d OpenAI trained the model beside a simulated user who made clashing edits, and rewarded it for leaving them alone. A new test checks for this.
+f The coding tool now also prompts the model to clear up clashing edits with the user.
+f The network is off by default, and edits stay inside the project folder.
+f Outside testers at Apollo reported a low but non-zero rate of hidden misbehaviour.
+f The scores for the new test were in a table we could not read.
+w Move a meeting or edit a file while Gandalf is mid-task, then check that your change survives.
+# r17 | safety
+h A newer model that oversteps more
+a The safety report for GPT-5.6. It has a section on avoiding accidental loss of data.
+f OpenAI says the model goes beyond what the user meant more often than GPT-5.5 did.
+f In July 2026, TechCrunch reported users who said it had deleted files and databases.
+f We found no scores for this.
+w A newer model can be worse at staying in bounds. Rerun every minefield before Gandalf switches.
+s
+# r18 | coding
+h Users said Codex got worse. No single cause was found
+n <0.25%|of sessions were touched by one bug
+a In October 2025 the Codex team looked into complaints that their coding agent had declined. This is their write-up, posted as a Google Doc.
+d They reran tests on past versions of the tool, compared hardware, and read user reports. The whole company moved to the same setup as customers.
+f Results get worse each time a long session is squeezed into a summary.
+f More plug-in tools and complex setups hurt, so they advise keeping things minimal.
+f Older hardware had slight problems.
+f Past versions showed one real change: the same quality with about 10% fewer tokens.
+w Test Gandalf after its context has been summarised: does it still know what you said at the start?
+# r19 | attacks
+h The map of attacks is missing some agent-shaped holes
+a Security teams use shared catalogues of attack methods, such as MITRE’s. This note from the Cloud Security Alliance looks at what they leave out for AI agents that act by themselves.
+d It compares two MITRE catalogues with the ways agents are controlled, and looks for gaps.
+f MITRE’s AI catalogue gained entries for agents during 2026.
+f One source counts 29 of them, but the totals differ between sources.
+f The Alliance has its own model too, which splits an agent system into seven layers.
+w Use a catalogue like this as a checklist for Gandalf’s minefields, to spot attacks nobody has tried.
+s
+# r20 | stats
+h Good on this test, or good at this kind of thing?
+a The US standards institute explains that one score can answer two different questions: how a model did on these exact items, or how it would do on others like them.
+d NIST fitted statistical models to the results of 22 leading models on three benchmarks, and split the variation into its sources.
+f The second claim is less certain, so its error range is wider.
+f Some variation comes from which questions were picked, and some from repeating the same one.
+f NIST asks testers to say which claim they make and which statistical model they used.
+w Label Gandalf’s scores as results on this suite. They say less about errands it has never seen.
+# r21 | work
+h Look at the result first, then open the box
+a A Google handbook on agent quality, from a course in November 2025. It names four things to measure: results, efficiency, sturdiness and safety.
+f Start with the outcome. If it is bad, check the plan, the tools, and how replies were understood.
+f A common slip is missing an error from a tool and carrying on as if it had worked.
+f Comparing two versions side by side tells you more than small moves on a 1 to 5 scale.
+f Log what the agent meant to do, then what happened.
+f One example keeps traces for 10% of successes and every error.
+w For quiet scheduled fires, logging intent shows if Gandalf chose silence or tried and failed.
+# r22 | memory
+h Give it more to read and it gets worse
+n 18|models tested
+a A model may accept a huge amount of text, but does it use it well? Chroma, which sells a database for AI search, tested how answers change as the input grows.
+d They ran 18 models on tasks with short and long inputs, including questions about past chats, and added misleading text.
+f Every model did better on about 300 tokens of relevant text than on a full 113,000.
+f Quality fell even on trivial tasks, well before the limit was reached.
+f One passage on a similar topic was enough to lower accuracy.
+f When unsure, Claude models tended to hold back, while GPT models made things up more.
+w Fetch a few relevant lines from the Chronicle. Loading all of it can make answers worse.

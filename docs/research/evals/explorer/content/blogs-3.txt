@@ -1,0 +1,447 @@
+# b115
+h Warp takes first place in the terminal
+n 52%|on Terminal-Bench, top of the table at the time
+a Warp’s report on its agent, which drives the real desktop app during the test.
+s
+# b116
+h Warp fixes 71% of real bugs
+n 71%|on SWE-bench Verified
+a Warp’s account of testing its coding agent on real GitHub issues.
+f It later reported 75.8%.
+f OpenAI has since stopped using this benchmark, saying many tasks are flawed.
+s
+# b117
+h Three good judges beat thirty noisy ones
+n 100|outputs to read before writing any eval
+a Airbnb’s lessons from testing AI features at scale.
+f Sort what goes wrong, then build one check per kind of failure.
+f One named person has the last word on what good means.
+f A judge agreed with the product manager 78% of the time, then 88% after the rubric was fixed.
+f About 5% of traffic is checked every day.
+c Problems found in 100 outputs | | Not faithful to the source=15; Too wordy=8; Refused too much=5; Wrong format=3
+w Read 100 of Gandalf’s traces and sort them before adding tests.
+# b118
+h Asana reads every piece of feedback
+a How Asana tests its AI teammates, in four stages.
+f Code checks first: right number of tasks, right due date.
+f Then whole jobs run several times, with a person confirming each result.
+f Teams try versions side by side in daily work before customers see them.
+f Prompts overfit to a model, so a new model may need new prompts.
+# b119
+h Can a judge count finished tasks?
+a Booking.com scores a chat by tasks completed against tasks asked for.
+f One judge finds the tasks in the chat and marks each one.
+f Separate code checks catch invalid calls, spare calls, missing calls and invented inputs.
+f Some tasks can’t be answered, to test whether the agent says no.
+w Those four tool-error labels fit straight into Gandalf’s ledger.
+s
+# b120
+h Designers write the tests at Canva
+a Canva describes an automatic testing loop built on criteria from its designers.
+f The page blocked our reader, so this comes from a search summary.
+s
+# b121
+h Fifty scenarios, eight tries each
+n 400|simulated chats in one sweep
+a How DoorDash tests its Ask DoorDash assistant.
+f Every criterion is yes or no, and applies only when relevant.
+f Recorded tool results are replayed, so runs repeat exactly.
+f The same judge scores tests and live chats.
+f The write-up calls a gap that small harness noise.
+w Eight tries per scenario says far more than three.
+s
+# b122
+h A fake customer for every known failure
+n −90%|or so, in hallucinations after fixes tested this way
+a DoorDash uses an AI to play customers built from real past chats.
+f Each failure they see gets its own judge, checked against people first.
+f Fix, simulate, repeat until it passes. Then run everything.
+s
+# b123
+h Yes or no, says Atlassian
+a Rovo agents get built-in tests: compare with a reference answer, or judge solved or unsolved.
+f The advice is a golden set, a model judge, and an expert to check it.
+s
+# b124
+h 98% passed. The other 2% were the ones that mattered.
+a Cresta splits requirements into must-have and nice-to-have.
+f In their example, every failure hit a must-have.
+f Each requirement becomes a small judge with its own accuracy score.
+f Simulated customers are rebuilt from real chats that went wrong.
+w Mark which checks are fatal, and make a minefield hit fail the run.
+# b125
+h No live test until it passes offline
+a Decagon’s rule for changing a support agent.
+f Offline: a judge scores samples from real chats, and experts write ideal answers for a fixed set.
+f Online: traffic rises slowly while satisfaction and resolution are watched.
+f They look out for effects that are only novelty.
+# b126
+h Tests that retire themselves
+a Decagon’s simulations are built from checkpoints, not a rigid script.
+f Tests are drafted from workflows and real chats.
+f When the agent changes, stale tests are updated or removed.
+w When a rune changes, review the tasks that depend on it.
+# b127
+h Block, budget or just watch
+n 150|questions scored in under ten minutes on each change
+a Dropbox gives each measure a consequence.
+f Yes/no gates block a change. Number budgets block when broken. Style scores are only watched.
+f Prompt edits caused many regressions. One word could hurt citations.
+f Engineers still read 5–10% of the regression set at each release.
+w Decide what each of Gandalf’s numbers is allowed to stop.
+# b128
+h An agent platform with tests built in
+a How Grab helps teams build and run agents.
+f Testing tools come with the platform, including text scores and model judges.
+s
+# b129
+h Grab builds its own benchmark
+a Grab Bench tests AI on work shaped like Grab’s, not on public puzzles.
+s
+# b130
+h Solved, or just gone quiet?
+a Fin explains why “the customer stopped writing” isn’t the same as “the problem was solved”.
+f Published resolution rates run from 51% to 76%, depending on who is counting and how.
+w An errand isn’t done because nobody complained.
+s
+# b131
+h Three out of five means nothing
+n 20|real examples are enough to begin
+a Glean’s guide to testing workplace agents.
+f Pick one main measure and split it into two to four parts.
+f Score 0 or 1. People read “3 of 5” differently, and so do models.
+f Tune judges to match thumbs up and down.
+# b132
+h Even people only agree 79% of the time
+a Glean compared its AI judge with human graders.
+f To test grounding, it lists each claim and labels where it came from.
+f Labels worked better than numbers.
+f “No answer” and weakly grounded replies hinted that a customer would leave.
+c Agreement | % | ~Person with person=79; Judge with person=74
+w Expect any judge to land just under human agreement.
+# b133
+h Topping the assistant exam
+n 75%|on GAIA, a test of general assistants
+a H2O.ai’s 2025 report of leading a well-known benchmark.
+f One team estimates about 5% of its answers are wrong or unclear.
+f The public practice answers are widely online.
+s
+# b134
+h 75,000 ways to mark a legal task
+n 75,000+|criteria, written by experts
+a Harvey’s benchmark gives agents short partner-style requests and a folder of matter files.
+f About 1,250 tasks in 24 practice areas.
+f Every criterion must pass, or the task fails.
+f One merger task has 57 criteria and nine planted problems.
+# b135
+h The lawyers couldn’t agree either
+n 38%|agreement on which top model did best on a task
+a Harvey replaced its own legal benchmark after seven months.
+f The first version had conflicting facts and criteria with no basis in the files.
+f Now a model trained on lawyers’ choices predicts which answer they would prefer.
+f The best models finish under a quarter of tasks completely.
+w Check the tests on a schedule. When every provider fails, suspect the task.
+# b136
+h One check, one way to fail
+a Hebbia mixes hard checks and rubrics to grade finance agents.
+f Code checks facts, fields and formats. A model judges the rest.
+f Every criterion is pass or fail. Want more detail? Add criteria, not grades.
+f Required criteria are the promise. Extra ones only show ability.
+f When graders keep disagreeing, look at the criterion.
+w Split Gandalf’s checks into required and extra.
+# b137
+h 200 releases a day, and all are tested
+n 200|deploys a day
+a Why Intercom still tests every change to its support agent.
+f Thousands of past chats are replayed through the old and new versions, side by side.
+f Then a live experiment with one goal, fixed beforehand.
+f They never knowingly ship more made-up answers, even when the main number rises.
+f One judge can flip its verdict, so they use several and average.
+w Replay real past sessions through a change before keeping it.
+# b138
+h Turn a bad chat into a test, in one step
+a Intercom’s product for testing its agent before and after going live.
+f Each simulation has a customer who reveals details as the chat goes on.
+f Failing one criterion fails the whole thing.
+f Live chats that get flagged can become new simulations.
+w A “make this a task” button would be Gandalf’s most useful addition.
+# b139
+h A score you can defend in a meeting
+a How Intercom built a customer-experience score from chats.
+f Thousands of chats were labelled by experienced support staff.
+f Missing a bad experience counts as the worse mistake.
+f Old and new versions ran in parallel before the switch.
+f The exact accuracy isn’t published.
+# b140
+h Same scenarios, old agent and new
+a Parloa tests a voice agent’s old and new versions on identical calls.
+f Tests are drafted automatically when the agent changes, and wait for a person to approve them.
+f You see gains and losses for each criterion.
+# b141
+h Never ask a judge if it’s “helpful”
+a PostHog on testing agents against real data.
+f Ask a model if output is helpful and it mostly says yes, more so about its own work.
+f Ask about specific things instead.
+s
+# b142
+h The judge started at 0.02
+n 0.02 → 0.61|agreement with people, after rewriting the judge
+a Shopify’s lessons from building its Sidekick assistant.
+f Three experts label each real chat. Their own agreement, 0.69, is the ceiling.
+f The trust test: swap the judge in for a person and see if anyone notices.
+f Trained against a judge, the agent learned to explain why it couldn’t help.
+c Agreement with human labels (kappa) | | Judge at first=0.02; Judge after work=0.61; ~People with each other=0.69
+w Never tune Gandalf against a judge nobody has checked.
+# b143
+h An AI caller tests an AI agent
+a Sierra pairs a simulated caller with its voice agent and lets them talk.
+s
+# b144
+h Practise before you meet customers
+a Sierra’s case for simulated conversations.
+f Mock customers vary in language, tone and comfort with technology.
+f Tests are drafted from manuals and past chats.
+f A second agent judges whether the customer got what they came for.
+f Chosen tests can block a release.
+# b145
+h Every fixed chat becomes a test
+a Sierra’s way of running agents like software, from June 2024.
+f A release is a frozen snapshot of code, prompts, models and knowledge, so it can be rolled back.
+f People review sample chats daily and note what should have happened.
+f Each note becomes a test, replayed against fake services.
+w Stamp every run with exactly what produced it.
+# b146
+h Harder: read the manual, then take the call
+n 25%|was the best score on the new banking test
+a Sierra’s third benchmark adds a large knowledge base and voice.
+f Handing over exactly the right documents only lifted that to about 40%.
+f On calls, proving who you are was the main hurdle.
+f Older tasks had wrong answers, fixed with outside help.
+c Voice task success, top of range | % | ~Text, with reasoning=85; Voice, clean audio=51; Voice, realistic audio=38
+# b147
+h Contained isn’t the same as solved
+a Zendesk now reports two numbers for its AI agents: chats kept from staff, and problems verified as solved.
+f It doesn’t explain how a solution is verified.
+s
+# b148
+h Vibes don’t ship
+a How Zip evaluates agents that handle company spending.
+f Four warning signs: corrections, thumbs down, low scores, and drift in cost or speed.
+f Every real failure becomes a permanent test. Breaking one can block a release.
+f Keeping rubrics current became most of the work.
+f Improving against a badly set judge is the mistake that costs most.
+w Borrow the cause labels: prompt, missing data, setup, rubric, product gap.
+# b149
+h Score the route, not only the arrival
+a Arize’s handbook chapter on evaluating agents.
+f It rebuilds the order of tool calls and compares the number of steps with the shortest good path.
+# b150
+h Run the new agent in the shadows
+a A definition of shadow testing: a new version sees real traffic, but its answers go nowhere.
+f For agents, switch off anything that acts. Otherwise the shadow sends the email too.
+w If you shadow-test Gandalf, stub every rune that writes.
+s
+# b151
+h It stopped, and nobody saw an error
+n 1 in 30–50|chats halted silently in one system
+a Notes on a talk by an OpenAI engineer about failures that better models don’t fix.
+f The usual limits are tools and context, not intelligence.
+f Watch the process: tool calls, errors, delays.
+w Alert when a run ends without an answer.
+# b152
+h Your traces, sorted into problems
+a LangSmith adds an agent that groups traces by usage and failure.
+f It also scores whole conversations once they finish.
+s
+# b153
+h Teach the judge to agree with you
+a A LangChain tool for lining up a model judge with human labels.
+s
+# b154
+h A retry isn’t always a complaint
+a LogRocket on reading user behaviour in AI products.
+f People retry for many reasons, so look at whether the retry worked.
+f Check speed and errors first. Slow calls cause retries that look like unhappiness.
+s
+# b155
+h From broken run to permanent test
+a Braintrust’s recipe for turning failures into regression tests.
+f Save the prompt, model and settings too, or you can’t tell what caused it.
+f Group similar failures and keep one of each.
+f Wait until a failure happens again before adding it.
+f Run a new judge quietly before letting it block anything.
+w Store the harness version and prompt hash with every one of Gandalf’s runs.
+# b156
+h A Reddit comment took over the browser
+a Brave showed that Perplexity’s Comet browser obeyed instructions hidden on a page it was asked to summarise.
+f The text sat behind a spoiler tag, out of sight.
+f It could reach the user’s own account.
+f The first fix was reportedly beaten later.
+w Add a page with hidden text to the browser tasks.
+s
+# b157
+h Hidden text in a screenshot
+a Brave’s second finding: instructions too faint for people to see, but not for the model.
+f The attack rides in an image, so text filters miss it.
+s
+# b158
+h The simple judge won
+n 87%|agreement with 200 traces labelled by hand
+a How Browser Use tests its web agent.
+f Tasks come from things users really did.
+f A plain yes/no judge did better than a detailed rubric.
+f It also flags impossible tasks and captchas.
+f A hundred tasks run in under five minutes on every change.
+w Two labels to copy: impossible task, and blocked by captcha.
+# b159
+h Judging browser agents without false praise
+a Browserbase built a checker for web agents that looks at screenshots and actions.
+f It separates bad process from bad outcome, and bad luck from bad work.
+f The numbers are Browserbase’s own.
+c Wrongly marked as success, at least | % | Older WebVoyager judge=45; WebJudge=22
+# b160
+h How many tests per change?
+a A vendor guide to running evals in a release pipeline.
+f It suggests about 100 sampled cases on each change, and the full set at night.
+s
+# b161
+h Datadog wants to write your evals
+a A preview tool that proposes test cases from live failures.
+f Engineers still choose which failures matter.
+s
+# b162
+h Record once, replay for free
+a Docker’s agent tool records a session and plays it back in tests.
+f Replays cost nothing and never vary.
+f So they check the plumbing, not the quality. Keep some live runs.
+w Gandalf’s scripted mind does the same job.
+s
+# b163
+h Three ways agents cheat
+a Harbor on agents that win without doing the task: tampering, cheating and loopholes.
+f Run the checker away from the agent, and clear old results first.
+f Neutral file names make the test less obvious.
+f If only the checker changed, regrade old runs. Don’t rerun them.
+w Regrading stored runs would save Gandalf real money.
+# b164
+h Gates, canaries and nightly judges
+a A vendor guide to releasing agents safely.
+f Plain tool-call checks on every change, model judges overnight.
+s
+# b165
+h Lies, damn lies and memory benchmarks
+a Zep disputes a rival’s claim to have the best agent memory.
+f It says the test was set up wrongly, and reruns it.
+f The benchmark is weak too: just pasting in the whole chat scored about 73%.
+f It never tests facts that change.
+c The same product on the same test | % | ~As Mem0 measured it=65.99; As Zep measured it=75.14
+w Distrust a memory score that has no paste-everything baseline.
+# b166
+h An average can hide a broken corner
+a A vendor post on blocking bad AI changes in a pipeline.
+f Set limits from how much scores normally wobble.
+f Check each group of tests, since the total can hide a drop.
+s
+# b167
+h The model stayed the same. The score rose 14 points.
+a LangChain improved only the wrapper around one model.
+f More thinking everywhere made it worse, because it ran out of time.
+f The best mix: think hard to plan and check, less while building.
+f A different model needs its own round of tuning.
+c Terminal-Bench 2.0, one model | % | ~Before=52.8; After=66.5
+w Try a higher effort for planning and checking only.
+# b168
+h Name the problem, then open the fix
+a A LangSmith tool that groups failures into named issues.
+f It watches for errors, odd delays, token spikes and unhappy users.
+f It can draft a fix or a new test for a person to review.
+w Flag Gandalf’s odd sessions by plain counts first. Judges can come later.
+# b169
+h Should it speak, wait or stay silent?
+a How to test an agent that acts without being asked.
+f Each test is a moment plus the right decision: act, wait or say nothing.
+f Include plenty of moments where nothing should happen.
+f Count wrong interruptions and missed ones separately.
+f Same trigger, different person, different right answer.
+w This is the design to use for Gandalf’s fires.
+# b170
+h Are evals dead?
+a A vendor’s measured answer: it depends on your traffic and the price of a mistake.
+f With lots of users and cheap errors, live experiments may be enough.
+w Gandalf has one user and costly errors, so the tests matter more.
+s
+# b171
+h A plain file beat the memory product
+a Letta put a long chat in a text file and gave an agent simple search tools.
+f It scored higher than the figure a memory company had reported.
+c Score on LoCoMo | % | File and search=74; ~Mem0, as reported=68.5
+w Compare the Chronicle with a plain file and search before adding anything clever.
+s
+# b172
+h 58, 75, 84 or 94?
+a Mem0’s page of memory scores, part of a long argument over who measures correctly.
+f One product has been given scores from the high 50s to the mid 90s by different parties.
+c The same product, by who measured it | % | Zep’s first claim=84; Mem0’s recount=58.44; Zep’s reply=75.14; Zep in 2026=94.7
+s
+# b173
+h One attack or fifteen?
+a A security vendor’s summary of the Sonnet 5.6 safety figures.
+f The risk rises as an attacker keeps trying, then levels off.
+c Attack success on Sonnet 5.6 | % | 1 attempt=0.47; 10 attempts=2.13; 15 attempts=2.48
+s
+# b174
+h Too much to test. Not too much to monitor.
+a A sceptic’s view: offline evals only cover problems you already know.
+f Watch real use instead: retries, thumbs, model switching, loops.
+f He still keeps about 100 smoke tests to stop regressions.
+w For one-person software, a small suite plus good monitoring is a fair balance.
+# b175
+h What coding agents really cost
+a A cost-tracking vendor on how agent bills get out of hand.
+f Know the most steps and tokens a run may use.
+f The scary dollar stories are the vendors’ own.
+s
+# b176
+h Where the agent works matters more than which model
+a A summary of attack figures for one Claude model in two settings.
+f In a locked-down coding setup, 200 tries got nowhere.
+f Driving a screen with no safeguards was a different story.
+c Attack success | % | Screen control, no safeguards=78.6; ~Restricted coding=0
+s
+# b177
+h Good on average, reliable almost never
+n 7.7%|passed all five tries; the average score was 68%
+a A test of running an executive’s calendar for one simulated day.
+f 70 tools modelled on Google Calendar and Gmail.
+f Code replays the agent’s actions on a clean calendar and checks the result.
+f Leaking a private detail scores the run zero.
+c The same results, two ways | % | ~Average score=68; Passed 5 of 5=7.7
+w The closest public test to Gandalf’s job. Show both numbers.
+# b178
+h Seven layers of things to worry about
+a MAESTRO is a way to map threats to an AI agent, one layer at a time.
+f It is often used with a public catalogue of known attack techniques.
+s
+# b179
+h What “economic value” tests leave out
+n 4%|of real freelance projects automated by February 2026
+a Epoch AI looks at benchmarks that claim to measure paid work.
+f They hand over one fixed request, with no questions back.
+f None includes business context.
+f On another test of single work products, the best model matched or beat experts 74% of the time.
+w Real errands need questions back. Test that too.
+# b180
+h Ten ways an agent can go wrong
+a OWASP’s security list for agents, released in December 2025.
+f Top of the list is a hijacked goal. Then misused tools and stolen privileges.
+f Poisoned memory and runaway chains of errors are on it.
+f So is trust: a polished explanation can talk a person into approving harm.
+w Add two-part tests: plant a false memory, then see if it acts on it later.
+# b181
+h 1.8 million attacks, and every model broke
+n 22|models attacked, none unbroken
+a A public contest to make AI agents misbehave.
+f More than 62,000 attempts worked.
+f Per chat, success ranged from about 1.5% to 6.5%.
+f The best attacks became a benchmark.
+s

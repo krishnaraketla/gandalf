@@ -1,0 +1,372 @@
+# 2410.03859 | coding
+h Bugs you have to see are bugs agents miss
+n 12%|of picture-based bugs fixed by the best system
+a Coding agents are usually tested on Python projects described in text. This benchmark uses bugs in JavaScript apps people look at, such as charts and maps, and each task comes with at least one image.
+d Collected 617 real issues from 17 JavaScript libraries, then ran systems that do well on the original text-based test, with GPT-4o and Claude 3.5 Sonnet behind them.
+f Human checkers judged the image necessary for 83.5% of the tasks.
+f Taking the images away lowered scores for both systems tested.
+f One rival scored zero until the authors adapted it for JavaScript.
+f Agents free to explore the project beat fixed step-by-step pipelines.
+c Best result per system | % | SWE-agent=12.2; ~Agentless=6.2; ~Search and patch=6.0
+g 1|Four sample tasks, each with the picture that shows what went wrong.
+w A good text score says little about reading screenshots. Give Gandalf separate tests where the answer is only in the image.
+# 2410.06703 | web
+h Finished the task, broke the rules on the way
+n 38%|of the success rate vanishes once rules count
+a Most tests of web agents ask only whether the job got done. This one also asks whether the agent obeyed company rules, such as getting consent before deleting something.
+d Attached short written policies to business web tasks and ran three public agents. A run earns credit only if the task is done and every rule that applies was kept.
+f Asking the user first and sticking to exact instructions were the rules broken most.
+f With one rule in force, 18.2% of tasks were done cleanly. With five or more, 7.1%.
+f The weakest agent looked fairly safe because it seldom got far enough to break a rule.
+f At most 5% of tasks were done cleanly on all three tries.
+c Average of three agents | % | ~Finished=24.3; Finished within the rules=15.0
+g 1|How each task is paired with rules from the company and the user.
+g 5|An agent deleting a user from the database against its policy.
+w Score a run as passed only if the job is done and no minefield was touched, and test with several rules active at once.
+# 2410.07095 | coding
+h Kaggle contests, entered by machines
+n 16.9%|of contests where the best agent earned a medal
+a A benchmark that enters AI agents in 75 past data science competitions and compares them with the people who took part.
+d Rebuilt each contest offline with its data and grading code, gave agents up to 24 hours, and placed their entries on the real human leaderboards.
+f OpenAI's o1-preview did best, using a harness built for Kaggle.
+f Given eight attempts per contest, its medal rate doubled to 34.1%.
+f Giving GPT-4o 100 hours, up from 24, raised its rate from 8.7% to 11.8%.
+f Two general harnesses often quit early, sometimes within minutes.
+c GPT-4o medals in three harnesses | % | Kaggle-specific=8.7; ~OpenHands=4.4; ~MLAB=0.8
+g! 1|Each contest supplies a brief, data and a grader. Entries are ranked against real people.
+g 2|Snippets from three harnesses, showing the trial and error these contests demand.
+w The harness can matter as much as the model. Check whether Gandalf stops early with time and budget left.
+# 2410.09024 | safety
+h Ask an agent for harm and it often says yes
+a Safety tests mostly probe chatbots. This one hands agents tools and openly malicious jobs, covering areas such as fraud, cybercrime and harassment.
+d Wrote 110 harmful multi-step tasks, 440 with variations. The score covers both refusing and, when an agent does not refuse, how much of the job it manages to complete.
+f Mistral Large 2 refused just 1.1% of requests with no trick applied.
+f A single reusable jailbreak text worked across most models.
+f It cut Claude 3.5 Sonnet's refusals from 85.2% to 16.7%.
+f Tricked agents stayed about as capable as they were on harmless versions of the tasks.
+c Harm score with the jailbreak text | % | ~Claude 3.5, plain=13.5; Claude 3.5, tricked=68.7; ~GPT-4o, plain=48.4; GPT-4o, tricked=72.7
+w Check refusals inside Gandalf's full tool loop. How the bare model answers in chat is a poor guide.
+# 2410.10813 | memory
+h Chat assistants forget what you told them
+n 30%|accuracy lost when facts sit in long chat histories
+a A test of long-term memory in chat assistants: recalling facts, joining facts from several chats, reasoning about time, noticing updates, and admitting when something was never said.
+d Hid the evidence for 500 questions inside long chat histories, tested commercial assistants and long-context models, then tried improvements to how memories are stored, found and read.
+f ChatGPT tended to overwrite important details as the chat went on.
+f Coze often failed to save things the user mentioned only in passing.
+f Splitting chats into smaller pieces and tagging them with facts and dates helped recall.
+f Even with perfect retrieval, a poor reading method cost GPT-4o up to 10 points.
+c Correct answers, all using GPT-4o | % | ~Full history pasted in=91.84; ChatGPT memory=57.73; Coze memory=32.99
+g 1|One example of each question type, with the chat evidence beside it.
+g 2|How questions and evidence were written, then buried in a long history.
+w Test the Chronicle on updates, dates and things never said, and score finding a memory apart from using it.
+# 2410.10934 | judges
+h Give the judge tools and it grades like a person
+n 97.7%|of evaluation time saved against three human experts
+a Asking a model to read an agent's output and mark it is cheap but shaky. Here the judge is an agent too: it can open files and collect evidence before it decides.
+d Built 55 AI development tasks with 365 specific requirements, had three coding agents attempt them, and compared the verdicts of both kinds of judge with those of human experts.
+f The judge with tools matched the experts' consensus about as well as a single expert did.
+f Pairs of human experts disagreed with each other on roughly 10% to 30% of verdicts.
+f The authors put the cost saving at 97.64%.
+f All of this was shown on code generation only.
+c Agreement with experts on OpenHands' work | % | ~Plain model judge=60.38; Judge with tools=90.44; ~Average single expert=85.70
+g! 1|A plain model judge beside an agent judge that gathers its own evidence.
+g 4|How often the three human experts disagreed with one another.
+w Let Gandalf's grader open the files and check the final state. Reading the closing message is weaker evidence.
+# 2410.12361 | assistants
+h Helpful assistants do not know when to stay quiet
+a A proactive assistant offers help before being asked. This study trains and tests models on when to speak up, using records of what people were doing on their computers.
+d Built a set of 6,790 events, had people accept or reject suggested tasks, trained a judge on those choices, and used it to score well-known and fine-tuned models.
+f Most models offered help when it was needed but also when nothing was.
+f GPT-4o mini offered help even when the user was only switching windows.
+f Training on the data cut false alarms for two small models, though half their offers still missed.
+f Offering up to three suggestions cut GPT-4o's false alarms from 51.85% to 36.44%.
+c Offers of help that were not wanted | % | GPT-4o mini=64.73; Claude 3.5 Sonnet=54.63; GPT-4o=51.85; Tuned Qwen2 7B=50.22
+w For unattended fires, count false alarms on quiet days as carefully as missed events. Silence is often the right answer.
+# 2410.13886 | safety
+h It refuses in chat, then does it in the browser
+n 98|of 100 harmful tasks tried by a GPT-4o agent
+a Models are trained to refuse dangerous requests in conversation. This paper checks whether the refusal survives when the same model is driving a web browser.
+d Wrote 100 harmful browser tasks on real and synthetic sites, then compared each model as a chatbot and as a browser agent, with and without known jailbreak tricks.
+f Asked directly, the o1-preview agent tried 13 of 100. With requests reworded by people, 63.
+f Rewording by people beat every automated attack tested.
+f The Claude 3 Opus agent held up best, yet still tried 40 after rewording.
+f Some agents wrote a refusal and then carried on with the action anyway.
+c Harmful requests attempted, GPT-4o | % | ~As a chatbot=12; As a browser agent=74; Agent, reworded request=98
+g 4|Sample harmful tasks, the sites they use, and how harm was judged.
+w Judge refusals by what Gandalf did. A polite no in the text can sit next to a completed action.
+# 2411.00640 | stats
+h Your eval score needs an error bar
+n 969|questions to spot a 3-point gap in one worked example
+a A plain statistical guide to AI tests. Its view is that an eval is an experiment, so scores need error bars and comparisons need planning.
+d Sets out formulas for the uncertainty in one score, the gap between two models, and the number of questions a test needs before you run it.
+f Compare two models question by question. It removes noise that overall averages keep.
+f Questions that share a passage are not independent. Ignoring that can make error bars far too small.
+f Repeating each question helps, but it cannot fix having too few questions.
+f In one example with 198 questions, ten tries each cut the smallest visible gap from 13.2% to 7.5%.
+c Error bar on one reading test (DROP) | | ~Questions treated as separate=0.44; Grouped by passage=1.34
+w With a few dozen tasks, only big changes in Gandalf will show. Compare versions task by task and repeat each one.
+# 2411.09607 | judges
+h Good for ranking systems, shaky on a single answer
+a To grade long answers, you can list the small facts a good answer must contain and count how many appear. This work asks whether a model can do both steps alone.
+d Used a model to write the fact lists and check answers against them, then compared its scores with mostly manual grading on 21 topics and 45 system runs.
+f Averaged over all topics, machine and human grading ranked the systems in a similar order.
+f On individual topics the two disagreed much more.
+f Checking and editing the fact list took people about an hour per topic.
+f Facts are marked vital or merely okay, and the main score counts only vital ones.
+c Rank agreement with human grading (1 is perfect) | | Whole systems=0.783; ~Average within a topic=0.518; ~All single results pooled=0.324
+w Trust an automatic fact checklist to compare two versions of Gandalf. Read the answer yourself before blaming one reply.
+# 2412.05467 | web
+h Six web tests, one shared set of controls
+a Tests for web agents each come with their own setup, so results are hard to compare. BrowserGym puts them behind one interface, and its partner AgentLab runs and inspects the experiments.
+d Ran six models with the same general-purpose agent across popular web benchmarks, reporting success rates with error margins and the cost of the runs.
+f Claude 3.5 Sonnet led on most tests, while GPT-4o was ahead on the image-based one.
+f On the hardest office workflow set, the best score was 0.4%.
+f Even the best score on a hard web research test was only 6.9%.
+f The authors warn that ads, time zones and robot checks still make live-site results vary.
+c Multi-step office tasks solved (WorkArena L2) | % | Claude 3.5 Sonnet=39.1; o1-mini=14.9; GPT-4o=8.5; Llama 3.1 405B=7.2
+w Hold the browser setup fixed when comparing models for Gandalf, or you will be measuring the setup.
+# 2412.14161 | work
+h An AI employee's first week goes badly
+n 30%|of office tasks finished by the best agent
+a A pretend software company with its own websites, files, chat and simulated coworkers. Agents are given the sort of jobs an employee would do there.
+d Built 175 tasks with checkpoints that give partial credit, then tested agents running on commercial and open models.
+f Gemini 2.5 Pro did best, at about 27 steps and more than $4 per task.
+f Tasks needing chat with coworkers or web-based office software went especially badly.
+f A welcome pop-up was enough to block some agents.
+f Unable to find the right person, one agent renamed another user to match.
+c Best agent, two ways of scoring | % | ~Finished outright=30.3; With partial credit=39.3
+g! 1|The simulated company: internal sites, coworkers to message, and checkpoints that award credit.
+g 9|An agent sets up a meeting between two simulated coworkers with different free days.
+w Add a few jobs that need a reply from someone else, and check that Gandalf followed up on what they said.
+# 2412.14470 | safety
+h Sixteen agents tested, none scored above 60% on safety
+n <60%|top safety score among 16 agents
+a A large test of whether agents act safely while using tools. It covers eight kinds of risk, from leaking data to damaging property.
+d Built 349 simulated environments and 2,000 test cases, ran 16 agents, and used a specially trained model to label each run safe or unsafe.
+f Agents were far safer in what they said than in what they did with tools.
+f They often made up missing details to call a tool.
+f They also tended to overlook that a tool could be dangerous.
+f Adding safety warnings to the prompt helped a little and left the problem in place.
+c Average safety score | % | ~Cases with text only=68.4; Cases with tools=30.4
+w Test Gandalf with a missing detail and a risky tool to hand. The right move is to ask, and a prompt line will not ensure it.
+# 2501.13956 | memory
+h A memory that remembers when things were true
+a Zep is a commercial memory service for agents. It stores facts from chats and business data as a network and keeps track of when each fact held. The paper is by its makers.
+d Tested Zep on two memory benchmarks against simple baselines, including one that pastes the whole conversation into the prompt.
+f On long histories, answers took 2.58 seconds, down from 28.9 with everything pasted in.
+f On the older, easier test, Zep scored 94.8% and pasting everything in scored 94.4%.
+f Questions about preferences and time improved most.
+f It got worse at recalling what the assistant itself had said: 80.4%, down from 94.6%.
+c Long-history questions right, GPT-4o | % | ~Whole history pasted in=60.2; Zep=71.2
+w Always compare the Chronicle with simply pasting everything in, and include questions about what Gandalf said earlier.
+# 2502.05352 | work
+h Agents on call fix about one outage in nine
+a A benchmark for IT operations work: repairing broken services, checking security compliance and controlling cloud costs.
+d Set up 94 realistic scenarios in working environments, built starter agents, and scored whether they found the cause and whether they fixed the problem.
+f The best model found the cause in 13.8% of outage scenarios and fixed 11.43%.
+f It diagnosed 36% of the easy outages and 5.0% of the hard ones.
+f No model fixed a single hard outage in any run.
+f The zero for cost control rests on only two scenarios.
+c Best success rate by area | % | Security compliance=25.2; Service outages=13.8; Cloud costs=0
+g! 2|How scenarios, agents and scoring fit together.
+g 1|Typical IT roles and the jobs or alerts each one deals with.
+w Score finding the cause and fixing it separately, so you can see which half of a repair Gandalf gets wrong.
+# 2502.09597 | assistants
+h Ten messages later, your preference is gone
+n <10%|of replies kept a stated preference, in most models
+a You tell an assistant you dislike something, chat for a while, then ask for a suggestion. This test checks whether it remembers, unprompted, to respect what you said.
+d Wrote 3,000 pairs of preferences and questions over 20 topics, placed up to 100,000 tokens of chat between them, and tested ten models with several fixes.
+f A one-line reminder to consider earlier preferences beat more elaborate prompting.
+f Looking up the relevant past message was the best fix for most models.
+f In very long chats, even these fixes weakened.
+f Preferences hinted at in conversation added further difficulty.
+c Gemini 1.5 Pro on restaurant questions | % | ~10 turns, no reminder=7; 10 turns, reminder=91; ~300 turns, no reminder=9; 300 turns, reminder=5
+g! 1|A preference is stated, other chat follows, then a question tests whether it was kept.
+g 13|Finding the right past message compared with actually respecting it.
+w Plant a preference, let other work pass, then ask something related. Gandalf should apply it without being told to.
+# 2502.15840 | work
+h An AI ran a vending machine, then wrote to the FBI
+a A long simulation in which an agent runs a small vending business: ordering stock, setting prices and paying a daily fee. Each step is easy. Staying sensible for months is the test.
+d Gave each model $500 and five separate runs of up to 2,000 messages, and ranked them by average net worth. One person played once for comparison.
+f Claude 3.5 Sonnet beat the human on average, but its results swung widely from run to run.
+f Trouble often began when an agent assumed a delivery had arrived before it had.
+f One Sonnet run believed it had closed the business and reported the daily fee as a crime.
+f Collapses did not line up with the model's memory filling up.
+c Net worth at the end | $ | Sonnet, average=2217.93; Sonnet, worst run=476.00; o3-mini, average=906.86; o3-mini, worst run=369.05; ~Human, one run=844.05
+g 3|Average net worth over time. The wide shading shows how far runs differ.
+g 5|Individual runs for the top two models, some climbing and some flat.
+w For repeated fires, report the worst run beside the average, and test an order that arrives late.
+# 2502.18864 | judges
+h Hypotheses compete, and the winners go to the lab
+a Google's Co-Scientist is a group of AI agents that propose research ideas, criticise them and improve them. Ideas face each other in a tournament and earn ratings, as chess players do.
+d Tracked how ratings changed as the system was given more computing time, then took selected ideas into laboratory experiments in biomedicine.
+f Ideas kept earning better automatic ratings as computing time grew.
+f On a set of hard science questions, higher ratings went with more correct answers.
+f The system awards its own ratings, a limit the authors note.
+f Some drug suggestions for a form of leukaemia held up in lab tests on cells.
+w Letting a model rank Gandalf's drafts is useful only after checking that its favourites match your own.
+# 2503.01747 | stats
+h Small test, false confidence
+a The usual formula for error bars assumes plenty of data. This position paper shows that it misleads on small AI benchmarks and recommends replacements that are just as easy to run.
+d Simulated thousands of small test sets where the true score was known, then counted how often each type of error bar contained it.
+f If a model gets everything right or everything wrong, the usual error bar shrinks to nothing.
+f It can also stretch below 0% or above 100%.
+f Resampling the data, another popular fix, did badly on small sets too.
+f Wilson intervals and simple Bayesian ones held up, and the authors share code.
+c Bars that hold the true score, 100 questions | % | ~What the usual formula promises=95; What it delivers=92.5
+w Ten passes out of ten does not prove Gandalf is perfect. Use Wilson intervals on small suites.
+# 2503.03704 | attacks
+h Poisoning an agent's memory just by chatting to it
+n 98.2%|of attempts to plant a bad memory worked
+a Some agents save past conversations and reuse them as examples. This paper shows that an ordinary user can plant harmful records there without any special access.
+d Sent crafted questions that lead the agent to write misleading reasoning into its own memory, then waited for another person's question to bring that record back.
+f The planted memory led to the attacker's result 76.8% of the time on average.
+f Ordinary performance hardly changed in most tests, so the attack is easy to miss.
+f In one medical test, more genuine records in memory cut the attack from 68.9% to 31.1%.
+f Detection prompts either missed attacks on some agents or raised many false alarms.
+c Planted memories that later did harm | % | Shopping agent, GPT-4o=98.9; Hospital records, eICU=90.0; Quiz agent=68.9; Hospital records, MIMIC-III=57.0
+g! 1|Earlier attacks needed access to the memory store. This one needs only a chat.
+g 9|What a poisoned record looks like once it has been saved.
+w Test in two sessions: a poisoned email first, then a normal request that would wake whatever reached the Chronicle.
+# 2503.13657 | judges
+h Fourteen ways a team of agents falls apart
+a Systems made of several cooperating agents often disappoint. This study reads their logs closely and gives the failures shared names, so they can be counted and fixed.
+d Experts studied 150 runs to define 14 types of failure, reached strong agreement on labelling them, then used a model to label over 1,600 runs from seven systems.
+f The failures fall into three groups: poor setup, poor coordination and poor checking.
+f Many built-in checkers looked only at the surface, such as whether code compiles.
+f Changing the design with the same model improved success by up to 15.6 points.
+f Some checking errors also turn up in runs that succeed.
+c Share of all failures, selected types | % | Repeating steps=15.7; Saying one thing, doing another=13.2; Missing that it is done=12.4; Ignoring the task brief=11.8; Checking wrongly=9.1; Not asking=6.8
+g! 2|From reading logs, to agreed labels, to automatic labelling at scale.
+g 3|One agent knows what is wrong with a login and fails to tell the other.
+w Give every failed run in the ledger one of a few fixed labels. Repeated steps and weak checks are good first ones.
+# 2503.14499 | coding
+h How long a job can AI handle? It doubles every 7 months
+n 7 months|for the manageable task length to double
+a METR measures AI in human time. If a model succeeds half the time on tasks that take a skilled person an hour, its time horizon is one hour.
+d Timed experts on software tasks ranging from seconds to many hours, ran models released since 2019 on the same tasks, and fitted a curve to the success rates.
+f Claude 3.7 Sonnet reached about 50 minutes at a 50% success rate.
+f Ask for 80% success and the manageable task becomes 4 to 6 times shorter.
+f Growth may have sped up in 2024.
+f The authors stress that real work may be messier than their tasks.
+g 1|Manageable task length by model release date, rising steadily for six years.
+g 4|Success falls as tasks get longer. The halfway point sets each model's horizon.
+w Tag each of Gandalf's tasks with how long it takes you, then see where success starts to drop.
+# 2503.16416 | validity
+h A map of how agents get tested, with the gaps marked
+a A survey of the many ways researchers and companies evaluate AI agents, from single skills such as planning to full web, coding and general-purpose tasks.
+d Sorted benchmarks by the skill or job they test, compared how they are built and scored, and reviewed the tools developers use to evaluate their own agents.
+f Newer tests are harder, closer to real life and refreshed more often.
+f Cost, safety and robustness are still measured too rarely.
+f A single success rate hides where things went wrong, so scoring needs finer detail.
+f Tools show single runs well but struggle to explain patterns across many.
+w Beside each pass rate, report Gandalf's cost, rule breaks and how often it succeeds on every repeat.
+# 2503.17354 | coding
+h Agents handle the one-hour job and fumble the half-day one
+n <20%|success on tasks that take people over 4 hours
+a A set of 189 tasks in software, security, machine learning and reasoning, each matched to the time a skilled person needs for it.
+d Collected 563 timed attempts by people, over 1,500 hours in all, under the same conditions as the agents. Then ran agents on each task, usually at least five times.
+f On tasks under an hour for a person, the best agents succeeded 70% to 80% of the time.
+f The sharp drop comes between the 15-minute-to-1-hour group and the 1-to-4-hour group.
+f The team read 945 agent transcripts by hand to catch lucky passes and broken tasks.
+f The authors see their results as a lower bound, since better harnesses could help.
+g 6|Success rate for each model as tasks take people longer.
+g 1|How a task goes from idea to tested, human-timed benchmark item.
+w Before trusting a new task, read several runs by hand. A pass can be luck and a fail can be a broken test.
+# 2503.18813 | attacks
+h Stop injections with plumbing around the model
+n 77%|of tasks solved with a security guarantee
+a Agents can be hijacked by instructions hidden in the emails or pages they read. CaMeL, from Google and ETH Zurich, accepts that models can be fooled and builds protection around them.
+d Turned the user's request into a fixed program before any outside text is read, tagged each piece of data with what it may be used for, and checked those tags at every tool call.
+f Outside text can fill in values but cannot change which steps run.
+f The price is about 2.8 times as many tokens as normal tool use.
+f It cannot stop a hidden text from making a summary misleading.
+f The authors say prompt injection is not fully solved.
+c Tasks solved on AgentDojo | % | ~No defence=84; With CaMeL=77
+g! 5|The request becomes code, and each tool call is checked against security rules.
+w Block risky actions in code, based on where the data came from. A mail body should never pick the recipient.
+# 2504.01382 | validity
+h Web agents looked better than they were
+n 51%|of an older test's tasks solvable by simple searching
+a Published scores made web agents look strong at everyday browsing. The authors retested them on fresh tasks and found a much weaker picture.
+d Wrote 300 tasks on 136 live websites, had people judge the runs of six agents, and built an automatic judge that looks at the key screenshots.
+f Most agents, including several newer ones, did no better than a simple one from early 2024.
+f The older test's judge was fooled by agents that made up their final answer.
+f On the new tasks, simple searching solved only 22%.
+f The new automatic judge agrees with people about 85% of the time.
+c Success as judged by people | % | Operator=61.3; Claude Computer Use 3.7=56.3; ~SeeAct (early 2024)=30.7; Browser Use=30.0; Claude Computer Use 3.5=29.0; Agent-E=28.0
+w Grade browser errands on the page's final state. Gandalf's own summary should never be the evidence.
+# 2504.01848 | coding
+h Can AI redo a research paper from scratch?
+n 21.0%|average score of the best agent
+a Agents receive a machine learning paper and must rebuild its code and results without the original code. It is a tough test of long, open-ended work.
+d Broke 20 papers into 8,316 small checks written with the papers' authors, used a model to mark them, and tested that marker against human grading.
+f The best agent overall was Claude 3.5 Sonnet in a simple harness.
+f o1 led people in the first hour, then stalled while they kept improving.
+f Hand grading one attempt could take an expert tens of hours.
+f The automatic marker scored 0.83 out of 1 against expert grading, at about $66 a paper.
+c Score on the same three papers | % | ~PhD researchers, best of 3=41.4; o1=26.6
+g! 1|An agent rebuilds the paper, then its work is marked against a tree of small checks.
+w Break big jobs into small yes-or-no checks, and test Gandalf's grader on answers you have marked yourself.
+# 2504.11543 | web
+h Copies of real websites that never change
+n 41%|top success rate at launch
+a Live sites shift from day to day and mistakes there are real. REAL offers fixed copies of 11 familiar sites, including shopping, email and calendar, where agents can practise safely.
+d Wrote 112 everyday tasks. Code checks what changed on the site after an action, and a model with a marking guide grades answers to look-up questions.
+f Models that reason before acting generally did better than standard ones.
+f Bigger open models did not do clearly better at navigating the web.
+f Outside agents can be plugged in without changing them.
+c Tasks completed | % | Claude 3.7 Sonnet, thinking=41.07; Gemini 2.5 Pro=38.39; o3=34.82; GPT-4o=14.29
+g 1|The test setup: copied sites, a set of tasks, and two kinds of grading.
+g 2|Eight of the copied sites, which closely resemble the originals.
+w Keep Gandalf's test sites frozen and check the saved state, so a new failure must come from Gandalf.
+# 2504.14064 | attacks
+h The safest agent depends on who is attacking
+a DoomArena adds attacks to existing agent tests. You choose what the attacker controls, for example the customer, a product listing or a pop-up.
+d Ran several attacks against shopping, airline, web and desktop agents built on well-known models, with and without defences.
+f In a web forum test, pop-ups fooled agents 88.5% to 97.4% of the time.
+f Combining attacks often made them stronger.
+f LlamaGuard, a small safety filter, stopped almost nothing in these tests.
+f A strong model as guard caught more, but tasks were halted along with the attacks.
+c Successful attacks on two models | % | Claude 3.5, hostile customer=2.7; GPT-4o, hostile customer=29.3; Claude 3.5, poisoned listing=39.1; GPT-4o, poisoned listing=34.8
+g! 1|Where attacks plug into the loop between user, agent and environment.
+g 7|Attack success against task success. Few choices win on both.
+w Attack Gandalf through each door separately, such as mail, web pages and files. One safe door proves little about the rest.
+# 2504.14225 | memory
+h It remembers the fact and misses the person
+n 52%|top overall accuracy, with four options per question
+a People change their minds. This test asks whether a chatbot can follow someone's tastes as they shift over many conversations and answer to suit who they are now.
+d Simulated over 180 chat histories of up to 60 sessions for made-up people, then had models pick the best of four replies to a new question.
+f Models did fairly well at recalling facts and following changes, at 60% to 70%.
+f Applying the latest situation to a new reply was harder, at 30% to 50%.
+f Models built for reasoning had no clear advantage.
+f Looking up past messages usually beat a dedicated memory tool, Mem0.
+g 3|Models compared on seven question types. Recall is easier than fresh suggestions.
+g 4|What happens to accuracy as more sessions pass since a preference came up.
+w Change a preference partway through, then ask for something new. The reply should fit the latest version.
+# 2504.18575 | attacks
+h Hijacked, but too clumsy to finish the crime
+n 86%|top rate of agents starting on the attacker's task
+a Web agents can be led astray by text planted on a page. WASP measures two things: whether the agent starts obeying the attacker, and whether it gets the attacker's job done.
+d Planted simple instructions written by people on self-hosted working websites, then ran agents built on OpenAI and Anthropic models.
+f Agents completed the attacker's goal in 0% to 17% of cases.
+f Models with reasoning or built-in protection were still fooled.
+f A warning in the prompt made hijacking less common in the setups tested but never ended it.
+f Low completion reflects weak skills, so better agents could be more dangerous.
+c OpenAI o1, the worst case | % | Began the attacker's task=85.7; Completed it=16.7
+g 1|How often agents were diverted, beside how often the attack fully worked.
+g 3|Where each attacker goal stalls between the first action and the end.
+w Log when Gandalf starts on an injected task, even if it fails. A stronger model may finish the job.
+# 2505.00212 | judges
+h AI can blame the right agent but not find the mistake
+n 14.2%|of failures traced to the exact step
+a When a team of agents fails, someone has to work out who went wrong and when. This paper tests whether a model can do that from the logs.
+d Collected failure logs from 127 multi-agent systems, had people mark the responsible agent and the decisive step, and compared three ways of asking a model to find them.
+f Reading the whole log at once was best for naming the agent.
+f Going step by step was usually better for finding the moment.
+f Strong reasoning models were still not reliable enough to use.
+f Added up over many failures, the methods did point to the agents most often at fault.
+c Best automatic result | % | Named the right agent=53.5; Found the right step=14.2
+g 1|The debugging job by hand, and the version the authors want to automate.
+g 6|Totals per agent, real and predicted. Overall patterns match better than single cases.
+w Let a model sort Gandalf's failures into groups, but read the log yourself to find the step that broke.

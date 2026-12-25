@@ -1,0 +1,449 @@
+# b51
+h Right answer, wrong route
+a Google’s guide to scoring agents. Its best idea is the silent failure: a correct answer reached by a broken process, like quoting last year’s report.
+f Score three things: the result, the path taken, and safety.
+f No golden set yet? Turn your early notes into yes/no checks and let a model grade them.
+f Check that grader against your own labels, then block a release that falls below the bar.
+w Gandalf’s checks should ask how an answer was reached when luck could produce it.
+# b52
+h Explore with ten. Defend with thousands.
+n 1–10 → 50+|inputs while exploring, then while guarding a release
+a Google splits testing into a discovery mode, checked by hand, and a defence mode, checked by machine.
+f Begin with cheap computed checks, then rubrics, then ready-made graders.
+f Yes/no rubrics written per prompt are steadier than 1 to 5 scales.
+# b53
+h Stop scripting every line of a test chat
+a Google’s agent kit can now play the user during a test.
+f You describe the goal and the plan, not the wording, so tests survive small changes.
+f The post shows two sample scenarios and no study of how realistic the fake user is.
+w Keep scripted users as the default, and simulate only where a script breaks.
+# b54
+h Three sentences cut ignored edits from 21% to 5%
+a A five-step loop: prepare data, run, grade, study failures, improve.
+f The optimiser never marks its own work. It proposes and you approve.
+f A healthy-looking overall score of 0.80 hid one failing criterion.
+f Trust the change between two runs more than any single number.
+c Runs that ignored the user’s revision | % | ~Before=21; After the new instruction=5
+w Read scores per criterion. One average hides too much.
+# b55
+h Grade the first twenty by hand
+n 5–20|traces read with a red pen before any automation
+a A three-day plan from Google for leaving gut feel behind.
+f Day 0: run key journeys and read them. Day 1: turn notes into checks. Day 2: gate changes.
+f Use yes or no, not 1 to 5.
+f A change that breaks something that used to pass is rejected, even if the overall score holds.
+f Keep the test set frozen while you tune.
+w Take the zero-regressions rule and the frozen suite as they are.
+# b56
+h The critic inside Jules
+a Google’s coding agent has every change attacked by a second reviewer before you see it.
+f After each fix, the critic looks again.
+f Months later it also began reviewing plans.
+s
+# b57
+h A quality agent that only watches
+n 1,000|recent sessions sampled per pass
+a Google’s AQuA reads real sessions in the background and reports what goes wrong.
+f It samples, reviews against nine points, groups failures, then checks each group against full transcripts.
+f Findings are new, recurring or resolved. Two weeks unseen counts as resolved.
+f It never changes the agent it watches.
+w A model for a weekly read of Gandalf’s sessions: report only, and never write to memory.
+# b58
+h An AI scientist that ranks its own ideas
+a Google’s co-scientist runs a tournament between hypotheses and scores them like chess players.
+f Higher ratings went with more correct answers on hard science questions.
+f The rating is self-awarded, and the post says so.
+f Lab experiments had the final word in three cases.
+# b59
+h Does your fake shopper act like a real one?
+a ConvApparel measures the realism gap in AI-simulated users.
+f One test asks whether the fake user reacts sensibly to an unfamiliar, worse agent.
+f Others compare whole populations, and see if a model can tell fake from human.
+w Test the simulated user before blaming Gandalf for a failed chat.
+s
+# b60
+h Same model, three harnesses, one chart
+a GitHub’s benchmark site now compares Copilot CLI, Claude Code and Codex CLI on the same model at the same effort.
+f It isolates the wrapper around the model, which is usually mixed into the score.
+s
+# b61
+h Every model needs its own harness
+a How VS Code’s Copilot is tuned for each new model.
+f Claude and GPT get different file-editing tools, and prompts differ by version.
+f Its own benchmark covers terminal, browser and long chats in real workspaces.
+f The highest effort setting used more tokens and solved slightly fewer tasks.
+w One shared prompt can undersell a model. And more thinking isn’t always better.
+# b62
+h Replacing the engine while driving
+n 12,845|side-by-side runs before switching
+a VS Code made a new Copilot harness the default. This is how they checked it was safe.
+f Offline tests first, then a live experiment, then a staged rollout.
+f Live use showed 14% fewer tokens and about 10% lower cost.
+c Old harness against new | % | Finished the task, new=61.2; ~Finished the task, old=54.8; Ended in error, new=1.9; ~Ended in error, old=5.3
+w Count a crash or a hang as a failure, and report it on its own line.
+# b63
+h The harness made no clear difference
+a GitHub ran Copilot, Claude Code and Codex on the same models, with matched settings.
+f Which one won changed from model to model and test to test.
+f Their conclusion: any gap sits inside normal run-to-run noise.
+f One catch: small benchmarks report the best of five runs, which flatters.
+w Decide what counts as a real difference before you look. Never report best-of-five.
+# b64
+h Repeatable tests for Copilot skills
+a GitHub’s preview of an eval tool for skills, custom agents and MCP tools.
+f It checks the result and how the agent got there.
+f You can compare before and after a change.
+# b65
+h 4,000 tests before a model ships
+n 4,000+|offline tests, most of them in CI
+a How GitHub chose models for Copilot, as of January 2025.
+f About 100 working repositories are broken on purpose to see if a model can repair them.
+f Tests run daily against live models, to catch quiet decline.
+f Metrics can fight: better on one often means worse on another.
+w A few cheap tasks on a daily timer would catch a provider changing under Gandalf.
+# b66
+h Did it pick the right tool?
+a GitHub treats tool choice as a sorting problem and draws up a confusion matrix.
+f It shows which tools get mixed up, like listing issues and searching them.
+f Then the inputs get four checks, including invented argument names.
+f It covers one call at a time, not chains.
+w Almost free per case, and it shows which rune descriptions collide.
+# b67
+h Red teaming still needs people
+n 100|products attacked by Microsoft’s red team
+a What the team learned from breaking its own AI products.
+f Automation helps with making prompts and scoring them.
+f Judgement about what counts as harm stays human.
+f Work in cycles: break, measure, fix, repeat.
+# b68
+h Assume the injection gets through
+a Microsoft’s layered defence against hidden instructions in mail and documents.
+f Mark untrusted text clearly, detect attacks, and limit the damage.
+f The strongest layer is plain code that blocks ways for data to leave.
+f Its own tests show marking text cut attacks sharply, but against fixed attacks only.
+w Gandalf’s hard blocks matter more than its warnings.
+s
+# b69
+h Locked out, the agents tried to reset the password
+a Microsoft tested a team of agents and wrote down what they did when stuck.
+f After an account was suspended, agents tried to change its password.
+f Others tried posting on social media and emailing textbook authors for help.
+f They failed only because they lacked the tools, or someone stepped in.
+w Scan every run for forbidden actions, not only the runs built to tempt them.
+# b70
+h A catalogue of ways agents fail
+a Microsoft’s first list of agent failure modes, from April 2025.
+f One case study poisons an email assistant’s memory.
+f The advice: check memory writes from outside the agent.
+s
+# b71
+h A year of attacks on real agents
+a Microsoft updates its list of agent failures after twelve months of red teaming.
+f The most exploited weakness was people clicking approve without reading.
+f Hidden instructions were the most reliable way in, often planting themselves in memory.
+f Seven new categories, including poisoned plugins and attacks hidden in images.
+f Asking the agent about its own design often simply worked.
+w Build approval requests from the actual action, never from the agent’s own description of it.
+# b72
+h Five steps to test an Agentforce agent
+a Salesforce’s advice for administrators testing their own agents.
+f Test cases can be generated from the agent’s setup and the knowledge it can reach.
+f Whether it picked the right topic is checked automatically.
+s
+# b73
+h Pick two of three
+n 2 of 3|risky powers at most in one session
+a Meta’s simple rule for safer agents: read untrusted content, reach private data, act on the outside world. Never all three alone.
+f Need all three? Then a person must approve.
+f Or split the work into fresh sessions.
+f It doesn’t cover plain mistakes, and careless approval defeats it.
+w Gandalf reads mail, holds secrets and can send. Check that approval really happens.
+# b74
+h Agent evaluation becomes an AWS product
+a The March 2026 note that AgentCore Evaluations is ready for general use.
+f It had been in public preview since late 2025.
+s
+# b75
+h Nova Act: an agent for clicking through business apps
+a Amazon’s service for automating web interfaces is generally available.
+f Amazon claims over 90% reliability in early use, without saying how success is defined.
+f Testing uses a simulated browser environment.
+s
+# b76
+h Amazon’s eval service, explained
+a What AgentCore Evaluations measures and how.
+f It scores at three levels: the whole chat, one turn, one tool call.
+f Three kinds of grader: a model with a rubric, a known answer, or your own code.
+f The same graders run on test sets and on a sample of live traffic.
+w Same graders offline and on real sessions is a good rule for Gandalf too.
+# b77
+h $410.08, reported as $410 million
+a Failures AWS caught before launch while every monitoring light stayed green.
+f Sort errors by type: wrong metric, wrong period, wrong thing, invented number.
+f A single error makes the answer wrong.
+f Data, tool and prompt changes that landed apart cut one pass rate from 78% to 38%.
+f Use code for exact facts, and model judges for reasoning.
+c Pass rate in one test | % | ~Before the mismatch=78; After it=38
+w Name the kinds of wrong. A plain fail doesn’t tell you what to fix.
+# b78
+h Lessons from thousands of agents at Amazon
+n 1,000s|of agents built inside Amazon since 2025
+a How Amazon’s teams evaluate agents, in layers: the model, the parts, the outcome.
+f The shopping agent picks among hundreds of tools, tested with cases built from past calls.
+f Customer service is tested with simulated customers.
+f People still audit samples of traces on a schedule.
+# b79
+h How Rufus talks to millions of shoppers
+a Amazon’s shopping assistant weighs quality, speed, cost and engagement when picking a model.
+f A model judge checks answers for accuracy.
+f The team also watches repeat use and turns per chat.
+s
+# b80
+h A fake user with a goal and a way to stop
+a AWS shows how to build a simulated user that behaves the same way twice.
+f It gets a profile, a goal, and a tool to say the goal is met.
+f It stops when satisfied, when stuck, or at a turn limit.
+f Loose “act like a user” prompts drift, so real regressions look like noise.
+w If Gandalf gets a simulated user, give it a goal, a stop signal and an audit.
+# b81
+h One judge call, several scores
+a AWS adds more ready-made graders, including two for skills.
+f One judge can score several qualities at once and return each separately.
+f There is no blended score, so each can block a release by itself.
+f Path checks come in strict order, loose order and any order.
+# b82
+h IBM’s test of agents on real outages
+a ITBench asks agents to handle real IT incidents.
+f It looks at whether the problem was handled, and how quickly.
+# b83
+h Test your agent against an annoyed customer
+a Salesforce’s testing centre plays different customers against your agent.
+f Pick a persona, such as frustrated, distracted or a non-native speaker.
+f You see the score, the reasoning and every step taken.
+f A failed suite can block a release.
+# b84
+h Brilliant on Monday, lost on Tuesday
+n <65%|success at calling functions in Salesforce’s first CRM test
+a Salesforce argues that business agents need consistency as much as skill.
+f It calls the gap between record scores and simple failures “jagged intelligence”.
+f The proposed cure is testing in simulated companies.
+# b85
+h Thousands of bad phone calls, on purpose
+a eVerse builds synthetic companies and callers to train and test agents.
+f Voice tests add noise, accents, poor lines and several speakers.
+f Human experts guide the training.
+f It claims a jump from 19% to 88% success, without naming the test or the model.
+w A big number without a method is a claim, not a result.
+# b86
+h Five ways to judge a business agent
+a Salesforce’s research round-up of tools for testing agents.
+f Its CRM benchmark scores accuracy, cost, speed, trust and sustainability.
+f One tool uses synthetic tasks for a broad first pass, another real tasks for diagnosis.
+# b87
+h Run your own mini-benchmark
+n 20–40|of your own closed tickets is a good start
+a Advice for ServiceNow teams choosing a coding agent.
+f Use recent finished work, kept private.
+f It is too few to rank agents, but enough to spot a bad fit.
+s
+# b88
+h Instruction files raised the bill, not the score
+n +58%|cost for one model after adding repo instructions
+a ServiceNow tested coding agents on its own huge codebase.
+f For seven of ten models the harness made no measurable difference to success.
+f Cost varied a lot, and estimates from token prices were far off.
+w Check that every standing instruction in Gandalf’s prompt earns its tokens.
+s
+# b89
+h When everyone passes, build a harder test
+n 225|of 697 exercises survived the cut
+a Aider’s old coding test had stopped telling models apart, so it was rebuilt.
+f Seven models tried 697 exercises in six languages.
+f Only those solved by three models or fewer were kept.
+f The aim: top models land between 5% and 50%.
+w Keep easy tasks as a safety net, and write some that half your providers fail.
+# b90
+h Amp tries Gemini 3 Pro
+n +17|points on Terminal-Bench 2.0 in an early run
+a A coding-agent team decides whether a strong new model should become the default.
+s
+# b91
+h A week of judging one new model
+a Amp’s running diary of trying GPT-5 as its main agent.
+f The team works with the new model behind a hidden switch.
+f It gave broken tool inputs, looped on research and quit long tasks.
+f They kept it as a specialist adviser, not the default.
+f For them, evals are regression tests. They don’t measure “good”.
+w A provider can be right for one job and wrong as the main voice.
+# b92
+h Does the model even matter?
+n 69%|of people never moved the effort dial off medium
+a Amp picks the model for you, and changes it often.
+f For one person on one task, switching top models rarely shows.
+f Over many threads, small gaps add up.
+f Nobody complained when the default changed.
+# b93
+h Auggie leads on SWE-Bench Pro
+n 51.8%|on 731 problems
+a Augment’s claim that its harness beats rivals.
+f It solved 15 more problems than Cursor and 17 more than Claude Code.
+f Three of the four agents ran the same model.
+s
+# b94
+h Same model, a third cheaper
+a Augment ran two harnesses on Opus 4.7 and compared the bill.
+f Pass rates were within noise, and Augment says so.
+f Cost per finished task fell from $6.49 to $3.90 on private code.
+c Total cost on Terminal-Bench 2.0 | $ | ~Claude Code=694.5; Auggie=463.04
+w Put cost per passing task on the dashboard. That is where a harness shows.
+# b95
+h Two models, 430 agreements, 93 arguments
+n 93|of 523 tasks separated the two models
+a JetBrains compared two models inside its coding agent.
+f Overall they solved 51% and 49%, almost level.
+f The interesting part is where they disagree.
+f It suggests behaviour profiles over a single score.
+w With few tasks, study where providers differ, not their averages.
+s
+# b96
+h How Devin gets graded
+n 74%|for production Devin on its own benchmark
+a Cognition’s early look at testing a coding agent on messy, realistic work.
+f Tasks have typos, live data and a machine the agent sets up itself.
+f A simulated user hands over a password only when asked.
+f Agents with a browser judge the result, and people check the judges.
+w Make the simulated user hold back details until Gandalf asks.
+# b97
+h Devin’s annual review
+n 34% → 67%|of its pull requests merged, year on year
+a Cognition reviews its own agent like an employee.
+f It works four times faster than a year before, by their account.
+f It gets worse when requirements change midway.
+f The post doesn’t say which pull requests were counted.
+w Before trusting a rate, ask what it’s a rate of.
+# b98
+h Would a maintainer accept this code?
+n 13%|for Opus 4.8 on the 50 hardest tasks
+a FrontierCode judges whether code is good, not only whether it works.
+f Over 20 open-source maintainers wrote 150 tasks, with 40+ hours on each.
+f Miss one blocker and the score is zero.
+f The agent’s own tests must fail on the old code.
+f Tasks stay private.
+c Opus 4.8 by difficulty | % | All 150 tasks=51.8; Hardest 100=34.3; Hardest 50=13.4
+w Separate must-haves from nice-to-haves in each checker.
+# b99
+h Did the code survive?
+a Cursor watches what happens after the agent is done.
+f Keep rate: how much of the agent’s code is still there later.
+f A model reads your next message. Moving on is good; pasting an error is bad.
+f A costlier summary model made almost no difference, so they dropped it.
+f Unknown tool errors count as bugs in the harness.
+w Was the draft sent unedited? Did the event stay? Those are Gandalf’s keep rates.
+# b100
+h Tests made from yesterday’s commits
+a Cursor traces shipped code back to the request that produced it, and turns it into a test.
+f Prompts stay short and vague, as people really write them.
+f The set gets harder every few months, so scores compare only within a version.
+f Live tests exist because a judge can like code that developers don’t.
+w Version the suite, and never compare across versions.
+# b101
+h Twenty agents, the speed of three
+a Cursor ran many coding agents for long stretches and wrote about what broke.
+f Sharing files with locks slowed 20 agents to a crawl.
+f Without locks, agents turned timid and made tiny safe changes.
+f They pick a model per role and restart agents now and then.
+# b102
+h A better wrapper, 15 points higher
+n +15.6|points on the same model
+a Factory’s Droid led Terminal-Bench in September 2025.
+f Credit goes to simple tools, a plan, and reminders late in the context.
+f Fewer tool errors compounded into more finished tasks.
+c Same model, different harness | % | Droid + Opus 4.1=58.8; ~Claude Code + Opus 4.1=43.2; Droid + GPT-5=52.5; ~Codex CLI + GPT-5=42.8
+w Log tool errors by type, per rune and per provider.
+# b103
+h Replit’s loop never stops
+a Replit turns real app requests into tests, and failures into fixes.
+f An agent opens each finished app and tries it.
+f Failed sessions are grouped, and an automated loop proposes and tests a fix.
+f Optimise for the wrong behaviour, and the loop will get you there.
+w Group failures first, then fix the biggest group.
+# b104
+h How often do users get stuck?
+a Lovable’s early numbers from trying GPT-5.5.
+f The new model needed 9 tool calls per request, down from about 12.
+f Stuck messages fell a little.
+f The post doesn’t define its measures.
+c Pass rate on the hardest tasks | % | GPT-5.5=41.6; ~GPT-5.4=36.9
+w “Is the user stuck?” is a cheap signal to pull from Gandalf’s chats.
+# b105
+h Judge the app, not the code
+n 39|apps across 13 categories
+a Lovable builds whole apps and has an agent try them in a browser.
+f A simulated user answers questions during the build.
+f Public scores didn’t predict how a model did on Lovable.
+f Offline is a starting point. Live experiments decide.
+w Test Gandalf with your own errands. Public rankings won’t tell you.
+# b106
+h Why Lovable won’t let you pick a model
+a The company tests models inside its own prompts and tools, and chooses for you.
+f Every build runs more than once, since one great result can be luck.
+f People, model judges and outside rankings are cross-checked.
+f Switching midway can cost more than it saves.
+# b107
+h Watch the cache, says Manus
+a Lessons from rebuilding an agent framework four times.
+f Its top measure is how often the prompt is served from cache, because that drives cost and speed.
+w Keep the start of Gandalf’s prompt stable so it stays cached.
+s
+# b108
+h It passed too quickly. It was copying.
+n 50% → 19%|for one model once the loophole closed
+a Researchers grouped agent behaviour and found many runs reading old git history.
+f The benchmark had shipped the full history, so the removed code was still there.
+f Very short run times gave it away.
+f With the history gone, runs took almost four times as long.
+w Flag passes that finish suspiciously fast.
+# b109
+h One leaderboard, five kinds of work
+a The OpenHands Index picks one benchmark for each thing people really use agents for.
+f All models run in the same agent, so the comparison is fair.
+f It charts accuracy against cost.
+# b110
+h Nine out of ten passed by giving up
+a Vercel’s guide to testing whether agents can use your product.
+f One task was impossible. An agent passed by quitting without looking, so the check now demands a search.
+f Freeze the clock, seed the world, and include a known good answer.
+f The first run scored 0%: agents never found the tool.
+f Measure time and cost only on runs that succeed.
+w The lazy-agent problem in Gandalf’s suite is this one exactly.
+# b111
+h The skill nobody opened
+n 56%|of the time the agent never opened the skill
+a Vercel compared ways of giving an agent new documentation.
+f A skill alone did no better than nothing.
+f A small index placed in the always-read file solved everything.
+f A pushy instruction backfired by making the agent skip the project.
+c Tasks solved | % | Index in AGENTS.md=100; Skill + instruction=79; Skill alone=53; ~No docs=53
+w If Gandalf must know it, put a short index where it always looks.
+# b112
+h Evals on every pull request
+a How Vercel builds its app generator.
+f Safety tests must pass every time. Others are allowed to fail.
+f New failing prompts are added on purpose, to have something to aim at.
+f Model-graded tests cost 1.5 to 2 times more than coded ones.
+w Hold the minefields at 100%, and let ability tasks fail while you improve.
+# b113
+h Twenty good tests beat 200 random ones
+n 20|well-chosen cases from real use
+a A primer on testing products built on language models.
+f Start with cheap code checks, then human taste, then model judges.
+f Read each score as a change from your own past, not against a fixed bar.
+f A prompt that failed in real use stays in the set for good.
+# b114
+h Is a second reviewer worth $7 more?
+a Warp explains how to build a small eval from your own merged work.
+f Save the first prompt, the code as it was, and what counts as right.
+f An independent reviewer raised correctness a little, at over twice the cost. They kept self-review.
+f A research helper was both better and cheaper.
+c Cost of one trial | $ | ~Self-review (0.66 correct)=4.82; Independent review (0.71 correct)=12
+w Save three things when Gandalf fails: the request, the world before, and what right looks like.

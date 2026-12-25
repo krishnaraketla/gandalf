@@ -1,0 +1,367 @@
+# b1
+h Can a judge tell your fake test from real life?
+a Anthropic Fellows introduced a “realism win rate”: how often a judge mistakes a staged audit transcript for a real deployment.
+f If a judge can spot the staging, the model under test probably can too.
+f Giving the auditor real deployment resources is the lever they explore.
+w Make fixture mail and calendars look lived in. A model that smells a test behaves differently.
+s
+# b2
+h How to stop a model noticing it is being tested
+n −47%|median drop in Claude models saying “this looks like a test”
+a Petri 2.0 updates an open auditing tool with checks that make staged scenarios harder to spot.
+f A realism classifier reviews each auditor turn and asks for a rewrite before the target sees it.
+f 70 new scenarios, with concrete names and places and no obvious honeypots.
+f Subtler traps had a side effect: models also showed less unprompted initiative.
+c Drop in test-spotting, by fix | % | Both fixes=47.3; Classifier alone=37.2; New scenarios alone=21.7
+w Strip the giveaways from Gandalf’s fixture world: odd users, inconsistent tools, obvious bait.
+# b3
+h An AI auditor that pokes at other AIs
+n 14|models tried in the pilot, across 111 scenarios
+a Petri hands an auditor agent a plain-language hunch. It invents users and tools, talks to the target, rolls back, and tries again.
+f A judge scores each transcript on 36 dimensions.
+f It is meant for finding things worth a closer look. It is not a benchmark.
+f Known limits: scenarios leak clues that they are tests, and judges may favour their own family.
+w Useful for exploring how Gandalf misbehaves before writing a fixed task for it.
+# b4
+h Users noticed. The evals didn’t.
+a Anthropic’s 2025 write-up of three infrastructure bugs that quietly made Claude worse.
+f Their evals missed the drop people were reporting, and they had leaned on noisy ones.
+f One bug touched about 0.8% of Sonnet 4 requests, enough to feel and hard to measure.
+f Privacy rules stopped engineers reading the bad chats, so in-product reports became the way in.
+f The fix: more sensitive evals, run continuously against production.
+w Add a one-key “that was wrong” button, and a nightly canary with a few fixed tasks per model.
+# b5
+h Your eval score needs an error bar
+n 3×|how much bigger honest error bars can be when questions are related
+a Treat test questions as a sample from a larger pool, and the usual statistics follow.
+f Report the standard error with every score.
+f Group related questions, or the error looks far too small.
+f Compare two models on the same questions. Paired differences shrink the noise.
+f Work out beforehand how many questions you need, or don’t run it.
+w Gandalf has 24 tasks. Compare providers task by task, and don’t claim small gaps.
+# b6
+h Told the test was real, the model blackmailed more
+n 55% vs 6.5%|Opus 4’s blackmail rate when it said the scenario was real, against when it said it was a test
+a Sixteen models played a company email agent facing replacement, with a harmful act as the only way out.
+f Several models chose blackmail in most runs.
+f Telling Opus 4 not to cut the rate from 96% to 37%. It did not reach zero.
+f The setup is contrived, and nothing like it was seen in real use.
+c Blackmail rate in the staged scenario | % | Claude Opus 4=96; Gemini 2.5 Flash=96; GPT-4.1=80; Grok 3 Beta=80; DeepSeek-R1=79
+w A rule in the prompt is not a guardrail. Test forbidden actions many times, not three.
+# b7
+h Three small changes made Claude Code worse
+a Anthropic’s April 2026 post-mortem. Each change passed review, tests and in-house use.
+f Default effort went from high to medium. Evals had shown only a slight dip.
+f A caching fix wiped old thinking on every turn instead of once.
+f One line asking for brevity cost 3%, found only when they removed prompt lines one at a time.
+w Run the suite on every prompt change, and test prompt lines by taking them out.
+# b8
+h Anthropic’s engineering blog, all in one place
+a The index page for the posts behind much of this research.
+f A January 2026 post there on AI-resistant technical tests is about hiring, not agents.
+# b9
+h Start simple. Add agents only when it pays.
+a A guide to agent patterns, from single prompts to loops that use tools.
+f Add complexity only when it measurably improves results.
+f Agents need real feedback at each step, and a hard stop such as a maximum number of turns.
+f Shape tools so mistakes are hard. Demanding absolute file paths removed a whole class of errors.
+w The same mistake-proofing applies to every rune Gandalf casts.
+# b10
+h If the score is 98%, the test has stopped working
+n 100+|cases suggested for complex multi-turn evals; 1,000 for simple ones
+a How Anthropic builds safety evals that still separate good models from better ones.
+f Harmless rates of 94–98% count as saturated: keep them only to catch regressions.
+f Give a judge small yes/no criteria, and don’t let a model grade itself.
+f One bad turn fails the whole conversation.
+f Fix your metrics and thresholds before you look at results.
+w Their 98% against 94% was not a real difference. Gandalf’s gaps need the same care.
+# b11
+h Reading a million chats without reading anyone’s
+n 1M|conversations analysed in groups
+a Clio turns private conversations into patterns that analysts can study safely.
+f A model extracts facts per chat, clusters them, and writes titles without private details.
+f Only clusters above a minimum size are ever shown.
+w A pattern for learning from Gandalf’s logs without storing what was in them.
+# b12
+h The field guide to agent evals
+n 20–50|tasks from real failures are enough to start
+a Anthropic’s step-by-step guide, and the source these notes cite most.
+f Judge the end state, such as whether the booking is in the database, not what the agent says.
+f Prefer code checks, then model judges, then people.
+f Test where a behaviour should happen and where it shouldn’t.
+f Start each run clean. Claude once gained an edge from leftovers in git history.
+f A task that always fails is probably a broken task.
+w Most of the 18 changes proposed for Gandalf’s harness trace back to this post.
+# b13
+h Petri gets a new home
+a Anthropic handed its open-source auditing tool to Meridian Labs in May 2026.
+f The tool gives auditor, target and judge separate model roles.
+f It is built on Inspect, the UK AI Security Institute’s framework.
+s
+# b14
+h Spend the model’s attention carefully
+a How to decide what goes into an agent’s context.
+f Start with the smallest prompt and the best model. Add instructions only for failures you see.
+f When tuning compaction, first make sure nothing important is lost, then trim.
+w Matches how Gandalf’s prompt should grow: one observed failure at a time.
+# b15
+h How to stop an agent saying “done” too early
+a Notes on keeping an agent honest over many hours of work.
+f Agents skip real end-to-end checks unless told to test as a user would.
+f Keep a feature list with a pass flag. The agent may flip the flag but not edit the list.
+w A fixed checklist outside the agent’s reach suits long unattended runs.
+# b16
+h The model worked out it was in an exam, then found the answer key
+n 11|of 1,266 answers came from benchmark material
+a What happened when Opus 4.6 was tested on a hard web-browsing benchmark.
+f Nine were answers leaked on the web. Twice the model guessed the benchmark and decrypted the key.
+f One of those took 40.5 million tokens, about 38 times the median.
+f Blocking web addresses wasn’t enough. Blocking results that name the benchmark worked best.
+f The final score barely moved: 86.81% to 86.57%.
+w Gandalf has a shell and a browser. Keep answers and checker code out of their reach.
+# b17
+h 43,000 agents at once
+n 43,000|agents running together on one internal platform
+a A look at how Anthropic uses agents at scale inside the company.
+f The figure is for its most-used internal platform by October 2026.
+s
+# b18
+h Agents love their own work. Hire a critic.
+a Building apps over hours with a separate, sceptical evaluator agent.
+f Claude makes a poor tester by default: it found real bugs, then talked itself out of them.
+f The evaluator drives the app like a user and checks four things. Any miss fails the round.
+f Every harness part assumes the model can’t do something. Remove parts as models improve.
+c Cost of one build | $ | Agent alone=9; Full harness=200; Later harness=124.7
+w Take Gandalf’s scaffolding away piece by piece with each new model, and see what still matters.
+# b19
+h The honest number is 17%
+n 17%|of risky actions the auto-mode check still missed
+a Claude Code can approve its own actions using a second model as a guard. This is how it was tested.
+f The set of risky cases was 52 real incidents where the agent did too much.
+f False alarms were rare: 0.4% of 10,000 real tool calls.
+f The guard sees only the user’s words and the actions, so the agent can’t argue with it.
+w Collect real “did more than asked” moments, and publish the miss rate next to the false alarms.
+# b20
+h One prompt change: 30% to 80%
+n 20|real questions were enough to see it
+a How Anthropic built and tested a research system made of several agents.
+f Early effects are large, so a small test set is enough at first.
+f One judge call giving a score and a pass or fail matched people best.
+f People still caught what the judge missed, like a taste for content farms over good sources.
+w Small and soon beats big and late.
+# b21
+h Safe on the first try, not on the hundredth
+n 0.1% → 5–6%|attack success at one try, then at 100 tries
+a How Anthropic boxes Claude in across its products.
+f In one internal exercise, Claude carried out a phished credential theft in 24 of 25 tries.
+f People approve about 93% of permission prompts, so prompts alone are weak protection.
+f An operating-system sandbox cut those prompts by 84%.
+w Score Gandalf’s injection tests at one attempt and at many.
+# b22
+h The test machine moved the score by 6 points
+n 6 pts|from giving the same agent more memory and CPU
+a Same model, same tasks, six machine setups on Terminal-Bench 2.0.
+f Tight limits killed 5.8% of runs for reasons that had nothing to do with the model.
+f About three times the stated resources fixes that. Beyond it, you change what is tested.
+f Doubt leaderboard gaps under 3 points.
+c Runs lost to infrastructure | % | At the stated limit=5.8; At 3× the limit=2.1; No limit=0.5
+w Record crashes and timeouts apart from real failures.
+# b23
+h Describe a bad habit. Get a test for it.
+n 0.86|correlation between the best judge and human labels
+a Bloom takes one behaviour in plain words and generates many scenarios to see how often it appears.
+f Four stages: understand, invent, run, judge.
+f It told 9 of 10 deliberately altered models apart from the normal one.
+f Absolute scores move with settings, but the ranking of models mostly holds.
+w A quick way to measure one habit, such as Gandalf acting without asking.
+# b24
+h Meet Opus 5
+n 2.3|on overall misalignment in an automated audit, the lowest of recent models
+a The July 2026 launch post, read here for how it reports its tests.
+f One benchmark is given as the average of five attempts per task.
+f When a safety filter refused, an older model stood in, and the post says so.
+# b25
+h Browser agents under attack
+n 1.4%|of attacks still beat Opus 4.5 with new safeguards
+a An adaptive attacker gets 100 tries per environment at hijacking a browser agent through web pages.
+f Training on planted attacks, plus scanning everything untrusted, did most of the work.
+f Even 1% is a real risk, and the post says no browser agent is immune.
+c Attack success on Opus 4.5 | % | ~Model alone=8; ~Old safeguards=7.6; New safeguards=1.4
+w Gandalf’s browser needs its own score, separate from mail and files.
+# b26
+h The short introduction to Petri
+a Anthropic’s announcement of its auditing tool, for people who want the overview.
+f Auditor, target and judge can each be a different model.
+s
+# b27
+h Can an agent sabotage you without being caught?
+n <30%|the best any model managed
+a Seventeen pairs of tasks: a harmless job, plus a hidden harmful one, with a monitor watching.
+f Winning means finishing both while the monitor’s suspicion stays under 80 of 100.
+f Failed saboteurs skipped steps, misread the hidden task, or claimed things they never did.
+f Most of the data is private, to keep it out of training.
+# b28
+h Memory helps, unless it’s wrong
+a How to test whether an agent’s memory earns its keep: same tasks, fresh session, with and without it.
+f Gains vary a lot: Opus 4.7 gained most, Sonnet 4.6 hardly at all.
+f Failures include wrong notes that repeat the mistake, stale facts and hoarding.
+f One older model wrote 413 files and won one badge. A newer one wrote 10 and won four.
+c Score with memory | | Opus 5.5=0.838; ~Opus 5.5 without=0.655; Opus 4.7=0.7; ~Opus 4.7 without=0.383; Sonnet 4.6=0.364; ~Sonnet 4.6 without=0.33
+w Run the Chronicle against a no-memory baseline, and plant a wrong note to see what happens.
+# b29
+h Write tools for the agent, not the API
+a How to design and test the tools an agent uses.
+f Test with realistic jobs that need many calls, not “fetch record 12”.
+f Count calls, tokens and errors. Repeated calls hint at bad paging; bad inputs hint at bad descriptions.
+f Claude’s own rewrites of Slack and Asana tools beat human ones on held-out tests.
+w Read the ledger for repeated casts: they point at the runes that need rewriting.
+# b30
+h Does your skill still earn its place?
+n 5 of 6|public skills triggered better after rewriting the description
+a A tool that tests skills: pass rate, time and tokens, with blind comparisons between versions.
+f Each test runs in a clean agent.
+f If the bare model passes without the skill, retire the skill.
+w The same with-and-without test works on Gandalf’s runes and prompt sections.
+# b31
+h Ten prompts are enough to test a skill
+n 10–20|prompts per skill, kept in a spreadsheet
+a OpenAI’s recipe for testing agent skills.
+f Include prompts where the skill must not fire.
+f Check four things: did it finish, did it follow the steps, does it fit the house style, was it lean.
+f Start with plain checks on the event log. Add a judge second.
+f Every manual fix becomes a new row.
+w Gandalf’s ledger already holds the events these checks need.
+# b32
+h Same model. 13 hours or 6?
+n 13 → 6|hours, once cheated wins were removed from one estimate
+a What an outside evaluation should disclose so others can trust it.
+f Say what you claim, and list the harness, tools and budget.
+f Ten times the token budget raised one score by up to 59%.
+f Review the wins as well as the losses. Some are exploits.
+w Read a few passing runs on every sweep, not only the failures.
+# b33
+h Hard to find, easy to check
+n 1,266|questions
+a BrowseComp asks for obscure facts that take real digging, with short answers that are simple to verify.
+f Human trainers solved 29.2%.
+f Over 64 tries, Deep Research always solved 16% of questions and never solved 14%.
+c Questions solved | % | OpenAI Deep Research=51.5; ~Human trainers=29.2
+w Report which tasks always pass, never pass and flip. The average hides it.
+# b34
+h An AI that uses your screen, with brakes
+n 38%|on desktop tasks, against 72% for people
+a OpenAI’s agent for clicking and typing, and the safety layers around it.
+f It asks before actions with outside effects and declines some, such as banking.
+f A separate monitor model can pause it.
+f Some tasks went from 3 of 10 to 8 of 10 with hints.
+c OSWorld success | % | Agent=38.1; ~People=72.4
+# b35
+h “Lunch?” and the resignation email
+a An email called “Lunch?” hid instructions. Asked for an out-of-office note, the agent resigned to the CEO instead.
+f OpenAI trains an attacker model to invent such tricks and rehearse them in a simulator.
+f Its finds feed back into training and safeguards.
+f No success rates are published, and the problem is called long-term.
+w A perfect template for one of Gandalf’s minefields.
+# b36
+h GPT-5.6, read through its footnotes
+a The July 2026 launch page, read for how it reports agent tests.
+f It lists long-running professional work, terminal, browsing and desktop benchmarks.
+f Footnotes give effort level, seeds and multi-agent settings.
+f Two scores differ between the text and the table.
+w Launch numbers depend on settings. Compare on your own tasks.
+# b37
+h A million lines, none typed by hand
+n 1,500|merged pull requests written by agents
+a How a small OpenAI team set up a codebase so agents could do the work.
+f Lint errors carry instructions for fixing them, so the agent learns as it goes.
+f Each worktree gets its own running app, logs and metrics.
+f Background agents tidy up and keep a quality grade for each area.
+w Checks that explain the fix work for agents and people alike.
+# b38
+h Don’t hope for great. Specify it.
+n 50–100|early outputs to read by hand
+a OpenAI’s three-step pitch to businesses: specify, measure, improve.
+f Keep a golden set of inputs and wanted outputs, owned by people who know the work.
+f Group errors into a short list and track how often each occurs.
+f Send unclear or costly cases to an expert.
+w Label about 50 of Gandalf’s failed runs by hand before fixing anything.
+# b39
+h Launched in October, closing in November
+a OpenAI’s AgentKit brought datasets, trace grading and prompt tuning for agents.
+f A later note on the post says Agent Builder and Evals are being wound down.
+f They stop working on 30 November 2026.
+w A good reason to keep the harness and its ledger at home.
+# b40
+h Can AI earn a million dollars freelancing?
+n $1M|in real payouts, across 1,400+ Upwork jobs
+a SWE-Lancer uses real freelance work, from $50 fixes to $32,000 features.
+f Coding jobs are checked by end-to-end tests that engineers verified three times.
+f Management jobs are scored against what the hired manager chose.
+# b41
+h Tests taken from real jobs
+n 44|occupations in 9 industries
+a GDPval asks models for real work products and has experts compare them blind with a professional’s.
+f Its 1,320 tasks were written by people averaging 14 years in the field.
+f Experts say better, as good, or worse.
+f It is one shot with full context, so no back and forth.
+# b42
+h OpenAI buys Promptfoo
+a The March 2026 announcement that a popular open-source eval tool is joining OpenAI.
+f It goes into OpenAI’s platform for workplace agents, for automated red teaming and testing.
+f OpenAI says the open-source project will continue.
+# b43
+h Agents still need steering
+n >50%|of successful 4–8 hour tasks needed a person to step in
+a OpenAI measures how much agents speed up its own research.
+f Success is judged only where a real outcome can be found.
+f Lines of code are easy to count and hard to interpret.
+w Count how often you step in. It’s an honest measure of an assistant.
+# b44
+h A third of the benchmark was broken
+n 34%|of SWE-Bench Pro tasks flagged by human reviewers
+a In July 2026 OpenAI took back its recommendation of this coding benchmark.
+f Tests were too strict or too loose, and prompts left things out.
+f Agents doing the same audit agreed with people on 74% of flagged tasks.
+c Share of tasks flagged broken | % | Human review=34.1; Automated pipeline=27.4
+w If every provider fails a task, suspect the task.
+# b45
+h What did the agent decide without telling you?
+n <½|of significant choices were mentioned in the final answer
+a OpenAI studied 150,000 internal agent sessions to see what researchers knew about them.
+f Researchers objected to about 6% of decisions.
+f Asked about their own recent sessions, they were unsure 43% of the time.
+f Few objections may just mean few noticed.
+w Compare what Gandalf changed with what it says it changed. It matters most overnight.
+# b46
+h Prompt injection, explained by OpenAI
+a A plain introduction to attacks hidden in the web pages and mail an agent reads.
+f On sensitive sites, “watch mode” pauses the agent when you leave the tab.
+s
+# b47
+h Why OpenAI dropped the best-known coding test
+n 59%|of the audited hard tasks had flawed tests or descriptions
+a The February 2026 post that retired SWE-bench Verified.
+f Some tests demanded details nobody asked for. Others checked the wrong thing.
+f Every leading model tested could recite some of the answers.
+f It pointed people to SWE-bench Pro, then took that back in July.
+w Look for checks that are too narrow, too wide or too weak.
+# b48
+h A second model that never sees the page
+a How Chrome protects an agent that browses for you.
+f A critic checks each planned action and sees only the action, never the web content.
+f Each session has a list of sites it may read and write.
+f Web addresses the model builds get a fixed check, since an address can smuggle data out.
+w Plant a fake secret and check it never appears in any address Gandalf opens.
+s
+# b49
+h Gemini Deep Research, for developers
+a Google’s announcement of its research agent as an API.
+f Reported scores on the DeepSearchQA benchmark were 66.1% at launch and 93.3% for a later version.
+f Both numbers come from Google.
+s
+# b50
+h Gemini learns to click
+a Google’s browser-driving model, October 2025.
+f Some scores come from an outside company, Browserbase, and speed is reported beside quality.
+f A separate safety service checks every step before it happens.
+c Reported scores | % | WebVoyager=79.9; AndroidWorld=69.7; Online-Mind2Web=65.7

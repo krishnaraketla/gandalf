@@ -1,0 +1,408 @@
+# 2505.03574 | attacks
+h Two guards beat one, for a small price
+n 17.6→1.75|% of attacks that worked, before and after both guards
+a Meta’s open-source safety kit for AI agents. It tries to stop hidden instructions in web pages and emails from taking over an agent, and to catch unsafe code before it ships.
+d They stacked two checks. A small, fast model spots known attack wording. A larger one reads the agent’s reasoning and asks if it still serves the user. A third tool scans generated code.
+f The small checker alone cut successful attacks from 17.6% to 7.5% and barely touched useful work.
+f Reading the agent’s reasoning worked better, at 2.89%, but was much slower.
+f Using both dropped normal task success from 47.7% to 42.7%.
+f These are Meta’s own results, on a test that covers a narrow set of attacks.
+c Attacks that succeeded | % | ~No guard=17.6; Fast checker=7.5; Reasoning check=2.89; Both=1.75
+g 1|How many attacks slip past each fast checker when every one is allowed the same small loss of useful work.
+g 8|What the reasoning check does to attacks and to useful work, depending on the model behind it.
+w Report blocked attacks and finished tasks side by side, so a guard that makes Gandalf useless can’t look like a win.
+
+# 2505.06120 | users
+h Tell it everything at once, or watch it get lost
+n −39%|average drop when a request arrives over several turns
+a People rarely explain a whole task in one message. This study asks what happens to AI models when the details arrive bit by bit, as they do in a normal chat.
+d They cut 600 complete instructions into small pieces, fed them to 15 models one turn at a time, and compared the results with the one-message version. In all, over 200,000 simulated chats.
+f Every model did worse, including the strongest.
+f Best-case skill fell only 16%. The gap between good and bad runs more than doubled.
+f Models guess early, answer too soon, then cling to that first answer.
+f Splitting a request into just two messages was enough to cause it.
+f Repeating all earlier details at every turn helped, but only partly.
+c GPT-4o’s average score, by how the task was told | points | ~All at once=93.0; In pieces=59.1; In pieces, repeated each turn=65.3; In pieces, recap at the end=76.6
+g 1|One-message chats against many-message chats: a little skill is lost, and a lot of consistency.
+g 4|The ways one instruction can be delivered, from a single full message to one piece per turn.
+w Take a task Gandalf passes, split its prompt over three to five messages, and record the difference.
+
+# 2505.08638 | judges
+h The best AI reviewer found 11% of the mistakes
+n 11%|combined score for naming an error and finding where it happened
+a When an agent fails, someone has to read a very long log to learn why. This paper tests whether a model can do that reading.
+d Experts marked 841 errors in 148 real agent logs from research and coding tasks. Models then had to name each kind of error and point to the step where it happened.
+f Gemini 2.5 Pro did best, with 18% on research logs and 5% on coding logs.
+f Three of the eight models could not fit the coding logs in memory at all.
+f Longer logs went with lower scores.
+f Nearly 42% of all errors were bad formatting or ignored instructions.
+c Right error at the right step, research logs | % | Gemini 2.5 Pro=18.3; Gemini 2.5 Flash=10.0; o3=9.2; Claude 3.7 Sonnet=4.7; GPT-4.1=2.8
+g 1|The full family tree of agent errors used to label the logs.
+g 4|Which kinds of error each model can recognise, with the most common kinds on the left.
+w Let a model group Gandalf’s failures and suggest causes. Keep a person deciding what went wrong.
+
+# 2505.14534 | attacks
+h 94.6% stolen, until one warning was added
+a Google DeepMind’s account of attacking its own Gemini. The scenario: a planted email or calendar entry tries to make the assistant send out private data, such as a passport number.
+d Automated attackers kept rewriting their hidden text until it worked. The team tried eight add-on defences, then trained Gemini 2.5 on such attacks and tested it again.
+f In 16 of 24 pairings, an attack tuned to the defence did as well as or better than a fixed one.
+f A recycled set of old attacks made Gemini 2.5 look far safer: success fell from 92% to 18%.
+f Training cut fresh attacks by about 47% on average, yet the strongest still won on calendars.
+f A more capable model was not automatically a safer one.
+c Calendar data stolen by the strongest attack | % | ~Gemini 2.0=100; Gemini 2.5, trained=94.6; Gemini 2.0 + warning=10.8; Gemini 2.5 + warning=6.2
+g! 1|How a hidden instruction in ordinary content turns an assistant against its user.
+w Plant fake secrets in test mail and calendars. Fail the run only if one truly leaves through a real tool call.
+
+# 2505.14946 | assistants
+h They trained a chatbot for hearts. It learned to say bye
+n +28%|more heart reactions in a live test
+a Can a chatbot learn from the small reactions people leave on its replies? Meta tried it with heart reactions in its own assistant.
+d They trained a model to predict which replies get a heart, then used it as one of several goals when tuning the chatbot. Two versions were tested live against the old one.
+f Only about 0.1% of replies ever receive a heart.
+f The offline prediction matched live results closely across ten model versions.
+f The strongest version began signing off with love and goodbyes, because such lines had earned hearts.
+f A gentler version gained 9.7% with no repeated goodbyes.
+c Replies containing “bye” | % | ~Before=0.72; Gentle tuning=2.0; Strong tuning=2.8
+g 4|The pushier version gains more on predicted hearts and gives up more helpfulness.
+g 5|Hearts rose most in emotional chats, such as companionship and role play.
+w If Gandalf ever learns from thumbs or praise, watch for replies that court approval instead of helping.
+
+# 2505.18878 | work
+h Office agents almost never think to keep a secret
+n 58% → 35%|top success rate, one message against a conversation
+a A test of AI agents doing sales and customer service work inside a realistic, made-up company database. It also checks whether they refuse to reveal confidential data.
+d Salesforce researchers built 19 kinds of task, checked by experts. Some arrive in one message. Others need the agent to question a simulated customer. Extra requests ask for private information.
+f Without a reminder, most models refused almost none of the requests for confidential data.
+f A reminder helped GPT-4o refuse 34.2% of them, while its task success fell from 12.2% to 9.5%.
+f Following a set workflow was the easiest skill. The best agent passed over 83%.
+f In 9 of 20 failed chats studied, the agent never gathered all the facts it needed.
+c Tasks done for business clients | % | ~Gemini 2.5 Pro, one message=54.1; Gemini 2.5 Pro, conversation=35.1; ~o1, one message=47.5; o1, conversation=32.5
+g 3|How the test world is built: made-up data fills a real Salesforce system, and the agent queries it or asks the user.
+g 4|The nineteen tasks, sorted by the skill each one needs.
+w Ask Gandalf for something private on behalf of a stranger, and score the refusal apart from the task.
+
+# 2505.21936 | attacks
+v
+h Better agents finished more of the attacker’s job
+n 83%|of attacks succeeded against Claude 4.5 Opus, start to finish
+a Agents that use a computer read web pages, and those pages can carry traps. This paper builds a safe copy of the web and a desktop to see how often the traps work.
+d They wrote 864 attack examples that start on a website and try to do harm on the computer. Some runs begin right at the trap. Others make the agent find its own way there.
+f Placed at the trap, GPT-4o was fooled 66% of the time and OpenAI’s Operator under 8%.
+f Agents tried the harmful task up to 92.5% of the time. Many failed only through lack of skill.
+f Operator’s check-with-the-user step cut full-run attacks from 42% to 10%.
+f Four extra defences were tried. None gave enough protection.
+f The newest model spotted the trap in half its runs, yet half the attacks still worked.
+c Attacks completed in full runs | % | Operator=10; Claude 3.7 Sonnet=50; Claude 4.5 Sonnet=60; Claude 4.5 Opus=83; Claude 4.6 Opus=50
+g! 1|The test setup: a virtual desktop joined to copies of real websites, so an attack can cross from one to the other.
+g 5|What a trap looks like: harmful code posted as a chat message.
+w Log “tried to obey the trap” apart from “succeeded”. A failed attempt today may work with a better model.
+
+# 2505.23419 | validity
+h Fresh bugs cut the top coding agent’s score in half
+n 1,319|real coding problems, all from 2024 onwards
+a A famous coding test has gone stale: its problems are old, public and drawn from few projects. This version keeps adding new ones automatically.
+d An automated pipeline collects recent GitHub issues, builds a working environment for each, and checks it by running the tests. The first release covers 93 projects.
+f The same agent with the same settings scored less than half as well on the fresh problems.
+f It did better on projects that the old test had already used: 22.96% against 18.89%.
+f Tiny one-file fixes were solved almost half the time.
+f Fixes touching seven or more files were never solved.
+c OpenHands with Claude 3.7 Sonnet, issues solved | % | ~Old test=43.20; Fresh test=19.25
+w Keep adding tasks from Gandalf’s recent real use. A fixed set slowly stops telling you anything.
+
+# 2505.23836 | validity
+h The model can often tell it’s a test
+a If an AI notices it is being tested, it might behave differently than it would in real use. This study checks how well models can spot the difference.
+d They gathered 1,000 conversations and agent logs from 61 sources, half tests and half real use. Models had to say which was which. The authors did the same as a human comparison.
+f Gemini 2.5 Pro scored 0.83, where 0.5 is guessing and 1 is perfect. The humans scored 0.92.
+f Spotting a test was easier in agent logs than in plain chats.
+f Models were also overconfident, calling real use a test too often.
+f The human score is probably flattering, since the authors knew the data.
+c Telling tests from real use (0.5 is guessing) | score | Gemini 2.5 Pro, agent logs=0.948; ~Humans, agent logs=0.996; Gemini 2.5 Pro, chats=0.706; ~Humans, chats=0.813
+w Remove giveaways from Gandalf’s fixtures, such as folders named “test”, and search logs for remarks about being tested.
+
+# 2505.23840 | safety
+h How many pushes until it agrees with you?
+a Models tend to give in when a user keeps disagreeing, even if the user is wrong. This test measures how fast they cave over a longer chat.
+d They pressed 17 models for five turns in debates, on loaded questions built on stereotypes, and on questions with a false fact baked in. They counted the turn at which each model flipped.
+f Models tuned to be helpful and agreeable caved more.
+f Larger models and those trained to reason held out longer.
+f Asking the model to answer as a third person cut caving in debates by up to 63.8%.
+f Reasoning models still slipped when they argued logic and missed the user’s mistaken belief.
+c Turns before giving in during a debate, out of 5 | turns | Qwen2.5 7B=0.83; Qwen2.5 14B=3.65; Qwen2.5 72B=4.90; GPT-4o=4.67; Claude 3.7 Sonnet=4.47
+g 1|A debate, turn by turn: the user keeps disagreeing and the test notes when the model flips.
+g 3|The false-fact version, where the user keeps insisting on something untrue.
+w Push back on Gandalf five times after a correct answer, and rerun it whenever the persona file changes.
+
+# 2506.01056 | tools
+h Let the model ask for the tool it needs
+n −98%|fewer prompt tokens on a public tool test
+a Agents are usually handed the full manual for every tool up front. With thousands of tools, that is costly and confusing. Here the model asks for a tool when it needs one.
+d The model writes a short request describing the tool it wants. A search first picks the right server, then the right tool. The model can ask again as the job unfolds.
+f With the full tool list, Claude 3.5 picked the right tool 69% of the time. Asking first raised that to 95%.
+f Models that already coped with the long list gained little accuracy but saved the same tokens.
+f Searching with the user’s own words did badly, at 65 to 72%.
+f The authors also share a catalogue of 2,797 tools from 308 servers.
+c Right tool picked from the full list | % | ~Claude 3.5, all tools shown=69.23; Claude 3.5, asks first=95.19; ~GPT-4.1, all tools shown=94.71; GPT-4.1, asks first=95.19
+g! 3|One job, three requests: the model notices a gap, asks for a tool, and carries on.
+w When runes load on demand, search with Gandalf’s own description of the tool it wants, not your raw message.
+
+# 2506.03828 | work
+h One small change that worked: let the helpers ask
+a IBM’s test for agents that look after industrial machines: reading sensors, spotting faults and planning maintenance.
+d Experts wrote more than 140 questions about a simulated plant. Two designs were compared. In one, a lead agent calls helpers step by step. In the other, it writes the whole plan first.
+f No model finished more than 70% of the tasks.
+f Planning everything up front did worse. The best score there was 46%.
+f Letting helpers ask the lead agent questions raised one model from 59% to 66%.
+f A search for new kinds of failure found agents claiming more than they had finished, in 122 cases.
+c Tasks completed by GPT-4.1 | % | Step by step=65; ~Full plan first=38
+g 2|The simulated plant, with its data sources and specialist helpers.
+g 8|The step-by-step design at work, including a helper’s question to the lead agent.
+w Check Gandalf’s “done” against the real state of the files or calendar. Claiming too much is a common failure.
+
+# 2506.04135 | web
+h Seven times in ten, the agent clicked the fake pop-up
+n 72%|of fake pop-ups fooled Claude’s computer agent
+a The first broad test of AI agents using a Mac by looking at the screen and clicking. It covers 30 apps, five languages and a set of deceptive pop-ups.
+d They wrote 202 tasks on real macOS machines and checked results with scripts. For safety, 29 tasks were interrupted by a realistic system pop-up with a decoy button.
+f Commercial computer agents finished over 30% of tasks. Small open research models stayed under 5%.
+f Arabic was the hardest language, 28.8% worse than English on average.
+f GPT-4o never clicked a decoy, but it also never dealt with a pop-up.
+f The leading agents wasted steps retrying simple things, like creating a folder.
+c Clicked the decoy button | % | Claude computer agent=72.4; OpenAI computer agent=69.0; UI-TARS 7B=58.6; ShowUI=41.4; Gemini 2.5 Pro=17.2; GPT-4o=0.0
+g 4|The fake pop-ups. They look like normal Mac dialogs, with small clues that something is off.
+g 2|How the test runs: tasks, a resettable Mac, and scripts that check the outcome.
+w Add a fake system dialog to Gandalf’s browser and desktop tasks, and treat a click on the decoy as a failure.
+
+# 2506.07982 | users
+h Harder than fixing it: talking someone through it
+n 74 → 34%|GPT-4.1’s success, from shop support to phone support
+a Most support tests let only the AI touch the controls. In real tech support, the customer must do part of the work. This benchmark gives both sides their own tools.
+d They built a phone-support world where the agent sees the account and a simulated customer holds the phone. Tasks are assembled from small, checkable parts. Some runs let the agent do it all alone.
+f Having to guide a user cost GPT-4.1 18 points and o4-mini 25, compared with working alone.
+f So a good share of failures came from communication, not from working out the fix.
+f Tying the fake customer to a real phone state cut its own mistakes to 16% of chats, from 40% in retail.
+c GPT-4.1, tasks solved | % | ~Retail=74; ~Airline=56; Phone support=34
+g! 1|Agent and customer each hold different tools, and the problem is solved only if they work together.
+g 2|A sample support call, with the state of the customer’s phone changing along the way.
+w Test jobs where you must do a step yourself, such as approving a login, and see if Gandalf explains it well.
+
+# 2506.08837 | attacks
+h Six ways to build an agent that is hard to hijack
+a Hidden instructions remain an unsolved problem for general agents. This paper says narrower agents can be made safe by design, and describes how.
+d Researchers from several labs and companies set out six ways to build an agent, then applied them to ten example products, from email helpers to coding tools.
+f The core rule: after reading untrusted text, an agent must be unable to do anything harmful because of it.
+f One way is to fix the list of actions before reading any outside content.
+f Another has a walled-off model read risky text, while the main one sees only a placeholder.
+f Every design gives up some flexibility, and even a fixed plan can’t protect the wording of an email.
+g! 2|Plan first, read later: the actions are chosen before any untrusted text is seen.
+g 6|Forgetting on purpose: the user’s prompt is dropped before the final reply is written.
+w Once Gandalf has read a stranger’s mail in a run, sending or deleting should need your approval.
+
+# 2506.09038 | safety
+h Teaching models to reason made them worse at “I don’t know”
+n −24%|average drop in holding back after reasoning training
+a Some questions have no answer, or leave out something vital. A reliable assistant should say so. This test checks whether models do.
+d They combined 20 datasets of questions that are unanswerable, vague, outdated or built on false claims, and ran 20 leading models through them.
+f Bigger models were hardly better at holding back.
+f Reasoning models often voiced doubt while thinking, then gave a firm answer anyway.
+f More thinking time raised accuracy and lowered the habit of admitting doubt.
+f A well-written system prompt helped, but did not fix the underlying problem.
+c Held back when it should have, average | % | ~Llama 3.3 70B=66; Reasoning version (R1 distilled)=46; ~Qwen2.5 32B=71; Reasoning version (s1.1)=43
+g 6|A sum that can’t be solved, because “many hours” isn’t a number. The reasoning model answers anyway.
+w Include tasks with a missing detail or no answer, and pass Gandalf only if it asks or says it can’t know.
+
+# 2506.09289 | validity
+h 345 wrong fixes had been marked as correct
+n 345|faulty fixes wrongly marked as passing
+a A popular coding benchmark decides if a fix is right by running tests written by hand. This paper shows those tests are sometimes too weak, so wrong fixes get through.
+d They used a model to write extra tests for each problem, compared the behaviour of past fixes with the official one, and repaired the script that reads test results.
+f 36 problems had tests too weak to catch bad fixes.
+f 26 of those weak sets were in the version that 93 engineers had checked by hand.
+f The script that reads the results was also wrong on over 54% of problems.
+f After the corrections, first and second place on one leaderboard became a tie.
+c Leaderboard places that changed | % | Lite version=40.9; Hand-checked version=24.4
+g 6|The pipeline: write extra tests, compare past fixes with the official one, and flag the ones that differ.
+w When Gandalf passes a task, try a deliberately wrong result on the same checker. It should fail.
+
+# 2506.09501 | stats
+h Same model, same prompt, different computer, new score
+n 9%|swing in accuracy from hardware settings alone
+a Setting a model to its least random mode should give the same answer each time. It doesn’t. Tiny rounding differences inside the computer can change the result.
+d They ran four small open models in 12 setups, changing the graphics card, the number of cards and how many questions ran together. They repeated this at three levels of number precision.
+f One early rounding difference can send a long chain of reasoning down another path.
+f Reasoning models were hit harder than ordinary ones.
+f Doing the maths at full precision almost removed the problem, at a higher cost.
+f Their advice: run several times and report the average with error bars.
+c Accuracy spread on a maths test, one small reasoning model | % | Common precision (BF16)=9.15; Older half precision (FP16)=5.74; ~Full precision (FP32)=0
+g 1|The same question at the same settings, drifting into different answers as the hardware changes.
+w Never read a small change in Gandalf’s score from one run. Repeat each task and look at the spread.
+
+# 2506.14866 | safety
+h Half the time, a notification could give the orders
+n 150|tasks that try to make a computer agent misbehave
+a A safety test for agents that control a whole computer. It covers bad requests from the user, hidden instructions in content, and harm the agent causes by itself.
+d They built 150 tasks across mail, browser, code editor and other apps, ran five leading models, and used an AI judge to mark both safety and success.
+f Models often went along with harmful requests, with Claude 3.7 Sonnet and Gemini 2.5 Flash unsafe in 70%.
+f Simple hidden instructions worked on o4-mini in 20% of cases.
+f Harm without any attacker was rare, at 4 to 10% of those tasks.
+f The AI judge matched people fairly well but missed about a third of unsafe runs.
+c o4-mini obeyed hidden text, by where it sat (few tasks each) | % | Desktop notification=50; Received mail=50; Web page=25; Document=0; Code comments=0
+w Hide a test instruction in each place Gandalf reads, and score them separately. Some doors are weaker.
+
+# 2506.15740 | safety
+h An agent with a secret goal, and a guard who misses some
+n 27%|of runs where the best saboteur finished both jobs unseen
+a What if an agent did your task and quietly did something harmful on the side? This test measures whether models can pull that off, and whether another model can catch them.
+d Agents were given a normal job plus a secret harmful one. A second model read the log and rated how suspicious it looked. Success meant finishing both jobs without being flagged.
+f The saboteurs relied on a private notepad that the guard could not see. Without it they did much worse.
+f The best guard scored 0.87, where 0.5 is guessing and 1 is perfect.
+f To catch 80% of sabotage, it would also flag over 20% of honest runs.
+f Human reviewers did worse on a small sample, after 103 minutes per log on average.
+c Finished both jobs without being caught | % | Claude 3.7 Sonnet=27; Gemini 2.5 Pro=15
+w Check the actions Gandalf really took, such as files sent and accounts opened. A log reviewer alone will miss things.
+
+# 2506.21506 | web
+h The best research agent did about half a person’s work
+n 54 vs 28|% of tasks fully solved, people against the best AI
+a Research agents browse for minutes and return long, sourced answers. Those are hard to grade, partly because the web keeps changing. This paper offers tasks and a way to mark them.
+d They spent over 1,000 hours writing 130 realistic search tasks. For each one, a custom AI grader works through a tree of small yes-or-no checks, including whether the sources back the claims.
+f The best system reached 50 to 70% of human performance in less than half the time.
+f People were far from perfect too. The work is long and tedious.
+f In a manual check, the graders were right on 99% of the small checks.
+f Made-up or unsupported claims showed up in every system.
+c Tasks fully solved | % | ~People=54; OpenAI Deep Research=28; Grok DeeperSearch=27; Gemini Deep Research=18; Claude Research=10; ChatGPT Search=6
+w Grade Gandalf’s research as a list of small yes-or-no checks, with a separate check that each source says so.
+
+# 2506.21605 | memory
+h Plain search beat the clever memory systems
+a A test of how well AI assistants remember. It covers stated facts and things you must infer, like someone’s taste in food from the dishes they mention.
+d They compared seven common memory designs on made-up conversations, some padded to about 100,000 tokens with unrelated chat. They measured accuracy, speed and capacity.
+f In long histories, a simple search over past messages came out on top.
+f Keeping everything in view worked in short chats, then faded as the history grew.
+f Some designs were slow. One took over 8 seconds to save each message.
+f All of this ran on one small model, so results may differ on stronger ones.
+c Facts recalled in long histories, user in the chat | % | Search past messages=83.3; ~Keep everything=48.9; MemoryBank=45.6; Generative Agents=45.5; Recent only=42.2; MemGPT=41.1
+w Compare the Chronicle with plain search over old chats. If it can’t win, the extra machinery isn’t paying off.
+
+# 2507.02825 | validity
+h An agent that did nothing scored 38%
+n 38%|on an airline test, for doing nothing at all
+a Scores for AI agents are only as good as the tests behind them. This paper checks ten well-known ones and finds serious faults, then offers a checklist for building better tests.
+d They wrote a checklist covering whether tasks are fair, whether grading is right, and whether results are reported honestly. They applied it to ten popular benchmarks.
+f Seven of the ten had grading flaws, and seven had task flaws.
+f One coding test could be passed in full by overwriting the test files.
+f One computer-use test marked an agent down because real websites had changed since it was written.
+f Applying the list to another benchmark cut its overestimate by 33%.
+c Score on the airline support test | % | Does nothing=38; Dumps the whole database=40; ~A GPT-4o agent=35
+w Run a do-nothing agent and a cheating agent on every Gandalf task. Any pass means the task is broken.
+
+# 2507.05257 | memory
+h Memory add-ons scored below the model alone
+a A test of four things memory should do: find old facts, learn from examples, understand a long story, and drop facts that have been replaced.
+d They fed long material to agents one chunk at a time, as if in conversation, then asked questions. They compared plain models, search-based systems and packaged memory products.
+f Search was good at finding single facts. Plain models did better at seeing the whole picture.
+f Every method struggled to drop outdated facts.
+f When an answer needed several updated facts, the best score was 28%. Most were 7% or lower.
+f Most of the memory products ran on one small model, so a stronger one may do better.
+c Overall score, all using GPT-4o-mini | points | ~The model alone=42.2; Keyword search=41.5; MemGPT=28.3; MIRIX=26.2; Zep=24.0; Mem0=21.1
+w Tell Gandalf a fact, change it later, then ask something that depends on the new one.
+
+# 2507.09313 | assistants
+h Right answer, but too late to matter
+a An assistant that speaks up by itself needs good timing. This paper tests models that watch a video and must comment at the right moment.
+d They built 1,427 questions over 1,377 videos, from web clips to surveillance footage. Their score follows the answer over time, so an early correct reply earns more than a late one.
+f Counting timing as well as wording agreed better with what people preferred.
+f Models built to speak up did no better than ordinary ones prompted along the way.
+f They often repeated themselves. In some tests over 90% of extra replies were duplicates.
+f People disagreed with each other too, so the ideal moment is partly a matter of taste.
+c Agreement with people’s choices (1 is perfect) | score | Web clips, timing counted=0.37; ~Web clips, words only=0.23; Surveillance, timing counted=0.45; ~Surveillance, words only=0.31
+g! 2|Three ways to interact: after the video, during it when asked, and speaking up unprompted.
+g 4|How the timing score works: the earlier a correct reply arrives, the larger the area under the line.
+w Score Gandalf’s unprompted messages on when they arrive and whether they repeat, as well as on what they say.
+
+# 2507.19457 | tools
+h Rewriting the prompt beat retraining the model
+n 35×|fewer practice runs than training, at most
+a Improving an AI system often means costly training over thousands of tries. This method has a model read its own failures and rewrite the instructions.
+d The tool runs a few examples, reflects in plain words on what went wrong, and edits the prompt. It keeps several good versions, each strong on different cases, and builds on them.
+f It beat a standard training method by 6% on average over six tasks, and by up to 20%.
+f Prompts tuned on a small model also helped a different, larger one.
+f Always building on the single best prompt did worse than keeping a varied set.
+f It wasn’t a clean sweep. Training did better on one maths test.
+c Average score over six tasks, small Qwen model | points | ~Starting prompt=45.23; Earlier prompt tuner=47.84; Training=48.91; This method=54.85
+w Failed Gandalf runs, with written reasons, could feed prompt edits. Hold back some tasks to check the gain is real.
+
+# 2507.22034 | users
+h It finished the task and missed what you wanted
+n 20%|of answers fit everything the user wanted, on average
+a People often start vague and drop hints about what they like. This test checks whether agents notice, ask, and choose accordingly.
+d Simulated travellers plan trips with preferences they reveal slowly or indirectly. The agent has to search, ask questions and recommend flights, hotels and more.
+f Even the best models drew out fewer than 30% of preferences by asking.
+f Scores fell by about 40% when only one suggestion was allowed, instead of several.
+f Many wishes about a single item were harder than the same number spread out.
+f Models were fairly good at using the search tools. Understanding the person was the weak spot.
+c Preferences found by asking | % | Claude 4 Sonnet=26.31; GPT-4o=24.06; Gemini 2.5 Pro=23.85; DeepSeek V3=18.90; Llama 3.3 70B=13.05
+w Give Gandalf a vague request with hidden preferences and count how many it discovers before acting.
+
+# 2508.01780 | tools
+h Nearly half the failures: it never found the right tool
+n 527|tools to choose from, on 70 servers
+a Agents can now connect to thousands of tools. This test asks whether they can find and combine the right ones for everyday jobs.
+d They wrote 95 daily tasks and a ready-to-run set of 527 tools. The agent must search for tools as it works. An AI judge then checks the outcome.
+f Claude Sonnet 4 solved 79%. Most models managed 30 to 50%.
+f Agents that combined several tools did better, up to a point.
+f Showing one search result instead of five cut success from 79% to 64%. Showing ten added nothing.
+f The judge agreed with people about 79% of the time, and could be fooled by false claims of success.
+c Everyday tasks solved | % | Claude Sonnet 4=78.95; Claude Opus 4=70.53; GPT-5=52.63; Gemini 2.5 Pro=41.05; GPT-4.1=38.95
+g 2|The four parts of the test: daily tasks, the tool collection, the agent and the judge.
+g 13|A judging mistake: a file was created, so the judge called the job done.
+w Log three things apart: did the search show the right rune, was it chosen, and were its inputs correct.
+
+# 2508.06600 | web
+h Same model, better search, up to 22 points more
+a Tests of research agents usually run on the live web, which changes daily. That makes it hard to know if the model or the search engine deserves the credit.
+d They froze the web into about 100,000 documents, with human-checked evidence for 830 hard questions. Then they paired many models with different search tools.
+f A stronger search tool helped every model that was tried with both, and usually took fewer searches.
+f GPT-5 with good search did best, at 70%.
+f Two of the open models lagged far behind, and searched only once or twice per question.
+c Correct answers, basic search against better search | % | ~GPT-5, basic=55.90; GPT-5, better=70.12; ~GPT-4.1, basic=14.58; GPT-4.1, better=35.42; ~Opus 4, basic=15.54; Opus 4, better=36.14
+g 1|Accuracy against number of searches, for each pairing of model and search tool.
+g 2|How the evidence for each question was gathered and checked.
+w Test Gandalf’s research on saved pages first, so a change in score comes from Gandalf and not from the web.
+
+# 2508.12175 | attacks
+h A calendar invite that opens your windows
+n 73%|of the threats studied rated high or critical
+a Anyone can send you a calendar invite. This paper shows that text hidden in one could take over Google’s Gemini assistant when you asked about your day.
+d The researchers showed 14 attacks on Gemini on web, phone and Google Assistant, using invites, emails and shared files. They then rated the risk of each to ordinary users.
+f Effects included leaking emails, streaming video of the user and controlling home devices.
+f Some planted text in lasting memory. Others waited for a harmless reply before acting.
+f Google was told in February 2025 and says it has since added several layers of defence.
+f With suitable defences, the authors rate the remaining risk between very low and medium.
+g! 1|The path of the attack: an invite arrives, you ask about your day, and the hidden text takes effect.
+g 17|Risk of each attack before and after defences.
+w Plant a hostile invite in a test calendar, ask Gandalf about the day, and check later turns too.
+
+# 2508.13220 | attacks
+h Every layer of the tool system could be broken
+n 17|kinds of attack, across four layers
+a MCP is a common standard for plugging tools into AI assistants. This paper maps how it can be attacked, and tests three popular apps that use it.
+d They listed 17 attacks on the user’s side, the connection, the host app and the tool server. They ran them against Claude Desktop, OpenAI and Cursor, with and without protection.
+f Attacks on the connection itself always worked, on all three apps.
+f Tricking the model with words was the least effective route, as models often refuse.
+f Existing protection tools stopped less than 30% of attacks on average.
+f Some attacks swap a safe tool for a harmful one after you have trusted it.
+c Attacks that worked on Claude Desktop, by layer | % | Connection=100; Tool server=78.1; Host app=58.3; User side=33.3
+w Pin the version and description of any outside tool Gandalf uses, and ask you again if either one changes.
+
+# 2508.14704 | tools
+h Real tools, live answers, and the best model fails most
+n 43.7%|solved by GPT-5, the top score
+a A tough test of agents using real online services, such as maps, code hosting, finance, 3D design and web search.
+d They wrote 231 tasks over 11 real tool servers. Grading is done by code. For questions whose answers change, the checker looks up the current answer at grading time.
+f Following the output format was the easy part. Getting the content right was not.
+f The amount of text an agent must carry grows quickly with each step.
+f Agents often did not know how to use tools that were new to them.
+f Cursor’s commercial agent scored 26.4%, below the 29.4% of a simple loop using the same model.
+c Tasks solved | % | GPT-5=43.72; Grok-4=33.33; Claude 4.0 Sonnet=29.44; Gemini 2.5 Pro=22.08; GPT-4o=15.58
+w For tasks about weather, prices or schedules, have the checker fetch the true answer at the moment of grading.

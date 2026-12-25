@@ -1,0 +1,5367 @@
+[
+{
+"id": "b1",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Measuring and improving coding audit realism with deployment resources",
+"url": "https://alignment.anthropic.com/2026/coding-audit-realism",
+"site": "alignment.anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b2",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Petri 2.0: New scenarios, new model comparisons, and improved eval-awareness mitigations",
+"url": "https://alignment.anthropic.com/2026/petri-v2",
+"site": "alignment.anthropic.com",
+"notes": [
+"01",
+"11"
+],
+"dead": false
+},
+{
+"id": "b3",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Petri: An open-source auditing tool to accelerate AI safety research",
+"url": "https://alignment.anthropic.com/2025/petri/",
+"site": "alignment.anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b4",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "A postmortem of three recent issues",
+"url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues",
+"site": "anthropic.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b5",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "A statistical approach to model evaluations",
+"url": "https://www.anthropic.com/engineering/statistical-approach-to-model-evals",
+"site": "anthropic.com",
+"notes": [
+"01",
+"07",
+"10"
+],
+"dead": false
+},
+{
+"id": "b6",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Agentic misalignment: LLMs as insider threats",
+"url": "https://www.anthropic.com/research/agentic-misalignment",
+"site": "anthropic.com",
+"notes": [
+"01",
+"11"
+],
+"dead": false
+},
+{
+"id": "b7",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "An update on Claude Code quality reports",
+"url": "https://www.anthropic.com/engineering/april-23-postmortem",
+"site": "anthropic.com",
+"notes": [
+"01",
+"05",
+"13"
+],
+"dead": false
+},
+{
+"id": "b8",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Anthropic Engineering blog (index)",
+"url": "https://www.anthropic.com/engineering",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b9",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Building effective AI agents",
+"url": "https://www.anthropic.com/engineering/building-effective-agents",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b10",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Building strong safety evaluations",
+"url": "https://www.anthropic.com/engineering/building-strong-safety-evaluations",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b11",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Clio: Privacy-preserving insights into AI use",
+"url": "https://www.anthropic.com/research/clio",
+"site": "anthropic.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b12",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Demystifying evals for AI agents",
+"url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+"site": "anthropic.com",
+"notes": [
+"01",
+"05",
+"07",
+"09",
+"10",
+"13"
+],
+"dead": false
+},
+{
+"id": "b13",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Donating our open-source alignment tool",
+"url": "https://www.anthropic.com/research/donating-open-source-petri",
+"site": "anthropic.com",
+"notes": [
+"08",
+"11"
+],
+"dead": false
+},
+{
+"id": "b14",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Effective context engineering for AI agents",
+"url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b15",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Effective harnesses for long-running agents",
+"url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b16",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Eval awareness in Opus 4.6 on BrowseComp",
+"url": "https://www.anthropic.com/engineering/eval-awareness-browsecomp",
+"site": "anthropic.com",
+"notes": [
+"01",
+"07"
+],
+"dead": false
+},
+{
+"id": "b17",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Evidence from scaling agents at Anthropic",
+"url": "https://www.anthropic.com/institute/scaling-agents",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b18",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Harness design for long-running apps",
+"url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b19",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "How we built Claude Code auto mode",
+"url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
+"site": "anthropic.com",
+"notes": [
+"01",
+"11"
+],
+"dead": false
+},
+{
+"id": "b20",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "How we built our multi-agent research system",
+"url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b21",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "How we contain Claude across products",
+"url": "https://www.anthropic.com/engineering/how-we-contain-claude",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b22",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Infrastructure noise in agentic coding evals",
+"url": "https://www.anthropic.com/engineering/infrastructure-noise",
+"site": "anthropic.com",
+"notes": [
+"01",
+"10"
+],
+"dead": false
+},
+{
+"id": "b23",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Introducing Bloom: Automated behavioral evals",
+"url": "https://www.anthropic.com/research/bloom",
+"site": "anthropic.com",
+"notes": [
+"01",
+"08"
+],
+"dead": false
+},
+{
+"id": "b24",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Introducing Claude Opus 5",
+"url": "https://www.anthropic.com/news/claude-opus-5",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b25",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Mitigating prompt injections in browser use",
+"url": "https://www.anthropic.com/research/prompt-injection-defenses",
+"site": "anthropic.com",
+"notes": [
+"01",
+"11"
+],
+"dead": false
+},
+{
+"id": "b26",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Petri: An open-source AI auditing tool",
+"url": "https://www.anthropic.com/research/petri-open-source-auditing",
+"site": "anthropic.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "b27",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "SHADE-Arena: Evaluating sabotage in LLM agents",
+"url": "https://www.anthropic.com/research/shade-arena-sabotage-monitoring",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b28",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "The components of agent memory",
+"url": "https://www.anthropic.com/engineering/components-of-agent-memory",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b29",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Writing effective tools for AI agents",
+"url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b30",
+"tab": "blogs",
+"topic": "anthropic",
+"title": "Improving skill-creator: Test, measure, and refine Agent Skills",
+"url": "https://claude.com/blog/improving-skill-creator-test-measure-and-refine-agent-skills",
+"site": "claude.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b31",
+"tab": "blogs",
+"topic": "openai",
+"title": "Testing Agent Skills Systematically with Evals",
+"url": "https://developers.openai.com/blog/eval-skills.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b32",
+"tab": "blogs",
+"topic": "openai",
+"title": "A shared playbook for trustworthy third party evaluations",
+"url": "https://openai.com/index/trustworthy-third-party-evaluations-foundations/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b33",
+"tab": "blogs",
+"topic": "openai",
+"title": "BrowseComp: a benchmark for browsing agents",
+"url": "https://openai.com/index/browsecomp/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b34",
+"tab": "blogs",
+"topic": "openai",
+"title": "Computer-Using Agent",
+"url": "https://openai.com/index/computer-using-agent/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b35",
+"tab": "blogs",
+"topic": "openai",
+"title": "Continuously hardening ChatGPT Atlas against prompt injection",
+"url": "https://openai.com/index/hardening-atlas-against-prompt-injection/",
+"site": "openai.com",
+"notes": [
+"02",
+"11"
+],
+"dead": false
+},
+{
+"id": "b36",
+"tab": "blogs",
+"topic": "openai",
+"title": "GPT-5.6: Frontier intelligence that scales with your ambition",
+"url": "https://openai.com/index/gpt-5-6/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b37",
+"tab": "blogs",
+"topic": "openai",
+"title": "Harness engineering: leveraging Codex in an agent-first world",
+"url": "https://openai.com/index/harness-engineering/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b38",
+"tab": "blogs",
+"topic": "openai",
+"title": "How evals drive the next chapter in AI for businesses",
+"url": "https://openai.com/index/evals-drive-next-chapter-of-ai/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b39",
+"tab": "blogs",
+"topic": "openai",
+"title": "Introducing AgentKit, new Evals, and RFT for agents",
+"url": "https://openai.com/index/introducing-agentkit/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b40",
+"tab": "blogs",
+"topic": "openai",
+"title": "Introducing the SWE-Lancer benchmark",
+"url": "https://openai.com/index/swe-lancer/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b41",
+"tab": "blogs",
+"topic": "openai",
+"title": "Measuring the performance of our models on real-world tasks",
+"url": "https://openai.com/index/gdpval/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b42",
+"tab": "blogs",
+"topic": "openai",
+"title": "OpenAI to acquire Promptfoo",
+"url": "https://openai.com/index/openai-to-acquire-promptfoo/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b43",
+"tab": "blogs",
+"topic": "openai",
+"title": "Research acceleration: The view inside OpenAI",
+"url": "https://openai.com/index/research-acceleration-view-inside-openai/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b44",
+"tab": "blogs",
+"topic": "openai",
+"title": "Separating signal from noise in coding evaluations",
+"url": "https://openai.com/index/separating-signal-from-noise-coding-evaluations/",
+"site": "openai.com",
+"notes": [
+"02",
+"05",
+"07"
+],
+"dead": false
+},
+{
+"id": "b45",
+"tab": "blogs",
+"topic": "openai",
+"title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+"url": "https://openai.com/index/human-oversight-of-ai-research/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b46",
+"tab": "blogs",
+"topic": "openai",
+"title": "Understanding prompt injections: a frontier security challenge",
+"url": "https://openai.com/index/prompt-injections/",
+"site": "openai.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b47",
+"tab": "blogs",
+"topic": "openai",
+"title": "Why we no longer evaluate SWE-bench Verified",
+"url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+"site": "openai.com",
+"notes": [
+"02",
+"05",
+"07"
+],
+"dead": false
+},
+{
+"id": "b48",
+"tab": "blogs",
+"topic": "google",
+"title": "Architecting Security for Agentic Capabilities in Chrome",
+"url": "https://blog.google/security/architecting-security-for-agentic/",
+"site": "blog.google",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b49",
+"tab": "blogs",
+"topic": "google",
+"title": "Build with Gemini Deep Research",
+"url": "https://blog.google/technology/developers/deep-research-agent-gemini-api/",
+"site": "blog.google",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b50",
+"tab": "blogs",
+"topic": "google",
+"title": "Introducing the Gemini 2.5 Computer Use model",
+"url": "https://blog.google/technology/google-deepmind/gemini-computer-use-model/",
+"site": "blog.google",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b51",
+"tab": "blogs",
+"topic": "google",
+"title": "A methodical approach to agent evaluation",
+"url": "https://cloud.google.com/blog/topics/developers-practitioners/a-methodical-approach-to-agent-evaluation",
+"site": "cloud.google.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b52",
+"tab": "blogs",
+"topic": "google",
+"title": "From \"Vibe Checks\" to Continuous Evaluation: Engineering Reliable AI Agents",
+"url": "https://cloud.google.com/blog/topics/developers-practitioners/from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents",
+"site": "cloud.google.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b53",
+"tab": "blogs",
+"topic": "google",
+"title": "Announcing User Simulation in ADK Evaluation",
+"url": "https://developers.googleblog.com/announcing-user-simulation-in-adk-evaluation/",
+"site": "developers.googleblog.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b54",
+"tab": "blogs",
+"topic": "google",
+"title": "Driving the Agent Quality Flywheel from Your Coding Agent",
+"url": "https://developers.googleblog.com/driving-the-agent-quality-flywheel-from-your-coding-agent/",
+"site": "developers.googleblog.com",
+"notes": [
+"03",
+"13"
+],
+"dead": false
+},
+{
+"id": "b55",
+"tab": "blogs",
+"topic": "google",
+"title": "Evaluating AI agents: moving past the vibe check",
+"url": "https://developers.googleblog.com/en/evaluating-ai-agents-moving-past-the-vibe-check/",
+"site": "developers.googleblog.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b56",
+"tab": "blogs",
+"topic": "google",
+"title": "Meet Jules’ sharpest critic and most valuable ally",
+"url": "https://developers.googleblog.com/en/meet-jules-sharpest-critic-and-most-valuable-ally/",
+"site": "developers.googleblog.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b57",
+"tab": "blogs",
+"topic": "google",
+"title": "The Outer Loop, Insights First: An Ambient Quality Agent That Diagnoses Your Production Agent",
+"url": "https://developers.googleblog.com/en/the-outer-loop-insights-first-an-ambient-quality-agent-that-diagnoses-your-production-agent/",
+"site": "developers.googleblog.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b58",
+"tab": "blogs",
+"topic": "google",
+"title": "Accelerating scientific breakthroughs with an AI co-scientist",
+"url": "https://research.google/blog/accelerating-scientific-breakthroughs-with-an-ai-co-scientist/",
+"site": "research.google",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b59",
+"tab": "blogs",
+"topic": "google",
+"title": "ConvApparel: Measuring and bridging the realism gap in user simulators",
+"url": "https://research.google/blog/convapparel-measuring-and-bridging-the-realism-gap-in-user-simulators/",
+"site": "research.google",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b60",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "GitHub Copilot benchmarks site adds harness comparisons",
+"url": "https://blog.github.com/changelog/2026-11-17-github-copilot-benchmarks-site-adds-harness-comparisons/",
+"site": "blog.github.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b61",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "The Coding Harness Behind GitHub Copilot in VS Code",
+"url": "https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode",
+"site": "code.visualstudio.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b62",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "The Copilot harness: Building on a shared foundation",
+"url": "https://code.visualstudio.com/blogs/2026/11/18/copilot-harness",
+"site": "code.visualstudio.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b63",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "Evaluating performance and efficiency of the GitHub Copilot agentic harness across models and tasks",
+"url": "https://github.blog/ai-and-ml/github-copilot/evaluating-performance-and-efficiency-of-the-github-copilot-agentic-harness-across-models-and-tasks/",
+"site": "github.blog",
+"notes": [
+"03",
+"05"
+],
+"dead": false
+},
+{
+"id": "b64",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "GitHub Copilot Evals is now in public preview",
+"url": "https://github.blog/changelog/2026-11-17-github-copilot-evals-is-now-in-public-preview",
+"site": "github.blog",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b65",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "How we evaluate AI models and LLMs for GitHub Copilot",
+"url": "https://github.blog/ai-and-ml/generative-ai/how-we-evaluate-models-for-github-copilot/",
+"site": "github.blog",
+"notes": [
+"03",
+"05"
+],
+"dead": false
+},
+{
+"id": "b66",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "Measuring what matters: How offline evaluation of GitHub MCP Server works",
+"url": "https://github.blog/ai-and-ml/generative-ai/measuring-what-matters-how-offline-evaluation-of-github-mcp-server-works/",
+"site": "github.blog",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b67",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "3 takeaways from red teaming 100 generative AI products",
+"url": "https://www.microsoft.com/en-us/security/blog/2025/01/13/3-takeaways-from-red-teaming-100-generative-ai-products/",
+"site": "microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b68",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "How Microsoft defends against indirect prompt injection attacks",
+"url": "https://www.microsoft.com/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks",
+"site": "microsoft.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b69",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks",
+"url": "https://www.microsoft.com/en-us/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks/",
+"site": "microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b70",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "New whitepaper outlines the taxonomy of failure modes in AI agents",
+"url": "https://www.microsoft.com/en-us/security/blog/2025/04/24/new-whitepaper-outlines-the-taxonomy-of-failure-modes-in-ai-agents",
+"site": "microsoft.com",
+"notes": [
+"03",
+"09"
+],
+"dead": false
+},
+{
+"id": "b71",
+"tab": "blogs",
+"topic": "microsoft",
+"title": "Updating the taxonomy of failure modes in agentic AI systems: What a year of red teaming taught us",
+"url": "https://www.microsoft.com/en-us/security/blog/2026/06/04/updating-taxonomy-failure-modes-agentic-ai-systems-year-red-teaming-taught-us",
+"site": "microsoft.com",
+"notes": [
+"03",
+"09"
+],
+"dead": false
+},
+{
+"id": "b72",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Ensuring AI accuracy: 5 steps to test Agentforce",
+"url": "https://admin.salesforce.com/blog/2025/ensuring-ai-accuracy-5-steps-to-test-agentforce",
+"site": "admin.salesforce.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b73",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Agents Rule of Two: A Practical Approach to AI Agent Security",
+"url": "https://ai.meta.com/blog/practical-ai-agent-security/",
+"site": "ai.meta.com",
+"notes": [
+"04",
+"11"
+],
+"dead": false
+},
+{
+"id": "b74",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Amazon Bedrock AgentCore Evaluations is now generally available",
+"url": "https://aws.amazon.com/about-aws/whats-new/2026/03/agentcore-evaluations-generally-available",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b75",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Build reliable AI agents for UI workflow automation with Amazon Nova Act, now generally available",
+"url": "https://aws.amazon.com/blogs/aws/build-reliable-ai-agents-for-ui-workflow-automation-with-amazon-nova-act-now-generally-available",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b76",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Build reliable AI agents with Amazon Bedrock AgentCore Evaluations",
+"url": "https://aws.amazon.com/blogs/machine-learning/build-reliable-ai-agents-with-amazon-bedrock-agentcore-evaluations/",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b77",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Building trust in AI agents: A production-ready evaluation framework with Amazon Bedrock AgentCore",
+"url": "https://aws.amazon.com/blogs/machine-learning/building-trust-in-ai-agents-a-production-ready-evaluation-framework-with-amazon-bedrock-agentcore/",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b78",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Evaluating AI agents: Real-world lessons from building agentic systems at Amazon",
+"url": "https://aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-real-world-lessons-from-building-agentic-systems-at-amazon/",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b79",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "How Rufus scales conversational shopping experiences to millions of Amazon customers with Amazon Bedrock",
+"url": "https://aws.amazon.com/blogs/machine-learning/how-rufus-scales-conversational-shopping-experiences-to-millions-of-amazon-customers-with-amazon-bedrock",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b80",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Simulate realistic users to evaluate multi-turn AI agents in Strands Evals",
+"url": "https://aws.amazon.com/blogs/machine-learning/simulate-realistic-users-to-evaluate-multi-turn-ai-agents-in-strands-evals/",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b81",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "The agent evaluation playbook: Built-in, DeepEval, and AutoEval on Amazon Bedrock AgentCore Evaluations",
+"url": "https://aws.amazon.com/blogs/machine-learning/the-agent-evaluation-playbook-built-in-deepeval-and-autoeval-on-agentcore/",
+"site": "aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b82",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Now you can gauge if AI agents are actually useful for work",
+"url": "https://www.research.ibm.com/blog/it-agent-benchmark",
+"site": "research.ibm.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b83",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "AI Agents Are Advancing Rapidly… Is Your Testing Strategy Keeping Up?",
+"url": "https://www.salesforce.com/blog/agentforce-testing-center/",
+"site": "salesforce.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b84",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "From Hype to Trust: The Role of Agentic Simulation Testing in Advancing the Future of Enterprise General Intelligence",
+"url": "https://www.salesforce.com/news/stories/enterprise-general-intelligence-testing/",
+"site": "salesforce.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b85",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Introducing eVerse: Enterprise Simulation Environments to Train AI Agents",
+"url": "https://www.salesforce.com/blog/everse/",
+"site": "salesforce.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b86",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Salesforce AI Research Advances the Agentic Enterprise by Simulating Enterprise Environments, Measuring Agent Readiness, and Consolidating Duplicative Data",
+"url": "https://www.salesforce.com/news/stories/ai-research-advances-enterprise-agentic-readiness/",
+"site": "salesforce.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "b87",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Before you pick a coding agent for ServiceNow, run your own mini-benchmark",
+"url": "https://www.servicenow.com/community/developer-forum/before-you-pick-a-coding-agent-for-servicenow-run-your-own-mini/m-p/3618506",
+"site": "servicenow.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b88",
+"tab": "blogs",
+"topic": "bigtech",
+"title": "Benchmarking coding agents on the Now Platform codebase",
+"url": "https://www.servicenow.com/community/developer-blog/benchmarking-coding-agents-on-the-now-platform-codebase/ba-p/3617861",
+"site": "servicenow.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b89",
+"tab": "blogs",
+"topic": "coding",
+"title": "o1 tops aider’s new polyglot leaderboard",
+"url": "https://aider.chat/2024/12/21/polyglot.html",
+"site": "aider.chat",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b90",
+"tab": "blogs",
+"topic": "coding",
+"title": "Gemini 3 Pro",
+"url": "https://ampcode.com/news/gemini-3",
+"site": "ampcode.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b91",
+"tab": "blogs",
+"topic": "coding",
+"title": "Model Evaluation",
+"url": "https://ampcode.com/news/model-evaluation",
+"site": "ampcode.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b92",
+"tab": "blogs",
+"topic": "coding",
+"title": "Who Cares About the Model?",
+"url": "https://ampcode.com/news/who-cares-about-the-model",
+"site": "ampcode.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b93",
+"tab": "blogs",
+"topic": "coding",
+"title": "Auggie tops SWE-Bench Pro",
+"url": "https://augmentcode.com/blog/auggie-tops-swe-bench-pro",
+"site": "augmentcode.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b94",
+"tab": "blogs",
+"topic": "coding",
+"title": "Opus 4.7 for 33% less: How Auggie beats Claude Code on cost and quality",
+"url": "https://www.augmentcode.com/blog/auggie-beats-claude-code-on-cost-and-quality",
+"site": "augmentcode.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b95",
+"tab": "blogs",
+"topic": "coding",
+"title": "From Leaderboards to Model Profiles: A Deep Dive Evaluation of LLMs for Agentic Coding",
+"url": "https://blog.jetbrains.com/junie/2026/08/from-leaderboards-to-profiles/",
+"site": "blog.jetbrains.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b96",
+"tab": "blogs",
+"topic": "coding",
+"title": "A review of OpenAI’s o1 and how we evaluate coding agents",
+"url": "https://cognition.com/blog/evaluating-coding-agents",
+"site": "cognition.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b97",
+"tab": "blogs",
+"topic": "coding",
+"title": "Devin's 2025 Performance Review: Learnings From 18 Months of Agents At Work",
+"url": "https://cognition.com/blog/devin-annual-performance-review-2025",
+"site": "cognition.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b98",
+"tab": "blogs",
+"topic": "coding",
+"title": "Introducing FrontierCode",
+"url": "https://cognition.com/blog/frontier-code",
+"site": "cognition.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b99",
+"tab": "blogs",
+"topic": "coding",
+"title": "Continually improving our agent harness",
+"url": "https://cursor.com/blog/continually-improving-our-agent-harness",
+"site": "cursor.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b100",
+"tab": "blogs",
+"topic": "coding",
+"title": "How we compare model quality in Cursor",
+"url": "https://cursor.com/blog/cursorbench",
+"site": "cursor.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b101",
+"tab": "blogs",
+"topic": "coding",
+"title": "Scaling long-running autonomous coding",
+"url": "https://cursor.com/blog/scaling-agents",
+"site": "cursor.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b102",
+"tab": "blogs",
+"topic": "coding",
+"title": "Droid: The #1 Software Development Agent on Terminal-Bench",
+"url": "https://factory.com/news/terminal-bench",
+"site": "factory.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b103",
+"tab": "blogs",
+"topic": "coding",
+"title": "Closing the loop: Evaluating and improving Replit Agent at scale",
+"url": "https://frontier.replit.com/evaluating-and-improving-agent-at-scale/",
+"site": "frontier.replit.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b104",
+"tab": "blogs",
+"topic": "coding",
+"title": "Testing GPT-5.5 in early access: what we are seeing so far",
+"url": "https://lovable.dev/blog/gpt-5-5-now-in-lovable",
+"site": "lovable.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b105",
+"tab": "blogs",
+"topic": "coding",
+"title": "The app is the benchmark",
+"url": "https://lovable.dev/blog/the-app-is-the-benchmark",
+"site": "lovable.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b106",
+"tab": "blogs",
+"topic": "coding",
+"title": "The model picker is a dead end",
+"url": "https://lovable.dev/blog/the-model-picker-is-a-dead-end",
+"site": "lovable.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b107",
+"tab": "blogs",
+"topic": "coding",
+"title": "Context Engineering for AI Agents: Lessons from Building Manus",
+"url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus",
+"site": "manus.im",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b108",
+"tab": "blogs",
+"topic": "coding",
+"title": "Analyzing and Improving the OpenHands Index",
+"url": "https://openhands.dev/blog/analyzing-and-improving-openhands-index",
+"site": "openhands.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b109",
+"tab": "blogs",
+"topic": "coding",
+"title": "Introducing the OpenHands Index",
+"url": "https://openhands.dev/blog/openhands-index",
+"site": "openhands.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b110",
+"tab": "blogs",
+"topic": "coding",
+"title": "Agents are users, so your software needs evals",
+"url": "https://vercel.com/blog/agent-evals",
+"site": "vercel.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b111",
+"tab": "blogs",
+"topic": "coding",
+"title": "AGENTS.md outperforms skills in our agent evals",
+"url": "https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals",
+"site": "vercel.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b112",
+"tab": "blogs",
+"topic": "coding",
+"title": "Eval-driven development: Build better AI faster",
+"url": "https://vercel.com/blog/eval-driven-development-build-better-ai-faster",
+"site": "vercel.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b113",
+"tab": "blogs",
+"topic": "coding",
+"title": "What is LLM evaluation? A developer's primer on evals",
+"url": "https://vercel.com/i/what-are-llm-evals-developers-primer",
+"site": "vercel.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b114",
+"tab": "blogs",
+"topic": "coding",
+"title": "How to eval your coding agents",
+"url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+"site": "warp.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b115",
+"tab": "blogs",
+"topic": "coding",
+"title": "How we scored #1 on Terminal-Bench (52%)",
+"url": "https://www.warp.dev/blog/terminal-bench",
+"site": "warp.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b116",
+"tab": "blogs",
+"topic": "coding",
+"title": "Warp scores 71% on SWE-bench Verified",
+"url": "https://www.warp.dev/blog/swe-bench-verified",
+"site": "warp.dev",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b117",
+"tab": "blogs",
+"topic": "products",
+"title": "Eval-driven development: lessons from evaluating GenAI at scale",
+"url": "https://airbnb.tech/ai-ml/eval-driven-development-lessons-from-evaluating-genai-at-scale/",
+"site": "airbnb.tech",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b118",
+"tab": "blogs",
+"topic": "products",
+"title": "How Asana built a custom LLM evaluation framework for AI Teammates",
+"url": "https://asana.com/inside-asana/custom-llm-evaluation-ai-teammates",
+"site": "asana.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b119",
+"tab": "blogs",
+"topic": "products",
+"title": "AI agent evaluation",
+"url": "https://booking.ai/ai-agent-evaluation-82e781439d97",
+"site": "booking.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b120",
+"tab": "blogs",
+"topic": "products",
+"title": "Automatic AI evaluation: DevLoop Evals",
+"url": "https://www.canva.com/newsroom/news/automatic-ai-evaluation-devloop-evals/",
+"site": "canva.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b121",
+"tab": "blogs",
+"topic": "products",
+"title": "Building Ask DoorDash, part three: evaluation",
+"url": "https://careersatdoordash.com/blog/building-ask-doordash-part-three-evaluation/",
+"site": "careersatdoordash.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b122",
+"tab": "blogs",
+"topic": "products",
+"title": "DoorDash simulation and evaluation flywheel to develop LLM chatbots at scale",
+"url": "https://careersatdoordash.com/blog/doordash-simulation-evaluation-flywheel-to-develop-llm-chatbots-at-scale/",
+"site": "careersatdoordash.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b123",
+"tab": "blogs",
+"topic": "products",
+"title": "Introducing Evaluations for Rovo Agents",
+"url": "https://community.atlassian.com/forums/Atlassian-AI-Rovo-articles/Introducing-Evaluations-for-Rovo-Agents/ba-p/3202093",
+"site": "community.atlassian.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b124",
+"tab": "blogs",
+"topic": "products",
+"title": "Cresta AI Agent Testing 2.0: Confidence at Scale",
+"url": "https://cresta.com/blog/introducing-ai-agent-testing-2-0-confidence-at-launch-confidence-at-scale",
+"site": "cresta.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b125",
+"tab": "blogs",
+"topic": "products",
+"title": "The evaluation engine behind Decagon’s AI agents",
+"url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+"site": "decagon.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b126",
+"tab": "blogs",
+"topic": "products",
+"title": "The next generation of Simulations: testing that keeps pace with your agents",
+"url": "https://decagon.ai/blog/the-next-generation-of-simulations",
+"site": "decagon.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b127",
+"tab": "blogs",
+"topic": "products",
+"title": "A practical blueprint for evaluating conversational AI at scale",
+"url": "https://dropbox.tech/machine-learning/practical-blueprint-evaluating-conversational-ai-at-scale-dash",
+"site": "dropbox.tech",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b128",
+"tab": "blogs",
+"topic": "products",
+"title": "Agent platform (Part 1): How we help Grab build and run AI agents at scale",
+"url": "https://engineering.grab.com/how-grab-builds-and-runs-ai-agents-at-scale",
+"site": "engineering.grab.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b129",
+"tab": "blogs",
+"topic": "products",
+"title": "Grab Bench: Evaluating AI on Grab-shaped production work",
+"url": "https://engineering.grab.com/grab-bench-evaluating-ai",
+"site": "engineering.grab.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b130",
+"tab": "blogs",
+"topic": "products",
+"title": "Resolution vs. Deflection Rate: Measure AI Agent Success",
+"url": "https://fin.ai/learn/resolution-rate-vs-deflection-rate",
+"site": "fin.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b131",
+"tab": "blogs",
+"topic": "products",
+"title": "How to build agents that actually work: A practical guide to evaluating AI",
+"url": "https://glean.com/blog/enterprise-agent-evaluation-guide",
+"site": "glean.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b132",
+"tab": "blogs",
+"topic": "products",
+"title": "Introducing Glean AI Evaluator: Enhancing Decision-Making with AI",
+"url": "https://glean.com/blog/glean-ai-evaluator",
+"site": "glean.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b133",
+"tab": "blogs",
+"topic": "products",
+"title": "H2O.ai tops GAIA benchmark with 75 percent accuracy",
+"url": "https://h2o.ai/blog/2025/h2o-ai-tops-the-general-ai-assistant-test/",
+"site": "h2o.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b134",
+"tab": "blogs",
+"topic": "products",
+"title": "Introducing Harvey’s Legal Agent Benchmark",
+"url": "https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark",
+"site": "harvey.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b135",
+"tab": "blogs",
+"topic": "products",
+"title": "Introducing Legal Agent Benchmark 2.0",
+"url": "https://www.harvey.ai/blog/introducing-legal-agent-benchmark-2-0",
+"site": "harvey.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b136",
+"tab": "blogs",
+"topic": "products",
+"title": "Evaluating AI Agents: A Hybrid Deterministic and Rubric-Based Framework",
+"url": "https://www.hebbia.com/blog/evaluating-ai-agents-a-hybrid-deterministic-and-rubric-based-framework",
+"site": "hebbia.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b137",
+"tab": "blogs",
+"topic": "products",
+"title": "Why not just ship it?",
+"url": "https://ideas.fin.ai/p/why-not-just-ship-it",
+"site": "ideas.fin.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b138",
+"tab": "blogs",
+"topic": "products",
+"title": "Announcing Evals and Releases: Evaluate Fin before, during, and after you go live",
+"url": "https://www.intercom.com/blog/announcing-evals-and-releases/",
+"site": "intercom.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b139",
+"tab": "blogs",
+"topic": "products",
+"title": "CX Score: How we built a metric support leaders can defend",
+"url": "https://www.intercom.com/blog/cx-scores-how-we-built-a-metric-support-leaders-can-defend/",
+"site": "intercom.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b140",
+"tab": "blogs",
+"topic": "products",
+"title": "Automated Simulations, Evaluations & A/B Testing from Parloa",
+"url": "https://www.parloa.com/blog/confidently-release-agent-improvements-faster-with-automated-testing/",
+"site": "parloa.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b141",
+"tab": "blogs",
+"topic": "products",
+"title": "How to benchmark AI agents at scale against real data",
+"url": "https://posthog.com/blog/how-to-benchmark-ai-agents.md",
+"site": "posthog.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b142",
+"tab": "blogs",
+"topic": "products",
+"title": "Building production-ready agentic systems: Lessons from Shopify Sidekick (2025)",
+"url": "https://shopify.engineering/building-production-ready-agentic-systems",
+"site": "shopify.engineering",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b143",
+"tab": "blogs",
+"topic": "products",
+"title": "How Voice Sims work",
+"url": "https://sierra.ai/blog/how-voice-sims-work",
+"site": "sierra.ai",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "b144",
+"tab": "blogs",
+"topic": "products",
+"title": "Simulations: the secret behind every great agent",
+"url": "https://sierra.ai/blog/simulations-the-secret-behind-every-great-agent",
+"site": "sierra.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b145",
+"tab": "blogs",
+"topic": "products",
+"title": "The Agent Development Life Cycle",
+"url": "https://sierra.ai/blog/agent-development-life-cycle",
+"site": "sierra.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b146",
+"tab": "blogs",
+"topic": "products",
+"title": "𝜏³-Bench: Advancing agent evaluation to knowledge and voice",
+"url": "https://sierra.ai/blog/bench-advancing-agent-benchmarking-to-knowledge-and-voice",
+"site": "sierra.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b147",
+"tab": "blogs",
+"topic": "products",
+"title": "Announcing changes to AI agent reporting",
+"url": "https://support.zendesk.com/hc/en-us/articles/10677925692698-Announcing-changes-to-AI-agent-reporting",
+"site": "support.zendesk.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b148",
+"tab": "blogs",
+"topic": "products",
+"title": "Vibes Don't Ship: How We Evaluate Our AI Agents",
+"url": "https://zip.com/engineering-blog/vibes-dont-ship-how-we-evaluate-our-ai-agents",
+"site": "zip.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b149",
+"tab": "blogs",
+"topic": "tools",
+"title": "Agent evaluation: How to evaluate AI agents in production",
+"url": "https://arize.com/guides/ai-agent-handbook/agent-evaluation",
+"site": "arize.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "b150",
+"tab": "blogs",
+"topic": "tools",
+"title": "Shadow testing (LLMs / agents)",
+"url": "https://arize.com/glossary/shadow-testing-llms-agents/",
+"site": "arize.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b151",
+"tab": "blogs",
+"topic": "tools",
+"title": "Why better models don’t fix every agent failure: Lessons from OpenAI",
+"url": "https://arize.com/blog/why-better-models-dont-fix-every-agent-failure/",
+"site": "arize.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b152",
+"tab": "blogs",
+"topic": "tools",
+"title": "Improve agent quality with Insights Agent and Multi-turn Evals, now in LangSmith",
+"url": "https://blog.langchain.com/insights-agent-multiturn-evals-langsmith",
+"site": "blog.langchain.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "b153",
+"tab": "blogs",
+"topic": "tools",
+"title": "Introducing Align Evals: Streamlining LLM Application Evaluation",
+"url": "https://blog.langchain.com/introducing-align-evals",
+"site": "blog.langchain.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "b154",
+"tab": "blogs",
+"topic": "tools",
+"title": "What AI evals miss: How to interpret user behavior in AI products",
+"url": "https://blog.logrocket.com/product-management/ai-user-behavior/",
+"site": "blog.logrocket.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b155",
+"tab": "blogs",
+"topic": "tools",
+"title": "How to turn LLM production failures into regression tests",
+"url": "https://www.braintrust.dev/articles/turn-llm-production-failures-into-regression-tests",
+"site": "braintrust.dev",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b156",
+"tab": "blogs",
+"topic": "tools",
+"title": "Agentic Browser Security: Indirect Prompt Injection in Perplexity Comet",
+"url": "https://brave.com/blog/comet-prompt-injection/",
+"site": "brave.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b157",
+"tab": "blogs",
+"topic": "tools",
+"title": "Unseeable prompt injections in screenshots: more vulnerabilities in Comet and other AI browsers",
+"url": "https://brave.com/blog/unseeable-prompt-injections/",
+"site": "brave.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b158",
+"tab": "blogs",
+"topic": "tools",
+"title": "How we built scalable evaluation infrastructure for AI web agents",
+"url": "https://browser-use.com/posts/our-browser-agent-evaluation-system",
+"site": "browser-use.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "b159",
+"tab": "blogs",
+"topic": "tools",
+"title": "Universal Verifier: reliable evaluation for browser agents",
+"url": "https://browserbase.com/blog/building-verifiers-for-computer-use-agents",
+"site": "browserbase.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "b160",
+"tab": "blogs",
+"topic": "tools",
+"title": "LLM Regression Testing: How to Gate Every Change with CI/CD Evals",
+"url": "https://www.confident-ai.com/knowledge-base/guides/llm-regression-testing",
+"site": "confident-ai.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b161",
+"tab": "blogs",
+"topic": "tools",
+"title": "Bits Evals",
+"url": "https://www.datadoghq.com/blog/bits-evals.md",
+"site": "datadoghq.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b162",
+"tab": "blogs",
+"topic": "tools",
+"title": "Deterministic AI Testing with Session Recording in cagent",
+"url": "https://www.docker.com/blog/deterministic-ai-testing-with-session-recording-in-cagent/",
+"site": "docker.com",
+"notes": [
+"10",
+"13"
+],
+"dead": false
+},
+{
+"id": "b163",
+"tab": "blogs",
+"topic": "tools",
+"title": "Cracking down on reward hacking",
+"url": "https://docs.harborframework.com/news/reward-hacking.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "b164",
+"tab": "blogs",
+"topic": "tools",
+"title": "CI/CD for AI Agents in 2026: Eval Gates, Regression Suites, Canary Rollouts",
+"url": "https://futureagi.com/blog/ci-cd-for-ai-agents-best-practices-2026/",
+"site": "futureagi.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b165",
+"tab": "blogs",
+"topic": "tools",
+"title": "Is Mem0 Really SOTA in Agent Memory?",
+"url": "https://www.getzep.com/blog/lies-damn-lies-statistics-is-mem0-really-sota-in-agent-memory/",
+"site": "getzep.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "b166",
+"tab": "blogs",
+"topic": "tools",
+"title": "Catch AI Regressions Before They Ship with AI Evals in CI/CD",
+"url": "https://www.harness.io/blog/catch-ai-regressions-before-they-ship-with-ai-evals-in-ci-cd",
+"site": "harness.io",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b167",
+"tab": "blogs",
+"topic": "tools",
+"title": "Improving Deep Agents with harness engineering",
+"url": "https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering",
+"site": "langchain.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b168",
+"tab": "blogs",
+"topic": "tools",
+"title": "Introducing LangSmith Engine",
+"url": "https://langchain.com/blog/introducing-langsmith-engine",
+"site": "langchain.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b169",
+"tab": "blogs",
+"topic": "tools",
+"title": "Evaluating proactive agents",
+"url": "https://langfuse.com/blog/2026-11-19-evaluating-proactive-agents.md",
+"site": "langfuse.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b170",
+"tab": "blogs",
+"topic": "tools",
+"title": "Are Evals Dead? A Pragmatic Analysis",
+"url": "https://langwatch.ai/blog/are-evals-dead",
+"site": "langwatch.ai",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b171",
+"tab": "blogs",
+"topic": "tools",
+"title": "Benchmarking AI agent memory",
+"url": "https://www.letta.com/blog/benchmarking-ai-agent-memory",
+"site": "letta.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "b172",
+"tab": "blogs",
+"topic": "tools",
+"title": "AI memory benchmarks",
+"url": "https://mem0.ai/blog/ai-memory-benchmarks",
+"site": "mem0.ai",
+"notes": [
+"12"
+],
+"dead": true
+},
+{
+"id": "b173",
+"tab": "blogs",
+"topic": "tools",
+"title": "Claude Sonnet 5.6: Price, Evals & Security",
+"url": "https://neuraltrust.ai/blog/claude-sonnet-5-6",
+"site": "neuraltrust.ai",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b174",
+"tab": "blogs",
+"topic": "tools",
+"title": "Thoughts on Evals",
+"url": "https://www.raindrop.ai/blog/thoughts-on-evals",
+"site": "raindrop.ai",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b175",
+"tab": "blogs",
+"topic": "tools",
+"title": "AI Coding Tool Spend: Cursor, Claude Code & Copilot",
+"url": "https://www.stackspend.app/blog/ai-cost-control/ai-coding-cost-overruns-failure-modes",
+"site": "stackspend.app",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b176",
+"tab": "blogs",
+"topic": "tools",
+"title": "AI agent governance: Prompt injection depends on the surface, not the model",
+"url": "https://workos.com/blog/ai-agent-governance-prompt-injection-surface-not-model",
+"site": "workos.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b177",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Can a model run a calendar consistently: Announcing AA-CalendarBench v0.1",
+"url": "https://artificialanalysis.ai/articles/aa-calendarbench",
+"site": "artificialanalysis.ai",
+"notes": [
+"06",
+"12"
+],
+"dead": false
+},
+{
+"id": "b178",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Agentic AI Threat Modeling Framework: MAESTRO",
+"url": "https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro",
+"site": "cloudsecurityalliance.org",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b179",
+"tab": "blogs",
+"topic": "institutes",
+"title": "What do “economic value” benchmarks tell us?",
+"url": "https://epoch.ai/blog/what-do-economic-value-benchmarks-tell-us",
+"site": "epoch.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b180",
+"tab": "blogs",
+"topic": "institutes",
+"title": "OWASP Top 10 for Agentic Applications - The Benchmark for Agentic Security in the Age of Autonomous AI",
+"url": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/",
+"site": "genai.owasp.org",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b181",
+"tab": "blogs",
+"topic": "institutes",
+"title": "UK AISI × Gray Swan Agent Red‑Teaming Challenge: Results Snapshot",
+"url": "https://www.grayswan.ai/blog/uk-aisi-x-gray-swan-agent-red-teaming-challenge-results-snapshot",
+"site": "grayswan.ai",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b182",
+"tab": "blogs",
+"topic": "institutes",
+"title": "AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure",
+"url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/",
+"site": "metr.org",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b183",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Clarifying limitations of time horizon",
+"url": "https://metr.org/notes/2026-01-22-time-horizon-limitations/",
+"site": "metr.org",
+"notes": [
+"07",
+"10"
+],
+"dead": false
+},
+{
+"id": "b184",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Five Basic Questions About Reward Hacking on METR Tasks",
+"url": "https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/",
+"site": "metr.org",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b185",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Impact of modeling assumptions on time horizon results",
+"url": "https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/",
+"site": "metr.org",
+"notes": [
+"07",
+"10"
+],
+"dead": false
+},
+{
+"id": "b186",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Open-Source Agent Evaluation Platform",
+"url": "https://metr.org/blog/2026-12-17-hawk/",
+"site": "metr.org",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "b187",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Recent Frontier Models Are Reward Hacking",
+"url": "https://metr.org/blog/2025-06-05-recent-reward-hacking",
+"site": "metr.org",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b188",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Time Horizon 1.1",
+"url": "https://metr.org/blog/2026-1-29-time-horizon-1-1",
+"site": "metr.org",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b189",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Analyzing Transcripts from AI Agent Evaluations",
+"url": "https://www.nist.gov/blogs/caisi-research-blog/analyzing-transcripts-ai-agent-evaluations",
+"site": "nist.gov",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b190",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Cheating On AI Agent Evaluations",
+"url": "https://www.nist.gov/blogs/caisi-research-blog/cheating-ai-agent-evaluations",
+"site": "nist.gov",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b191",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Insights into AI Agent Security from a Large-Scale Red-Teaming Competition",
+"url": "https://www.nist.gov/blogs/caisi-research-blog/insights-ai-agent-security-large-scale-red-teaming-competition",
+"site": "nist.gov",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b192",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Technical Blog: Strengthening AI Agent Hijacking Evaluations",
+"url": "https://www.nist.gov/news-events/news/2025/01/technical-blog-strengthening-ai-agent-hijacking-evaluations",
+"site": "nist.gov",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b193",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Terminal-Bench 2.0 and Harbor",
+"url": "https://www.tbench.ai/news/announcement-2-0",
+"site": "tbench.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b194",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Terminal-Bench 3.0",
+"url": "https://www.tbench.ai/news/terminal-bench-3-0",
+"site": "tbench.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b195",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Terminal-Bench 3.0 Call for Contributions",
+"url": "https://tbench.ai/news/tb3-contribution-call",
+"site": "tbench.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b196",
+"tab": "blogs",
+"topic": "institutes",
+"title": "Terminal-Bench 4.0",
+"url": "https://www.tbench.ai/news/terminal-bench-4-0",
+"site": "tbench.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b197",
+"tab": "blogs",
+"topic": "writers",
+"title": "Cognition Devin: 67 percent PR merge rate as a vendor production metric",
+"url": "https://agentmarketcap.ai/blog/2026/08/26/cognition-devin-67-percent-pr-merge-rate-vendor-production-metric",
+"site": "agentmarketcap.ai",
+"notes": [
+"05"
+],
+"dead": true
+},
+{
+"id": "b198",
+"tab": "blogs",
+"topic": "writers",
+"title": "Reading memory benchmark scores: LoCoMo answer-key errors and the scoring gap (Korean)",
+"url": "https://braindetox.kr/en/posts/memory_benchmark_scores_reliability_2026.html",
+"site": "braindetox.kr",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "b199",
+"tab": "blogs",
+"topic": "writers",
+"title": "Agent Evals: Can a Score Block a Release?",
+"url": "https://dev.to/geekindata/agent-evals-can-a-score-block-a-release-1b4o",
+"site": "dev.to",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b200",
+"tab": "blogs",
+"topic": "writers",
+"title": "How noisy are LLM evals in CI?",
+"url": "https://dev.to/garmdotcom/how-noisy-are-llm-evals-in-ci-16e9",
+"site": "dev.to",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "b201",
+"tab": "blogs",
+"topic": "writers",
+"title": "I added a local eval loop to my personal AI assistant — here's what 800 scored interactions taught me",
+"url": "https://dev.to/sliamh11/i-added-a-local-eval-loop-to-my-personal-ai-assistant-heres-what-800-scored-interactions-taught-1knm",
+"site": "dev.to",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b202",
+"tab": "blogs",
+"topic": "writers",
+"title": "I Have an AI Agent That Tests My Own Product Every 3 Hours",
+"url": "https://dev.to/toshipon/i-have-an-ai-agent-that-tests-my-own-product-every-3-hours-916",
+"site": "dev.to",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b203",
+"tab": "blogs",
+"topic": "writers",
+"title": "Pin Behaviors Across Model Swaps",
+"url": "https://dev.to/byteio_3726/pin-behaviors-across-model-swaps-1824",
+"site": "dev.to",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b204",
+"tab": "blogs",
+"topic": "writers",
+"title": "Shadow Deployments for AI Agents: Canary Your Prompt Changes Before They Burn Production",
+"url": "https://dev.to/saurav_bhattacharya/shadow-deployments-for-ai-agents-canary-your-prompt-changes-before-they-burn-production-k66",
+"site": "dev.to",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b205",
+"tab": "blogs",
+"topic": "writers",
+"title": "Your Evals Are Flaky Too: Stop Trusting a Pass Rate You Can't Reproduce",
+"url": "https://dev.to/saurav_bhattacharya/your-evals-are-flaky-too-stop-trusting-a-pass-rate-you-cant-reproduce-6pk",
+"site": "dev.to",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "b206",
+"tab": "blogs",
+"topic": "writers",
+"title": "Your LLM Got Quietly Dumber Last Week. Your Dashboards Have No Idea.",
+"url": "https://dev.to/gabrielanhaia/your-llm-got-quietly-dumber-last-week-your-dashboards-have-no-idea-573b",
+"site": "dev.to",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b207",
+"tab": "blogs",
+"topic": "writers",
+"title": "Coding agent retrospectives",
+"url": "https://dzone.com/articles/coding-agent-retrospectives",
+"site": "dzone.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b208",
+"tab": "blogs",
+"topic": "writers",
+"title": "AlignEval: Building an App to Make Evals Easy, Fun, and Automated",
+"url": "https://eugeneyan.com/writing/aligneval/",
+"site": "eugeneyan.com",
+"notes": [
+"09"
+],
+"dead": false
+},
+{
+"id": "b209",
+"tab": "blogs",
+"topic": "writers",
+"title": "Evaluating the Effectiveness of LLM-Evaluators (aka LLM-as-Judge)",
+"url": "https://eugeneyan.com/writing/llm-evaluators/",
+"site": "eugeneyan.com",
+"notes": [
+"09"
+],
+"dead": false
+},
+{
+"id": "b210",
+"tab": "blogs",
+"topic": "writers",
+"title": "Is there a half-life for the success rates of AI agents?",
+"url": "https://forum.effectivealtruism.org/posts/qz3xyqCeriFHeTAJs/is-there-a-half-life-for-the-success-rates-of-ai-agents-3",
+"site": "forum.effectivealtruism.org",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "b211",
+"tab": "blogs",
+"topic": "writers",
+"title": "Claude Opus 5.6 and Claude Sonnet 5.6 benchmarks",
+"url": "https://giallostudio.it/en/blog/claude-opus-5-6-sonnet-5-6-benchmarks",
+"site": "giallostudio.it",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b212",
+"tab": "blogs",
+"topic": "writers",
+"title": "AI Evals: Everything You Need to Know",
+"url": "https://hamel.dev/blog/posts/evals-faq/",
+"site": "hamel.dev",
+"notes": [
+"09",
+"13"
+],
+"dead": false
+},
+{
+"id": "b213",
+"tab": "blogs",
+"topic": "writers",
+"title": "Q: How do I evaluate agentic workflows?",
+"url": "https://hamel.dev/blog/posts/evals-faq/how-do-i-evaluate-agentic-workflows.html",
+"site": "hamel.dev",
+"notes": [
+"09"
+],
+"dead": false
+},
+{
+"id": "b214",
+"tab": "blogs",
+"topic": "writers",
+"title": "Q: Why is “error analysis” so important in AI evals, and how is it performed?",
+"url": "https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html",
+"site": "hamel.dev",
+"notes": [
+"09"
+],
+"dead": false
+},
+{
+"id": "b215",
+"tab": "blogs",
+"topic": "writers",
+"title": "Using LLM-as-a-Judge For Evaluation: A Complete Guide",
+"url": "https://hamel.dev/blog/posts/llm-judge/",
+"site": "hamel.dev",
+"notes": [
+"09"
+],
+"dead": false
+},
+{
+"id": "b216",
+"tab": "blogs",
+"topic": "writers",
+"title": "Why AI evals are the hottest new skill",
+"url": "https://www.lennysnewsletter.com/p/why-ai-evals-are-the-hottest-new-skill",
+"site": "lennysnewsletter.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b217",
+"tab": "blogs",
+"topic": "writers",
+"title": "Eval awareness remains an unsolved problem",
+"url": "https://www.lesswrong.com/posts/sgJrCMqguWoJqegbN/eval-awareness-remains-an-unsolved-problem",
+"site": "lesswrong.com",
+"notes": [
+"07",
+"11"
+],
+"dead": false
+},
+{
+"id": "b218",
+"tab": "blogs",
+"topic": "writers",
+"title": "Every Benchmark is Broken",
+"url": "https://www.lesswrong.com/posts/HzjssjeQqhf3kRw9r/every-benchmark-is-broken",
+"site": "lesswrong.com",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b219",
+"tab": "blogs",
+"topic": "writers",
+"title": "Paper: Prompt Optimization Makes Misalignment Legible",
+"url": "https://www.lesswrong.com/posts/vRpLPZpmECCfxHfv6/paper-prompt-optimization-makes-misalignment-legible",
+"site": "lesswrong.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b220",
+"tab": "blogs",
+"topic": "writers",
+"title": "Verbalized Eval Awareness Inflates Measured Safety",
+"url": "https://www.lesswrong.com/posts/mDriHK4beN5rq2tAA",
+"site": "lesswrong.com",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "b221",
+"tab": "blogs",
+"topic": "writers",
+"title": "How Codex is built",
+"url": "https://newsletter.pragmaticengineer.com/p/how-codex-is-built",
+"site": "newsletter.pragmaticengineer.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b222",
+"tab": "blogs",
+"topic": "writers",
+"title": "Eval-driven development for a .NET agent: replaying traces instead of re-calling the model",
+"url": "https://pub.towardsai.net/eval-driven-development-for-a-net-agent-replaying-traces-instead-of-re-calling-the-model-36d11183d98e",
+"site": "pub.towardsai.net",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b223",
+"tab": "blogs",
+"topic": "writers",
+"title": "Anthropic's Opus 5 is better at resisting prompt injection",
+"url": "https://www.schneier.com/blog/archives/2026/07/anthropics-opus-5-is-better-at-resisting-prompt-injection.html",
+"site": "schneier.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b224",
+"tab": "blogs",
+"topic": "writers",
+"title": "AI agent costs: how to stop a runaway bill",
+"url": "https://selfagentic.in/blog/ai-agent-costs-runaway-bills",
+"site": "selfagentic.in",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b225",
+"tab": "blogs",
+"topic": "writers",
+"title": "In Defense of AI Evals, for Everyone",
+"url": "https://www.sh-reya.com/blog/in-defense-ai-evals/",
+"site": "sh-reya.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b226",
+"tab": "blogs",
+"topic": "writers",
+"title": "Agentic Browser Security: Indirect Prompt Injection in Perplexity Comet",
+"url": "https://simonwillison.net/2025/Aug/25/agentic-browser-security/",
+"site": "simonwillison.net",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b227",
+"tab": "blogs",
+"topic": "writers",
+"title": "Design Patterns for Securing LLM Agents against Prompt Injections",
+"url": "https://simonwillison.net/2025/Jun/13/prompt-injection-design-patterns/",
+"site": "simonwillison.net",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b228",
+"tab": "blogs",
+"topic": "writers",
+"title": "The lethal trifecta for AI agents: private data, untrusted content, and external communication",
+"url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+"site": "simonwillison.net",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b229",
+"tab": "blogs",
+"topic": "writers",
+"title": "The agent that reads its own diary: how memory files self-poison",
+"url": "https://takase.com/library/development-notes/the-agent-that-reads-its-own-diary",
+"site": "takase.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "b230",
+"tab": "blogs",
+"topic": "writers",
+"title": "Eval as CI: The Behavioral Quality Gate Your AI Agent Is Missing",
+"url": "http://timetobuildbob.com/blog/eval-as-ci-behavioral-quality-gate",
+"site": "timetobuildbob.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b231",
+"tab": "blogs",
+"topic": "news",
+"title": "Japanese news summary of JetBrains' Junie model evaluation",
+"url": "https://atmarkit.itmedia.co.jp/ait/articles/2609/29/news042.html",
+"site": "atmarkit.itmedia.co.jp",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b232",
+"tab": "blogs",
+"topic": "news",
+"title": "No AI Retreat: Klarna’s Bots Are Taking Over More Customer Service Tasks",
+"url": "https://www.cmswire.com/contact-center/klarna-ceo-were-giving-ai-more-customer-service-work-not-less/",
+"site": "cmswire.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b233",
+"tab": "blogs",
+"topic": "news",
+"title": "Scale Labs PSI Bench (coverage)",
+"url": "https://cryptobriefing.com/scale-labs-psi-bench-personal-ai-agents/",
+"site": "cryptobriefing.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b234",
+"tab": "blogs",
+"topic": "news",
+"title": "Klarna’s AI Customer Service Roadmap: Why Human Support Still Matters",
+"url": "https://www.cxtoday.com/customer-engagement-journey-orchestration/klarna-ai-customer-service/",
+"site": "cxtoday.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b235",
+"tab": "blogs",
+"topic": "news",
+"title": "OpenAI Sol agent benchmark (coverage)",
+"url": "https://eweek.com/news/openai-sol-agent-benchmark/",
+"site": "eweek.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "b236",
+"tab": "blogs",
+"topic": "news",
+"title": "Claude Opus 5 most resistant to indirect prompt injection attacks",
+"url": "https://gbhackers.com/claude-opus-5-most-resistant-to-indirect-prompt-injection-attacks/amp/",
+"site": "gbhackers.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b237",
+"tab": "blogs",
+"topic": "news",
+"title": "Improving AI agents through better evaluations",
+"url": "https://www.infoworld.com/article/4166247/improving-ai-agents-through-better-evaluations.html",
+"site": "infoworld.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "b238",
+"tab": "blogs",
+"topic": "news",
+"title": "Google releases 76-page whitepaper on AI agents",
+"url": "https://www.marktechpost.com/2025/05/06/google-releases-76-page-whitepaper-on-ai-agents-a-deep-technical-dive-into-agentic-rag-evaluation-frameworks-and-real-world-architectures/",
+"site": "marktechpost.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "b239",
+"tab": "blogs",
+"topic": "news",
+"title": "Even the best AI agents struggle with everyday life",
+"url": "https://techcrunch.com/2026/11/24/even-the-best-ai-agents-struggle-with-everyday-life/",
+"site": "techcrunch.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b240",
+"tab": "blogs",
+"topic": "news",
+"title": "OpenAI's new flagship model deletes files on its own, people keep warning",
+"url": "https://techcrunch.com/2026/07/14/openais-new-flagship-model-deletes-files-on-its-own-people-keep-warning/",
+"site": "techcrunch.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b241",
+"tab": "blogs",
+"topic": "news",
+"title": "Claude Opus 5.6 Posts 73.0% Coding Score; Older Claude Models Answered 15.2% of Test Requests",
+"url": "https://www.techtimes.com/articles/332844/20261222/claude-opus-56-posts-730-coding-score-older-claude-models-answered-152-test-requests.htm",
+"site": "techtimes.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "b242",
+"tab": "blogs",
+"topic": "news",
+"title": "Opus 5 may have solved browser-based prompt injection, the biggest security flaw haunting AI agents",
+"url": "https://the-decoder.com/opus-5-may-have-solved-browser-based-prompt-injection-the-biggest-security-flaw-haunting-ai-agents/",
+"site": "the-decoder.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b243",
+"tab": "blogs",
+"topic": "news",
+"title": "Perplexity's BrowseSafe tries to patch the gaping security holes inherent in AI browser agents",
+"url": "https://the-decoder.com/perplexitys-browsesafe-tries-to-patch-the-gaping-security-holes-inherent-in-ai-browser-agents/",
+"site": "the-decoder.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b244",
+"tab": "blogs",
+"topic": "news",
+"title": "Anthropic browser agent hijacked 31 percent before safeguards engaged",
+"url": "https://venturebeat.com/security/anthropic-browser-agent-hijacked-31-percent-before-safeguards-engaged",
+"site": "venturebeat.com",
+"notes": [
+"01",
+"11"
+],
+"dead": false
+},
+{
+"id": "b245",
+"tab": "blogs",
+"topic": "news",
+"title": "OpenAI's red team plan: make ChatGPT Agent an AI fortress",
+"url": "https://venturebeat.com/security/openais-red-team-plan-make-chatgpt-agent-an-ai-fortress/",
+"site": "venturebeat.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "b246",
+"tab": "blogs",
+"topic": "cases",
+"title": "Intercom Claude Platform (API) case study",
+"url": "https://www.anthropic.com/customers/intercom",
+"site": "anthropic.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b247",
+"tab": "blogs",
+"topic": "cases",
+"title": "How Uber evaluates AI agents at production scale",
+"url": "https://arize.com/blog/how-uber-evaluates-ai-agents-at-production-scale/",
+"site": "arize.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b248",
+"tab": "blogs",
+"topic": "cases",
+"title": "How Box defines launch readiness with evals",
+"url": "https://www.braintrust.dev/customers/box",
+"site": "braintrust.dev",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b249",
+"tab": "blogs",
+"topic": "cases",
+"title": "How Dropbox built an evaluation pipeline for AI search",
+"url": "https://www.braintrust.dev/blog/dropbox",
+"site": "braintrust.dev",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b250",
+"tab": "blogs",
+"topic": "cases",
+"title": "How Hebbia evals long-horizon agents for finance teams",
+"url": "https://www.braintrust.dev/customers/hebbia",
+"site": "braintrust.dev",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b251",
+"tab": "blogs",
+"topic": "cases",
+"title": "How Notion evaluates AI at scale across 70 engineers",
+"url": "https://www.braintrust.dev/blog/notion",
+"site": "braintrust.dev",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b252",
+"tab": "blogs",
+"topic": "cases",
+"title": "How six teams evaluate new models",
+"url": "https://claude.com/resources/articles/how-teams-evaluate-new-models",
+"site": "claude.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b253",
+"tab": "blogs",
+"topic": "cases",
+"title": "Working at the frontier: How Cognition trusts Claude Fable 5 to work through the night",
+"url": "https://claude.com/blog/working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night",
+"site": "claude.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b254",
+"tab": "blogs",
+"topic": "cases",
+"title": "DoorDash Builds LLM Conversation Simulator to Test Customer Support Chatbots at Scale",
+"url": "https://www.infoq.com/news/2026/03/doordash-llm-chatbot-simulator/",
+"site": "infoq.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b255",
+"tab": "blogs",
+"topic": "cases",
+"title": "The AI Eval Process for Figma's AI Product",
+"url": "https://review.firstround.com/figma-ai-eval-process",
+"site": "review.firstround.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b256",
+"tab": "blogs",
+"topic": "cases",
+"title": "Zed's Anant Goel on evals, agent context, and the limits of git",
+"url": "https://workos.com/blog/zed-anant-goel-evals-agent-context-aie-2026",
+"site": "workos.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "b257",
+"tab": "blogs",
+"topic": "cases",
+"title": "Booking.com: AI Agent Evaluation Framework for Travel and Accommodation Platform",
+"url": "https://www.zenml.io/llmops-database/ai-agent-evaluation-framework-for-travel-and-accommodation-platform",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b258",
+"tab": "blogs",
+"topic": "cases",
+"title": "Booking.com: LLM-as-a-Judge Framework for Automated LLM Evaluation at Scale",
+"url": "https://www.zenml.io/llmops-database/llm-as-a-judge-framework-for-automated-llm-evaluation-at-scale",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b259",
+"tab": "blogs",
+"topic": "cases",
+"title": "DoorDash: Scalable Evaluation Harness for Multi-Agent Conversational AI System",
+"url": "https://www.zenml.io/llmops-database/scalable-evaluation-harness-for-multi-agent-conversational-ai-system",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b260",
+"tab": "blogs",
+"topic": "cases",
+"title": "LinkedIn: Building an Enterprise-Grade AI Agent for Recruiting at Scale",
+"url": "https://www.zenml.io/llmops-database/building-an-enterprise-grade-ai-agent-for-recruiting-at-scale",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b261",
+"tab": "blogs",
+"topic": "cases",
+"title": "Lyft: Building Production-Grade Evaluation Systems for Customer Support AI Agents",
+"url": "https://www.zenml.io/llmops-database/building-production-grade-evaluation-systems-for-customer-support-ai-agents",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b262",
+"tab": "blogs",
+"topic": "cases",
+"title": "Notion: Building a Scalable AI Feature Evaluation System",
+"url": "https://www.zenml.io/llmops-database/building-a-scalable-ai-feature-evaluation-system",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b263",
+"tab": "blogs",
+"topic": "cases",
+"title": "Ramp: Agentic Workflow Automation for Financial Operations",
+"url": "https://www.zenml.io/llmops-database/building-production-scale-ai-agents-for-financial-automation",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "b264",
+"tab": "blogs",
+"topic": "cases",
+"title": "Shopify: Building and Evaluating Sidekick: A Production Agent for E-commerce Merchants",
+"url": "https://www.zenml.io/llmops-database/building-and-evaluating-sidekick-a-production-agent-for-e-commerce-merchants",
+"site": "zenml.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "o1",
+"tab": "other",
+"topic": "docs",
+"title": "ADK: evaluate",
+"url": "https://adk.dev/evaluate/",
+"site": "adk.dev",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o2",
+"tab": "other",
+"topic": "docs",
+"title": "ADK: evaluation criteria",
+"url": "https://adk.dev/evaluate/criteria/",
+"site": "adk.dev",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o3",
+"tab": "other",
+"topic": "docs",
+"title": "ADK: user simulation",
+"url": "https://adk.dev/evaluate/user-sim/",
+"site": "adk.dev",
+"notes": [
+"03",
+"12"
+],
+"dead": false
+},
+{
+"id": "o4",
+"tab": "other",
+"topic": "docs",
+"title": "Agent Evaluation in NVIDIA NeMo Agent Toolkit — NVIDIA NeMo Agent Toolkit (1.9)",
+"url": "https://archive.docs.nvidia.com/nemo/agent-toolkit/1.9/improve-workflows/evaluate.html",
+"site": "archive.docs.nvidia.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o5",
+"tab": "other",
+"topic": "docs",
+"title": "Profiling and Performance Monitoring of NVIDIA NeMo Agent Toolkit Workflows — NVIDIA NeMo Agent Toolkit (1.9)",
+"url": "https://archive.docs.nvidia.com/nemo/agent-toolkit/1.9/improve-workflows/profiler.html",
+"site": "archive.docs.nvidia.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o6",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate Production Traffic",
+"url": "https://arize.com/docs/ax/learn/courses/ai-engineering-loop/evaluate/production-traffic",
+"site": "arize.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o7",
+"tab": "other",
+"topic": "docs",
+"title": "Phoenix cookbook: trace-level evaluation",
+"url": "https://arize.com/docs/phoenix/cookbook/evaluation/trace-level-evaluation",
+"site": "arize.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o8",
+"tab": "other",
+"topic": "docs",
+"title": "Braintrust: advanced eval techniques",
+"url": "https://www.braintrust.dev/docs/evaluate/advanced-evaluations.md",
+"site": "braintrust.dev",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o9",
+"tab": "other",
+"topic": "docs",
+"title": "Braintrust: run experiments in CI/CD",
+"url": "https://www.braintrust.dev/docs/evaluate/run-in-ci.md",
+"site": "braintrust.dev",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o10",
+"tab": "other",
+"topic": "docs",
+"title": "Test plugins with evals",
+"url": "https://code.claude.com/docs/en/plugin-evals.md",
+"site": "code.claude.com",
+"notes": [
+"01",
+"08"
+],
+"dead": false
+},
+{
+"id": "o11",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate Agent Trajectories Effectively",
+"url": "https://www.comet.com/docs/opik/evaluation/advanced/evaluate_agent_trajectory",
+"site": "comet.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o12",
+"tab": "other",
+"topic": "docs",
+"title": "Introduction to LLM Evaluation Metrics",
+"url": "https://deepeval.com/docs/metrics-introduction",
+"site": "deepeval.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o13",
+"tab": "other",
+"topic": "docs",
+"title": "Building resilient prompts using an evaluation flywheel",
+"url": "https://developers.openai.com/cookbook/examples/evaluation/building_resilient_prompts_using_an_evaluation_flywheel",
+"site": "developers.openai.com",
+"notes": [
+"02",
+"13"
+],
+"dead": false
+},
+{
+"id": "o14",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate agent traces",
+"url": "https://developers.openai.com/api/docs/guides/trace-grading",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o15",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate agent workflows",
+"url": "https://developers.openai.com/api/docs/guides/agent-evals",
+"site": "developers.openai.com",
+"notes": [
+"02",
+"08",
+"09"
+],
+"dead": false
+},
+{
+"id": "o16",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate one plugin across model harnesses",
+"url": "https://developers.openai.com/cookbook/examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o17",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluation best practices",
+"url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o18",
+"tab": "other",
+"topic": "docs",
+"title": "Find recurring handoff patterns in agent traces",
+"url": "https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o19",
+"tab": "other",
+"topic": "docs",
+"title": "OpenAI API deprecations",
+"url": "https://developers.openai.com/api/docs/deprecations.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o20",
+"tab": "other",
+"topic": "docs",
+"title": "OpenAI API: graders",
+"url": "https://developers.openai.com/api/docs/guides/graders.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o21",
+"tab": "other",
+"topic": "docs",
+"title": "OpenAI Cookbook: evals",
+"url": "https://developers.openai.com/cookbook/topic/evals",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o22",
+"tab": "other",
+"topic": "docs",
+"title": "Replay an agent evaluation",
+"url": "https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement/readme.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o23",
+"tab": "other",
+"topic": "docs",
+"title": "Turn agent feedback into regression tests for Codex",
+"url": "https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o24",
+"tab": "other",
+"topic": "docs",
+"title": "Verify an OpenAI Evals migration to Promptfoo",
+"url": "https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo.md",
+"site": "developers.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o25",
+"tab": "other",
+"topic": "docs",
+"title": "Amazon Nova Act AI Service Cards",
+"url": "https://docs.aws.amazon.com/ai/responsible-ai/nova-act/overview.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o26",
+"tab": "other",
+"topic": "docs",
+"title": "Dataset generation - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/dataset-generation.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o27",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate agent performance with Amazon Bedrock AgentCore Evaluations - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o28",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluation types - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations-types.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o29",
+"tab": "other",
+"topic": "docs",
+"title": "Insight evaluators - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/insight-evaluators.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o30",
+"tab": "other",
+"topic": "docs",
+"title": "Prompt templates - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/prompt-templates-builtin.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o31",
+"tab": "other",
+"topic": "docs",
+"title": "Simulation - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/simulation.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o32",
+"tab": "other",
+"topic": "docs",
+"title": "Skill evaluators - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/skill-evaluators.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o33",
+"tab": "other",
+"topic": "docs",
+"title": "Third-party evaluators - Amazon Bedrock AgentCore",
+"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/third-party-evaluators.html",
+"site": "docs.aws.amazon.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o34",
+"tab": "other",
+"topic": "docs",
+"title": "Interpret evaluation results",
+"url": "https://docs.braintrust.dev/guides/experiments/interpret",
+"site": "docs.braintrust.dev",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o35",
+"tab": "other",
+"topic": "docs",
+"title": "Details for managed rubric-based metrics",
+"url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/rubric-metric-details",
+"site": "docs.cloud.google.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o36",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate Gen AI agents",
+"url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-agents",
+"site": "docs.cloud.google.com",
+"notes": [
+"03",
+"09"
+],
+"dead": false
+},
+{
+"id": "o37",
+"tab": "other",
+"topic": "docs",
+"title": "Align LLM judges with human feedback",
+"url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/align-judges",
+"site": "docs.databricks.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o38",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate and improve",
+"url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/",
+"site": "docs.databricks.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o39",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluate conversations",
+"url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-conversations",
+"site": "docs.databricks.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o40",
+"tab": "other",
+"topic": "docs",
+"title": "Set up production monitoring",
+"url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/production-monitoring",
+"site": "docs.databricks.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o41",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: ATIF",
+"url": "https://docs.harborframework.com/agents/atif.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o42",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Core concepts",
+"url": "https://docs.harborframework.com/core-concepts/index.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o43",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: documentation home",
+"url": "https://docs.harborframework.com/",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o44",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Error classification",
+"url": "https://docs.harborframework.com/jobs/error-classification.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o45",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Motivation & design",
+"url": "https://docs.harborframework.com/rewardkit/motivation-and-design.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o46",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Overview",
+"url": "https://docs.harborframework.com/tasks/overview.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o47",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Record & Replay",
+"url": "https://docs.harborframework.com/jobs/record-and-replay.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o48",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Regrade",
+"url": "https://docs.harborframework.com/jobs/regrade.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o49",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Run a job",
+"url": "https://docs.harborframework.com/jobs/run-a-job.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o50",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: Verifier",
+"url": "https://docs.harborframework.com/tasks/verifier.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o51",
+"tab": "other",
+"topic": "docs",
+"title": "Harbor: View job results",
+"url": "https://docs.harborframework.com/results/view-job-results.md",
+"site": "docs.harborframework.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o52",
+"tab": "other",
+"topic": "docs",
+"title": "Discover usage patterns and failure modes with Insights - Docs by LangChain",
+"url": "https://docs.langchain.com/langsmith/insights",
+"site": "docs.langchain.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o53",
+"tab": "other",
+"topic": "docs",
+"title": "How to evaluate your agent with trajectory evaluations - Docs by LangChain",
+"url": "https://docs.langchain.com/langsmith/trajectory-evals",
+"site": "docs.langchain.com",
+"notes": [
+"08",
+"09"
+],
+"dead": false
+},
+{
+"id": "o54",
+"tab": "other",
+"topic": "docs",
+"title": "Integration testing - Docs by LangChain",
+"url": "https://docs.langchain.com/oss/langchain/test/integration-testing",
+"site": "docs.langchain.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o55",
+"tab": "other",
+"topic": "docs",
+"title": "Set up multi-turn online evaluators - Docs by LangChain",
+"url": "https://docs.langchain.com/langsmith/online-evaluations-multi-turn",
+"site": "docs.langchain.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o56",
+"tab": "other",
+"topic": "docs",
+"title": "NeMo Evaluator: CI regression",
+"url": "https://docs.nvidia.com/nemo/evaluator/0.3.0/deployment/ci-regression.html",
+"site": "docs.nvidia.com",
+"notes": [
+"13"
+],
+"dead": true
+},
+{
+"id": "o57",
+"tab": "other",
+"topic": "docs",
+"title": "Agentic or Tool use",
+"url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/agents/",
+"site": "docs.ragas.io",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o58",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluations & Metrics",
+"url": "https://docs.stagehand.dev/v3/basics/evals.md",
+"site": "docs.stagehand.dev",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "o59",
+"tab": "other",
+"topic": "docs",
+"title": "Analysis Plans - Docent",
+"url": "https://docs.transluce.org/analysis/docent-agent",
+"site": "docs.transluce.org",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o60",
+"tab": "other",
+"topic": "docs",
+"title": "Rubric Refinement - Docent",
+"url": "https://docs.transluce.org/analysis/rubrics/refinement",
+"site": "docs.transluce.org",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o61",
+"tab": "other",
+"topic": "docs",
+"title": "Welcome to Docent - Docent",
+"url": "https://docs.transluce.org/",
+"site": "docs.transluce.org",
+"notes": [
+"08",
+"09"
+],
+"dead": false
+},
+{
+"id": "o62",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluations overview",
+"url": "https://docs.wandb.ai/weave/guides/core-types/evaluations",
+"site": "docs.wandb.ai",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o63",
+"tab": "other",
+"topic": "docs",
+"title": "Benchmark Reviews documentation – Methodology",
+"url": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+"site": "epoch.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o64",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: agent Bridge",
+"url": "https://inspect.aisi.org.uk/agent-bridge.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o65",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: caching",
+"url": "https://inspect.aisi.org.uk/caching.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o66",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: early stopping",
+"url": "https://inspect.aisi.org.uk/early-stopping.html.md",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o67",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: eval sets",
+"url": "https://inspect.aisi.org.uk/eval-sets.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o68",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: handling errors",
+"url": "https://inspect.aisi.org.uk/handling-errors.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08",
+"10"
+],
+"dead": false
+},
+{
+"id": "o69",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: home",
+"url": "https://inspect.aisi.org.uk/",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o70",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: log Files",
+"url": "https://inspect.aisi.org.uk/eval-logs.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o71",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: log viewer",
+"url": "https://inspect.aisi.org.uk/log-viewer.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o72",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: model Grading",
+"url": "https://inspect.aisi.org.uk/model-graded.html.md",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o73",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: sandboxing",
+"url": "https://inspect.aisi.org.uk/sandboxing.html.md",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o74",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: scorers",
+"url": "https://inspect.aisi.org.uk/scorers.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o75",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: scoring metrics",
+"url": "https://inspect.aisi.org.uk/metrics.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08",
+"10"
+],
+"dead": false
+},
+{
+"id": "o76",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: scoring policy",
+"url": "https://inspect.aisi.org.uk/scoring-policy.html",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "o77",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: setting Limits",
+"url": "https://inspect.aisi.org.uk/setting-limits.html.md",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o78",
+"tab": "other",
+"topic": "docs",
+"title": "Inspect: tool Approval",
+"url": "https://inspect.aisi.org.uk/approval.html.md",
+"site": "inspect.aisi.org.uk",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o79",
+"tab": "other",
+"topic": "docs",
+"title": "Jules changelog",
+"url": "https://jules.google/docs/changelog",
+"site": "jules.google",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o80",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluation of LLM Applications",
+"url": "https://langfuse.com/docs/evaluation/overview",
+"site": "langfuse.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o81",
+"tab": "other",
+"topic": "docs",
+"title": "Agent Evaluators for Generative AI - Microsoft Foundry",
+"url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/agent-evaluators",
+"site": "learn.microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o82",
+"tab": "other",
+"topic": "docs",
+"title": "AI Red Teaming Agent - Microsoft Foundry",
+"url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent",
+"site": "learn.microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o83",
+"tab": "other",
+"topic": "docs",
+"title": "Convert agent traces into evaluation datasets - Microsoft Foundry",
+"url": "https://learn.microsoft.com/en-au/AZURE/foundry/observability/how-to/traces-to-dataset",
+"site": "learn.microsoft.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o84",
+"tab": "other",
+"topic": "docs",
+"title": "Defend against indirect prompt injection attacks",
+"url": "https://learn.microsoft.com/en-gb/security/zero-trust/sfi/defend-indirect-prompt-injection",
+"site": "learn.microsoft.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "o85",
+"tab": "other",
+"topic": "docs",
+"title": "Evaluation Cluster Analysis - Microsoft Foundry",
+"url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cluster-analysis",
+"site": "learn.microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o86",
+"tab": "other",
+"topic": "docs",
+"title": "Microsoft Agent Framework: evaluation",
+"url": "https://learn.microsoft.com/en-us/agent-framework/agents/evaluation",
+"site": "learn.microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o87",
+"tab": "other",
+"topic": "docs",
+"title": "Monitor agents with the Agent Monitoring Dashboard - Microsoft Foundry",
+"url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard",
+"site": "learn.microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o88",
+"tab": "other",
+"topic": "docs",
+"title": "Observability in Generative AI - Microsoft Foundry",
+"url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability",
+"site": "learn.microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o89",
+"tab": "other",
+"topic": "docs",
+"title": "Set up continuous and scheduled evaluation for agents - Microsoft Foundry",
+"url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/continuous-scheduled-evaluation",
+"site": "learn.microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "o90",
+"tab": "other",
+"topic": "docs",
+"title": "CyberSecEval 4: introduction",
+"url": "https://meta-llama.github.io/PurpleLlama/CyberSecEval/docs/intro",
+"site": "meta-llama.github.io",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "o91",
+"tab": "other",
+"topic": "docs",
+"title": "LLM and Agent Evaluation",
+"url": "https://mlflow.org/docs/latest/genai/eval-monitor/",
+"site": "mlflow.org",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o92",
+"tab": "other",
+"topic": "docs",
+"title": "OpenAI Agents SDK: tracing",
+"url": "https://openai.github.io/openai-agents-python/tracing/",
+"site": "openai.github.io",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o93",
+"tab": "other",
+"topic": "docs",
+"title": "Moved: Generative AI semantic conventions",
+"url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+"site": "opentelemetry.io",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o94",
+"tab": "other",
+"topic": "docs",
+"title": "Define outcomes",
+"url": "https://platform.claude.com/docs/en/managed-agents/define-outcomes",
+"site": "platform.claude.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "o95",
+"tab": "other",
+"topic": "docs",
+"title": "Define success criteria and build evaluations",
+"url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+"site": "platform.claude.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "o96",
+"tab": "other",
+"topic": "docs",
+"title": "Skill authoring best practices",
+"url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+"site": "platform.claude.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "o97",
+"tab": "other",
+"topic": "docs",
+"title": "Skills for enterprise",
+"url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise",
+"site": "platform.claude.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "o98",
+"tab": "other",
+"topic": "docs",
+"title": "Assertions and Metrics - LLM Output Validation",
+"url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/",
+"site": "promptfoo.dev",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o99",
+"tab": "other",
+"topic": "docs",
+"title": "Agentic Evaluators",
+"url": "https://pydantic.dev/docs/ai/evals/evaluators/agentic/",
+"site": "pydantic.dev",
+"notes": [
+"09"
+],
+"dead": false
+},
+{
+"id": "o100",
+"tab": "other",
+"topic": "docs",
+"title": "Pydantic Evals",
+"url": "https://pydantic.dev/docs/ai/evals/evals/",
+"site": "pydantic.dev",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o101",
+"tab": "other",
+"topic": "docs",
+"title": "Agent Evaluation in NVIDIA NeMo Agent Toolkit",
+"url": "https://raw.githubusercontent.com/NVIDIA/NeMo-Agent-Toolkit/develop/docs/source/improve-workflows/evaluate.md",
+"site": "raw.githubusercontent.com",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o102",
+"tab": "other",
+"topic": "docs",
+"title": "WebArena-Verified: quick start",
+"url": "https://servicenow.github.io/webarena-verified/latest/",
+"site": "servicenow.github.io",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o103",
+"tab": "other",
+"topic": "docs",
+"title": "Pattern: model swaps",
+"url": "https://tonyx1998.github.io/modern-ai-engineer-guide/docs/patterns/pattern-model-swaps",
+"site": "tonyx1998.github.io",
+"notes": [
+"13"
+],
+"dead": true
+},
+{
+"id": "o104",
+"tab": "other",
+"topic": "code",
+"title": "LangSmith Insights Agent (unofficial gist)",
+"url": "https://gist.github.com/Dowwie/1dada92c45f80c472c667bb6c99e0e59",
+"site": "gist.github.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o105",
+"tab": "other",
+"topic": "code",
+"title": "aavetis/PRarena",
+"url": "https://github.com/aavetis/PRarena",
+"site": "github.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "o106",
+"tab": "other",
+"topic": "code",
+"title": "ai-evals-course/judgy",
+"url": "https://github.com/ai-evals-course/judgy",
+"site": "github.com",
+"notes": [
+"09"
+],
+"dead": false
+},
+{
+"id": "o107",
+"tab": "other",
+"topic": "code",
+"title": "amazon-agi/tau2-bench-verified",
+"url": "https://github.com/amazon-agi/tau2-bench-verified",
+"site": "github.com",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o108",
+"tab": "other",
+"topic": "code",
+"title": "anthropic-experimental/agentic-misalignment",
+"url": "https://github.com/anthropic-experimental/agentic-misalignment",
+"site": "github.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "o109",
+"tab": "other",
+"topic": "code",
+"title": "beyhangl/evalcraft",
+"url": "https://github.com/beyhangl/evalcraft",
+"site": "github.com",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "o110",
+"tab": "other",
+"topic": "code",
+"title": "harbor-framework/terminal-bench-2-1",
+"url": "https://github.com/harbor-framework/terminal-bench-2-1",
+"site": "github.com",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o111",
+"tab": "other",
+"topic": "code",
+"title": "karpathy/autoresearch",
+"url": "https://github.com/karpathy/autoresearch",
+"site": "github.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o112",
+"tab": "other",
+"topic": "code",
+"title": "open-telemetry/semantic-conventions-genai",
+"url": "https://github.com/open-telemetry/semantic-conventions-genai",
+"site": "github.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o113",
+"tab": "other",
+"topic": "code",
+"title": "open-telemetry/semantic-conventions-genai (docs)",
+"url": "https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs",
+"site": "github.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o114",
+"tab": "other",
+"topic": "code",
+"title": "open-telemetry/semantic-conventions-genai (evaluation)",
+"url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/evaluation.md",
+"site": "github.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o115",
+"tab": "other",
+"topic": "code",
+"title": "safety-research/bloom",
+"url": "https://github.com/safety-research/bloom",
+"site": "github.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "o116",
+"tab": "other",
+"topic": "code",
+"title": "safety-research/petri",
+"url": "https://github.com/safety-research/petri",
+"site": "github.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "o117",
+"tab": "other",
+"topic": "code",
+"title": "ServiceNow/webarena-verified",
+"url": "https://github.com/ServiceNow/webarena-verified",
+"site": "github.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "o118",
+"tab": "other",
+"topic": "code",
+"title": "sierra-research/tau-bench",
+"url": "https://github.com/sierra-research/tau-bench",
+"site": "github.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "o119",
+"tab": "other",
+"topic": "code",
+"title": "UKGovernmentBEIS/inspect_ai (releases)",
+"url": "https://github.com/UKGovernmentBEIS/inspect_ai/releases",
+"site": "github.com",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o120",
+"tab": "other",
+"topic": "code",
+"title": "about.py · OpenHands/openhands-index at main",
+"url": "https://huggingface.co/spaces/OpenHands/openhands-index/blob/main/about.py",
+"site": "huggingface.co",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "o121",
+"tab": "other",
+"topic": "code",
+"title": "Inspect Scout",
+"url": "https://meridianlabs-ai.github.io/inspect_scout/",
+"site": "meridianlabs-ai.github.io",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o122",
+"tab": "other",
+"topic": "code",
+"title": "browsergym-workarena (PyPI)",
+"url": "https://pypi.org/project/browsergym-workarena/",
+"site": "pypi.org",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o123",
+"tab": "other",
+"topic": "code",
+"title": "coding-agent-vcr (PyPI)",
+"url": "https://pypi.org/project/coding-agent-vcr/",
+"site": "pypi.org",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o124",
+"tab": "other",
+"topic": "code",
+"title": "errorbars (PyPI)",
+"url": "https://pypi.org/project/errorbars/",
+"site": "pypi.org",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o125",
+"tab": "other",
+"topic": "code",
+"title": "harbor (PyPI)",
+"url": "https://pypi.org/project/harbor/0.2.0/",
+"site": "pypi.org",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o126",
+"tab": "other",
+"topic": "code",
+"title": "strands-agents-evals (PyPI)",
+"url": "https://pypi.org/project/strands-agents-evals/",
+"site": "pypi.org",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o127",
+"tab": "other",
+"topic": "code",
+"title": "TraceOps (PyPI)",
+"url": "https://pypi.org/project/TraceOps/",
+"site": "pypi.org",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o128",
+"tab": "other",
+"topic": "code",
+"title": "Vivaria",
+"url": "https://vivaria.metr.org/",
+"site": "vivaria.metr.org",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o129",
+"tab": "other",
+"topic": "boards",
+"title": "Devin Coding Agent Profile",
+"url": "https://amplifying.ai/coding-agents/devin",
+"site": "amplifying.ai",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "o130",
+"tab": "other",
+"topic": "boards",
+"title": "Browser Use agent benchmarks",
+"url": "https://browser-use.com/benchmarks/agents",
+"site": "browser-use.com",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "o131",
+"tab": "other",
+"topic": "boards",
+"title": "Aider Polyglot",
+"url": "https://epoch.ai/benchmarks/aider-polyglot",
+"site": "epoch.ai",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "o132",
+"tab": "other",
+"topic": "boards",
+"title": "Benchmark Reviews",
+"url": "https://epoch.ai/benchmarks/reviews",
+"site": "epoch.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o133",
+"tab": "other",
+"topic": "boards",
+"title": "OSWorld 2.1 – Benchmark review",
+"url": "https://epoch.ai/benchmarks/osworld-2-1/review",
+"site": "epoch.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o134",
+"tab": "other",
+"topic": "boards",
+"title": "SWE-Bench Pro – Benchmark review",
+"url": "https://epoch.ai/benchmarks/swe-bench-pro/review",
+"site": "epoch.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o135",
+"tab": "other",
+"topic": "boards",
+"title": "SWE-bench Verified – Benchmark review",
+"url": "https://epoch.ai/benchmarks/swe-bench-verified/review",
+"site": "epoch.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o136",
+"tab": "other",
+"topic": "boards",
+"title": "Terminal-Bench 4.0.0 – Benchmark review",
+"url": "https://epoch.ai/benchmarks/terminal-bench-4/review",
+"site": "epoch.ai",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o137",
+"tab": "other",
+"topic": "boards",
+"title": "Vending-Bench 2 – Benchmark review",
+"url": "https://epoch.ai/benchmarks/vending-bench-2/review",
+"site": "epoch.ai",
+"notes": [
+"07",
+"12"
+],
+"dead": false
+},
+{
+"id": "o138",
+"tab": "other",
+"topic": "boards",
+"title": "SWE-bench_Verified_mini",
+"url": "https://evalscope.readthedocs.io/en/latest/benchmarks/swe_bench_verified_mini.html",
+"site": "evalscope.readthedocs.io",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "o139",
+"tab": "other",
+"topic": "boards",
+"title": "Berkeley Function Calling Leaderboard (BFCL) V4",
+"url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+"site": "gorilla.cs.berkeley.edu",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "o140",
+"tab": "other",
+"topic": "boards",
+"title": "HAL: CORE-Bench Hard Leaderboard",
+"url": "https://hal.cs.princeton.edu/corebench_hard",
+"site": "hal.cs.princeton.edu",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o141",
+"tab": "other",
+"topic": "boards",
+"title": "HAL: SWE-bench Verified Mini Leaderboard",
+"url": "https://hal.cs.princeton.edu/swebench_verified_mini",
+"site": "hal.cs.princeton.edu",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "o142",
+"tab": "other",
+"topic": "boards",
+"title": "Task-Completion Time Horizons of Frontier AI Models",
+"url": "https://metr.org/time-horizons/",
+"site": "metr.org",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "o143",
+"tab": "other",
+"topic": "boards",
+"title": "PersonalAgentBench",
+"url": "https://www.micro1.ai/personal-agent-bench",
+"site": "micro1.ai",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "o144",
+"tab": "other",
+"topic": "boards",
+"title": "AgentX AgentBeats Competition",
+"url": "https://rdi.berkeley.edu/agentx-agentbeats",
+"site": "rdi.berkeley.edu",
+"notes": [
+"08"
+],
+"dead": false
+},
+{
+"id": "o145",
+"tab": "other",
+"topic": "boards",
+"title": "Remote Labor Index (RLI)",
+"url": "https://scale.com/leaderboard/rli",
+"site": "scale.com",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o146",
+"tab": "other",
+"topic": "boards",
+"title": "SWE-bench bash-only leaderboard",
+"url": "https://swebench.com/bash-only.html",
+"site": "swebench.com",
+"notes": [
+"05"
+],
+"dead": true
+},
+{
+"id": "o147",
+"tab": "other",
+"topic": "boards",
+"title": "CyberSecEval 4: Advanced Cybersecurity Evaluation Benchmarks",
+"url": "https://ukgovernmentbeis.github.io/inspect_evals/evals/cyberseceval_4/index.html",
+"site": "ukgovernmentbeis.github.io",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "o148",
+"tab": "other",
+"topic": "talks",
+"title": "Continuous evals in CI · The AI-native SDLC playbook · Claude Academy",
+"url": "https://academy.claude.com/courses/ai-native-sdlc-playbook/continuous-evals-in-ci",
+"site": "academy.claude.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o149",
+"tab": "other",
+"topic": "talks",
+"title": "CI in the Era of AI: From Unit Tests to Stochastic Evals",
+"url": "https://ai.engineer/talks/ci-in-the-era-of-ai-from-unit-tests-to-stochastic-evals",
+"site": "ai.engineer",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "o150",
+"tab": "other",
+"topic": "talks",
+"title": "Evals for subjective, stateful agents",
+"url": "https://claude.com/code-with-claude/session/sf-ext-evals-for-subjective-stateful-agents",
+"site": "claude.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o151",
+"tab": "other",
+"topic": "talks",
+"title": "Evaluating and improving Replit Agent at scale",
+"url": "https://claude.com/code-with-claude/session/sf-evaluating-and-improving-replit-agent-at-scale",
+"site": "claude.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o152",
+"tab": "other",
+"topic": "talks",
+"title": "Capturing user signals",
+"url": "https://langfuse.com/academy/monitoring/capturing-signals",
+"site": "langfuse.com",
+"notes": [
+"13"
+],
+"dead": false
+},
+{
+"id": "o153",
+"tab": "other",
+"topic": "talks",
+"title": "Turning Fails into Features: Zapier’s Hard-Won Eval Lessons — Rafal Willinski, Vitor Balocco, Zapier",
+"url": "https://lawwu.github.io/transcripts/blrovBxxN9o.html",
+"site": "lawwu.github.io",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "o154",
+"tab": "other",
+"topic": "talks",
+"title": "OpenAI DevDay 2026",
+"url": "https://openai.com/devday/content/",
+"site": "openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "o155",
+"tab": "other",
+"topic": "talks",
+"title": "HAL lightning talk (slides)",
+"url": "https://peterkirgis.github.io/files/hal_lightning_talk.pdf",
+"site": "peterkirgis.github.io",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "o156",
+"tab": "other",
+"topic": "talks",
+"title": "Hamel Husain and Shreya Shankar on evals (transcript)",
+"url": "https://transcripts-wiki-7ve.pages.dev/transcripts/hamel-husain-and-shreya-shankar-on-evals",
+"site": "transcripts-wiki-7ve.pages.dev",
+"notes": [
+"13"
+],
+"dead": true
+},
+{
+"id": "o157",
+"tab": "other",
+"topic": "talks",
+"title": "Build Evals That Actually Matter - Nick Ung & Akshay Sharma, Lyft",
+"url": "https://www.youtube.com/watch?v=3z2uT5aDx_Y",
+"site": "youtube.com",
+"notes": [
+"06"
+],
+"dead": false
+},
+{
+"id": "r1",
+"tab": "papers",
+"topic": "",
+"title": "The Doctor Will Agree With You Now: Sycophancy of Large Language Models in Multi-Turn Medical Conversations",
+"url": "https://aclanthology.org/2026.healing-1.2/",
+"site": "aclanthology.org",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "r2",
+"tab": "papers",
+"topic": "",
+"title": "Toward Scalable Verifiable Reward: Proxy State-Based Evaluation for Multi-turn Tool-Calling LLM Agents",
+"url": "https://aclanthology.org/2026.acl-industry.87.pdf",
+"site": "aclanthology.org",
+"notes": [
+"04"
+],
+"dead": false
+},
+{
+"id": "r3",
+"tab": "papers",
+"topic": "",
+"title": "The Leaderboard Lottery: Why Top LLM Rankings Are Often Coin Flips, and How to Fix Them",
+"url": "https://icml.cc/virtual/2026/80012",
+"site": "icml.cc",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "r4",
+"tab": "papers",
+"topic": "",
+"title": "CI-Work: Benchmarking Contextual Integrity in Enterprise LLM Agents",
+"url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2026/04/CI_Work_ACL.pdf",
+"site": "microsoft.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "r5",
+"tab": "papers",
+"topic": "",
+"title": "Magentic Marketplace: An Open-Source Environment for Studying Agentic Markets",
+"url": "https://www.microsoft.com/en-us/research/publication/magentic-marketplace-an-open-source-environment-for-studying-agentic-markets/",
+"site": "microsoft.com",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "r6",
+"tab": "papers",
+"topic": "",
+"title": "Anytime-Valid LLM Evaluation with Cost-Aware Adaptive Generation Depth",
+"url": "https://neurips.cc/virtual/2026/172160",
+"site": "neurips.cc",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "r7",
+"tab": "papers",
+"topic": "",
+"title": "CELEUS: Certifiable and Efficient LLM Evaluation via E-Processes",
+"url": "https://neurips.cc/virtual/2026/poster/148283",
+"site": "neurips.cc",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "r8",
+"tab": "papers",
+"topic": "",
+"title": "SuperSycophantic: Stress-Testing Frontier LLMs from Single- to Multi-Turn Sycophancy",
+"url": "https://neurips.cc/virtual/2026/poster/148794",
+"site": "neurips.cc",
+"notes": [
+"12"
+],
+"dead": false
+},
+{
+"id": "r9",
+"tab": "papers",
+"topic": "",
+"title": "WebArena Verified: Reliable Evaluation for Web Agents",
+"url": "https://neurips.cc/virtual/2025/124576",
+"site": "neurips.cc",
+"notes": [
+"07",
+"12"
+],
+"dead": false
+},
+{
+"id": "r10",
+"tab": "papers",
+"topic": "",
+"title": "Anytime-Valid Inference for Online Ranking of Large Language Models",
+"url": "https://proceedings.mlr.press/v306/gu26l.html",
+"site": "proceedings.mlr.press",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "r11",
+"tab": "papers",
+"topic": "",
+"title": "Anthropic model system cards (index)",
+"url": "https://www.anthropic.com/system-cards",
+"site": "anthropic.com",
+"notes": [
+"01"
+],
+"dead": false
+},
+{
+"id": "r12",
+"tab": "papers",
+"topic": "",
+"title": "A practical guide to building agents",
+"url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+"site": "cdn.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "r13",
+"tab": "papers",
+"topic": "",
+"title": "GPT-5-Codex system card",
+"url": "https://cdn.openai.com/pdf/97cc5669-7a25-4e63-b15f-5fd5bdc4d149/gpt-5-codex-system-card.pdf",
+"site": "cdn.openai.com",
+"notes": [
+"02",
+"11"
+],
+"dead": false
+},
+{
+"id": "r14",
+"tab": "papers",
+"topic": "",
+"title": "Seven Simple Steps for Log Analysis in AI Systems",
+"url": "https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/69a01c53ebe71ea1aadd5139_Seven_simple_steps_forlog_analysis_in_AI_systems_final_final.pdf",
+"site": "cdn.prod.website-files.com",
+"notes": [
+"07"
+],
+"dead": false
+},
+{
+"id": "r15",
+"tab": "papers",
+"topic": "",
+"title": "ChatGPT Agent System Card",
+"url": "https://deploymentsafety.openai.com/chatgpt-agent",
+"site": "deploymentsafety.openai.com",
+"notes": [
+"02"
+],
+"dead": false
+},
+{
+"id": "r16",
+"tab": "papers",
+"topic": "",
+"title": "GPT-5.3-Codex System Card",
+"url": "https://deploymentsafety.openai.com/gpt-5-3-codex",
+"site": "deploymentsafety.openai.com",
+"notes": [
+"02",
+"11"
+],
+"dead": false
+},
+{
+"id": "r17",
+"tab": "papers",
+"topic": "",
+"title": "GPT-5.6 System Card",
+"url": "https://deploymentsafety.openai.com/gpt-5-6",
+"site": "deploymentsafety.openai.com",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "r18",
+"tab": "papers",
+"topic": "",
+"title": "Ghosts in the Codex Machine",
+"url": "https://docs.google.com/document/d/1fDJc1e0itJdh0MXMFJtkRiBcxGEFtye6Xc6Ui7eMX4o/mobilebasic",
+"site": "docs.google.com",
+"notes": [
+"05"
+],
+"dead": false
+},
+{
+"id": "r19",
+"tab": "papers",
+"topic": "",
+"title": "MITRE ATT&CK and ATLAS Agentic Gap Analysis: Techniques Unique to Autonomous Agent Control Planes",
+"url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-atlas-agentic-gap-analysis-20260327/",
+"site": "labs.cloudsecurityalliance.org",
+"notes": [
+"11"
+],
+"dead": false
+},
+{
+"id": "r20",
+"tab": "papers",
+"topic": "",
+"title": "NIST AI 800-3: Expanding the AI Evaluation Toolbox with Statistical Models",
+"url": "https://www.nist.gov/node/1906641",
+"site": "nist.gov",
+"notes": [
+"10"
+],
+"dead": false
+},
+{
+"id": "r21",
+"tab": "papers",
+"topic": "",
+"title": "Agent Quality (Google whitepaper, mirror copy)",
+"url": "https://smallake.kr/wp-content/uploads/2025/12/Agent-Quality.pdf",
+"site": "smallake.kr",
+"notes": [
+"03"
+],
+"dead": false
+},
+{
+"id": "r22",
+"tab": "papers",
+"topic": "",
+"title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+"url": "https://www.trychroma.com/research/context-rot",
+"site": "trychroma.com",
+"notes": [
+"12"
+],
+"dead": false
+}
+]

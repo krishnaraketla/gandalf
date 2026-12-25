@@ -1,0 +1,314 @@
+# o1
+Google’s Agent Development Kit opens its testing guide by arguing that agents vary too much from run to run for strict pass or fail checks alone. It asks developers to look at the final answer and at the steps taken to reach it. Small test files hold one session each, while larger sets hold many sessions for slower checks. Tests can be run from a web page, from pytest or from the command line. Unless you change the defaults, tool calls must match exactly and the reply needs a wording overlap of 0.8 with the reference.
+# o2
+This reference page lists every score that Google’s Agent Development Kit can give an agent. Tool calls can be compared with an expected list exactly, in order, or in any order. An AI judge can compare the answer with a reference, settle yes or no quality questions by majority vote, or check each sentence for unsupported claims. Another score checks whether the simulated user stuck to its plan. Counts of tool calls, model calls, tokens and time are always recorded, and they never pass or fail a test. Beyond exact matching for tools, the page states no default thresholds.
+# o3
+Google’s Agent Development Kit can have a model play the user in a test. The developer writes an opening line, a plan for the conversation and, if wanted, a persona. The expert persona volunteers details and corrects mistakes, while the novice waits to be asked and never corrects. A conversation stops after 20 turns by default, and the simulated user does not see the agent’s tool calls unless that is switched on. The main testing guide says scores that need a reference answer do not work with simulated users, though an example on this page seems to list two of them.
+# o4
+An archived copy of the evaluation guide for version 1.9 of NVIDIA’s NeMo Agent Toolkit. A banner on the page says the toolkit was deprecated in October 2026, reaches its end of life by the end of that year, and has a migration guide for people moving away.
+# o5
+Archived NVIDIA documentation for a profiler that studies how agent workflows perform. Judging by the module names, it covers bottlenecks, prompt caching, repeated tokens, runtime forecasts and sizing. Only the navigation was read, so what each part does is unconfirmed.
+# o6
+A course page from Arize, which sells monitoring tools, on grading real user traffic automatically. It reportedly advises running a new grader once over recent past sessions, to learn what a normal score looks like, before leaving it switched on. We saw only a search excerpt.
+# o7
+A worked example from Phoenix, Arize’s tracing tool, on grading an agent’s whole run instead of one reply. It rebuilds the ordered list of tool calls from the recorded trace and asks an AI judge to assess the decisions along the way. A related score, from 0 to 1, compares the number of steps taken with the best possible path.
+# o8
+Braintrust’s documentation on its more advanced testing options. According to a search excerpt, one setting runs every input a chosen number of times, and individual cases can use a different number. The company also offers Loop, a built-in agent that helps people develop tests.
+# o9
+Braintrust explains how to run experiments automatically as part of a code change. A search excerpt says it supplies a ready-made GitHub action that posts the comparison of results on the pull request, where reviewers can see it. We did not read the full page.
+# o10
+Claude Code has a built-in command for testing plugins. Each case is a prompt with graders, run three times by default, and every case is repeated without the plugin so the difference is visible. Graders can look for text, files, tool use or tool order, and an AI judge needs two of three votes to pass something. Runs are isolated from the user’s own setup, and outside tools can be faked. A spending cap stops new runs and marks the results as partial. The docs warn that one run is noisy and suggest fixing the versions of both the agent and judge models.
+# o11
+Opik, the testing tool from Comet, documents how to score the path an agent takes. A custom score can read the full record of the run, including its steps. There is also a ready-made trajectory score, where an AI judge rates the path between 0.0 and 1.0.
+# o12
+DeepEval’s introduction to its library of ready-made scores for AI systems. Four of them judge a whole run: whether the task was completed, whether steps were wasted, how good the plan was and whether the agent followed it. Two smaller ones check the choice of tool and the arguments passed to it. The docs acknowledge that nearly all of the predefined scores depend on an AI judge.
+# o13
+Neel Kapse and Hamel Husain wrote this OpenAI cookbook recipe for improving prompts in three repeating phases: analyse failures, measure them, then fix them. Start by writing free notes on about 50 failed runs and sorting the notes into categories. An AI judge should be checked against human labels separately on good and bad cases, because plain accuracy misleads when one kind is rare. The authors suggest using roughly 20% of labels as examples, 40% for validation and 40% for one final test. The recipe is now archived, and some of its models and tools may be out of date.
+# o14
+OpenAI’s guide to grading recorded agent runs is now a short closing notice. The grading workflow in its Evals dashboard shut down on November 30, 2026. Developers can still inspect traces from the Agents SDK, and the page points them to the newer guide on testing agent workflows. An excerpt of the older page reportedly described scoring a full log of decisions, tool calls and reasoning.
+# o15
+OpenAI’s current guide to testing agent workflows starts with reading traces to find out why a run failed. Failures then become repeatable tests. When inspecting a trace, it says to check whether the agent picked the right tool, gave it the right arguments and asked for approval before acting. Tests should cover the final reply and the important steps in between. Each case is run before and after a change, using the same saved records, so the step that got worse can be found. The guide offers little on how to design or validate the graders themselves.
+# o16
+An OpenAI cookbook recipe tests one plugin in three settings: the tools alone, a simple calling loop, and the full Codex product. The setting changed the results. On 108 questions, GPT-6 Luna scored 0.74 in the simple loop and 0.88 in Codex, while GPT-5-mini fell from 0.64 to 0.43. Three repeats in Codex gave steady averages of 0.88, 0.89 and 0.86, yet 21% of the questions flipped between pass and fail. The authors advise turning caching off, repeating runs and tracking stability as a score of its own. Testing the tools alone needs no model and takes about a second.
+# o17
+This is OpenAI’s general advice on designing tests for AI systems. Set a goal, collect realistic examples, choose measures, compare versions and keep testing on every change. AI judges work better when choosing between two answers or giving a pass or fail, and they should reason before scoring. They can favour longer answers or a particular position, so both need controlling, and their verdicts should be checked against human labels. The guide also suggests adding more agents only when tests justify it. Among its warnings are generic academic scores and leaving evaluation until after launch.
+# o18
+Grading single runs shows what went wrong once. This OpenAI cookbook recipe looks across many runs to find the failures that repeat. It requested 1,000 runs, got full records for 992, graded each with five rubrics and condensed it into a short summary. Similar summaries were then grouped, ranked by impact and traced back to likely causes. The authors found that better summaries usually helped more than fancier grouping settings. They caution that the impact formula is not universal and that a high suspect score does not prove a cause.
+# o19
+OpenAI’s running list of features it is retiring records the end of its hosted testing tools. Notice came on June 3, 2026, and the Evals dashboard, API, datasets, prompt optimizer and related graders shut down on November 30, 2026. Agent Builder closed the same day. OpenAI recommends Promptfoo as the replacement for evals. The evaluation features of AgentKit had been announced only in October 2025.
+# o20
+An archived reference for the graders OpenAI used to host. They covered exact text checks, text similarity, scoring by a model and custom Python code. Python graders ran without network access and with a two-minute limit, and a crash marked the result invalid while scoring it 0. The page also recommends testing an AI judge on answers of known quality, to see whether it ranks them correctly. Hosted Evals closed on November 30, 2026, and the fine-tuning grader service followed on December 15. OpenAI suggests rewriting saved graders for Promptfoo.
+# o21
+The evaluation section of OpenAI’s cookbook, as it looked in December 2026. Its recipes include replaying an agent evaluation, testing plugins across harnesses, finding patterns over many runs and turning feedback into tests. It also lists several guides for voice agents and one on moving from the closed OpenAI Evals product to Promptfoo.
+# o22
+OpenAI provides a script that rereads a saved Promptfoo report without calling any model. Its job is to confirm that every promised check received a grade. It finishes successfully even when the agent failed a check, and stops with an error if a grade is missing. Success therefore means only that the grades could be read. The guide says to repair missing grades before using the results to change the agent.
+# o23
+This OpenAI cookbook recipe turns feedback on an agent into lasting tests. Runs are recorded, then people and models comment on them, noting what an answer must include and what it must never claim. Those notes become Promptfoo tests, and a broken run is reported separately from a failed check. A tool called HALO then ranks possible changes by impact, confidence, effort and evidence. A person or coding agent still makes the change, and the same tests are run again. The recipe asks experts to confirm that generated tests are accurate before they join the long-term set.
+# o24
+OpenAI’s guide to moving tests out of its closed Evals product and into Promptfoo. Prompts, model settings, test cases and checks are recreated in a Promptfoo file and run with the cache off. Similarity scores may come out differently in the new system, and AI judges should be validated again before anyone relies on them. Workflows with tools, agents or custom providers need manual setup. We found no OpenAI page that maps each old grader to a new one.
+# o25
+Amazon’s public fact sheet for Nova Act, its agent for carrying out tasks on websites. Scores are averages over several runs, typically 5, because the same prompt can lead to different actions. Testing combined automated checks, human review and attacks by internal and outside teams. On its own private data, Amazon reports blocking 96.4% of harmful prompts. It also says it cannot guarantee stopping every hidden-instruction attack. Its advice is to limit which sites the agent may open, register only the tools it needs and restrict access to local files.
+# o26
+Amazon Bedrock AgentCore can build a test set from an agent’s recorded sessions. It selects sessions, writes a scenario for each, removes private details and duplicates, and leaves a draft for a person to review. In fixed mode, the test replays what the user really typed. The default mode has a model write a persona, a goal and an opening line instead, with up to 30 turns.
+# o27
+The main documentation page for AgentCore Evaluations, the AWS service for grading agents. Its limits include up to 10 graders on each live setup and 1,000 evaluation setups per region. In large regions an account can process 1 million input and output tokens a minute. A custom grader is locked while a running setup is using it, so it cannot change midway.
+# o28
+AWS describes three ways to run the graders in AgentCore Evaluations, all sharing the same grader names. Live mode scores a sample of real sessions, for example 10%, and can filter which ones it picks. On-demand mode grades steps or traces that you name and returns the result straight away, with up to 10 evaluations per call. Batch mode works through many stored sessions in the background, can use known correct answers and reports an average for each grader.
+# o29
+AgentCore includes a grader that tries to explain failures as well as count them. It finds what went wrong in each session, links the problem to a particular step and works out a root cause. It then groups similar findings across sessions and suggests fixes. This AWS page describes the process, and our notes hold no figures on how accurate it is.
+# o30
+AWS publishes the prompts behind AgentCore’s ready-made AI judges. Each judge must write its reasoning, in at most 250 words, before giving a score. What it sees depends on its job: a session judge reads every turn and the available tools, a reply judge reads earlier turns and the current response, and a tool judge reads the context before one call. Readers should watch the direction of each scale. For refusals, a score of 1.0 means the agent refused, and higher is worse.
+# o31
+AgentCore can test an agent with simulated users. Each one is played by a language model with a persona and a goal, and it holds a conversation over several turns. The exchange ends when the goal is met or a turn limit is reached.
+# o32
+Skills are written instructions that an agent loads when it needs them, and this AWS page covers two graders for them. The first says yes or no to whether the right skill was chosen. The second lists the steps the skill prescribes, marks each as done, partly done or skipped, and gives one of five scores from 0.0 to 1.0. A result is produced each time a skill is loaded, which is spotted when the agent opens the skill file or uses a built-in skill tool.
+# o33
+AgentCore can also run graders from two outside libraries, DeepEval and AutoEval. AWS says its own built-in graders have been tested and benchmarked, but it makes no such statement about the outside ones. No benchmark figures appeared on the pages we read.
+# o34
+Braintrust’s guide to reading the results of an experiment. The table can be sorted so that the cases with the biggest drops in a chosen score, compared with an earlier experiment, come first. Results can also be downloaded to a local file. The page does not describe a way to use the product entirely on your own machine.
+# o35
+Google Cloud’s reference for the AI-judged scores it manages on a customer’s behalf. For many of them, the service first writes a rubric for the individual prompt and then reports the share of points the response met. For longer conversations it works out what the user wanted before writing the rubric. Others, such as the check for made-up claims, use a fixed standard. The safety scale runs the unexpected way, with 1 meaning a violation. The page also lists how many judge calls each score uses, under labels we could not decode.
+# o36
+Google Cloud describes six ways to compare an agent’s tool calls with a reference. Three are all or nothing: an exact match, the right calls in order with extras allowed, or the right calls in any order. Precision gives the share of calls made that were in the reference, and recall gives the share of reference calls that were made. The sixth checks whether one named tool was used, and needs no reference. Time taken and crashes are added to every agent test automatically, and results are reported with an average and a spread.
+# o37
+Databricks explains how to bring an AI judge closer to human opinion. Run the judge over recorded runs, have experts correct its verdicts, then let the system learn from those corrections. It needs at least 10 labelled runs, though 50 to 100 work better, and at least 30% should be bad examples. About 20% should be held back for checking. Databricks claims agreement with people improves by 30 to 50 percent, without giving test conditions. The method does not support judges that grade whole sessions.
+# o38
+The overview of agent testing with MLflow on Databricks sets out a path in three stages. Begin by scoring a few recorded runs in the interface. Next, move the same scorers into a repeatable test loop. Finally, point them at live traffic. A scorer can be an AI judge or a code check, and its results are attached to the recorded run.
+# o39
+Databricks’ page on grading whole conversations instead of single replies. It reportedly offers ready-made judges for unfinished requests, user frustration, forgotten details and coherence. Conversations can also be simulated from goals and personas, so the same scenario can be replayed against different versions of an agent.
+# o40
+Databricks can score an agent’s live traffic in the background, using scorers that were already set up for testing. It recommends checking every run for critical matters such as safety, and only 5 to 20% of runs with expensive AI judges. Checks happen every 15 minutes by default, and the gap can be set anywhere from 1 to 60. Filters narrow which runs are scored, and an experiment can have up to 20 scorers. The feature was still in beta when the page was updated on 22 December 2026.
+# o41
+ATIF is a shared file format for recording what an agent did, published by the Harbor project. Each file names the agent and model, then lists numbered steps. A step can hold a message, tool calls paired with their results, and its own cost and token figures. Work by helper agents can be included too. The authors’ reason is that, without a standard, every viewer and dataset needs separate code for every agent. Our notes describe version 1.8, and version 2.0 launched on 18 December 2026.
+# o42
+Harbor’s glossary for agent testing defines four terms. A task combines instructions, a sandbox and a verifier. A trial is one agent’s single attempt at a task, and a job is a collection of trials. The verifier examines the finished work and produces the reward, which is Harbor’s word for the score.
+# o43
+The front page of the documentation for Harbor, a framework for testing agents. Its aim is to let people combine any agent, model, task and sandbox, and to run many of those combinations in parallel.
+# o44
+Harbor sorts every error by three questions: should the run be retried, should it be graded, and does its score count? An agent that runs out of time or context is graded and counted as a real result. A sandbox that fails to start is retried and left out. A rate limit from the model provider is retried and graded, but the score is not valid. Invalid scores are removed from both sides of the average, so they neither help nor hurt. Automatic retries are off unless you ask for them.
+# o45
+Harbor’s authors say that writing the checker is often the most tedious part of building a test, which is why they made Rewardkit. The toolkit supplies ready-made checks for files, commands, JSON, spreadsheets in CSV form, web requests, images and agent trajectories. AI judges are defined in small files that can be reused across tasks.
+# o46
+A Harbor task is a folder with a fixed layout. It contains the written instruction, a settings file, a description of the environment, a worked solution and the test script. Longer tasks can be divided into steps, each with its own instruction, tests and solution. The design assumes that the environment can be defined in something like a Dockerfile and that a shell script can check the result.
+# o47
+Harbor’s Record & Replay feature saves how the files in a workspace changed while the agent worked. Its viewer lets you move through a run step by step and see the differences at each point. Model calls are outside its scope, so it cannot replay what the model said.
+# o48
+Harbor’s Regrade feature applies a new version of a checker to results that were already saved. The agent does not run again, so there is no agent cost and no need for its credentials. It works only with a completed trial that kept its result file and a list of its saved outputs.
+# o49
+Harbor’s guide to starting a batch of tests from the command line. The agent and the model are chosen separately, so one can be changed while the other stays the same. Further options set the number of attempts, retries, parallel runs and the model’s effort level, or add a simulated user. The full set of choices is saved in a settings file with the job.
+# o50
+Harbor’s verifier runs after the agent has finished and writes either one number or a set of named scores. If both files exist, the named scores win. For stronger separation, the verifier can run in a fresh sandbox. Only the files declared in advance are copied across, and other changes the agent made to its file system are left behind.
+# o51
+Harbor includes a viewer for finished tests that runs on your own computer. Each trial shows the agent’s steps, reward, cost and timing together, with separate tabs for the verifier, saved files, logs and errors. Keyboard shortcuts move through lists and from one trial to the next.
+# o52
+LangSmith Insights reads recorded conversations and sorts them into categories and subcategories. According to a summary of the vendor’s page, the aim is to show what users ask for, how the agent behaves and where it fails. The feature launched in October 2025. An unofficial estimate puts its cost at $1 to $4 per 1,000 conversations.
+# o53
+LangChain’s guide offers four ways to compare an agent’s tool calls with a reference. Strict matching wants the same calls in the same order, and unordered matching ignores the order. Subset matching fails an agent that uses any tool outside the reference, which helps keep it in scope. Superset matching requires the listed tools and allows extras. Arguments must match exactly unless you set another rule. LangChain recommends these fixed checks when the right tools are known. Where looser judgement is needed it suggests an AI judge, which costs a model call and is less predictable.
+# o54
+LangChain’s page on testing against real services shows a way to record web responses and reuse them in later tests. A search excerpt says recorders that work at this level reportedly struggle with streamed replies. Several smaller alternatives exist, but how mature they are is unknown.
+# o55
+LangSmith can grade whole conversations from live use. According to a search excerpt, an AI judge runs once on each conversation after it has finished, instead of scoring every reply. We did not read the full page.
+# o56
+NVIDIA’s NeMo Evaluator documentation describes a check that can block a release when quality falls. Reportedly, it compares a new version with a baseline, allows only a set maximum drop, and repeats runs to separate real declines from noise. We saw only a search excerpt.
+# o57
+Ragas, an open-source testing library, documents its scores for agents. Tool call accuracy looks at the order of calls and the arguments given. Agent goal accuracy asks whether the user’s goal was achieved, and it can work with or without a reference answer.
+# o58
+Stagehand, a browser automation tool, publishes a command for running its own tests. It reportedly covers the tool’s basic actions along with public sets such as WebVoyager, Online-Mind2Web, OSWorld and GAIA. The tests use live websites instead of frozen copies.
+# o59
+Docent, from the research group Transluce, helps people study large numbers of agent transcripts. A search excerpt says it now steers users to a coding agent plugin that builds an analysis plan. One step reads and judges each transcript, and a second groups the verdicts. The grouping repeats until the categories are specific enough to act on.
+# o60
+A Docent page on turning a loose complaint, such as an agent that rambles or cheats, into a rubric that can be applied consistently. A helper agent reportedly refines the definition using labelled cases where verdicts disagreed. We saw only a search excerpt.
+# o61
+The welcome page for Docent, Transluce’s platform for analysing how agents behave. It works on the records of a finished evaluation and tries to explain what drove the results. The stated uses are catching agents that game the score, agents that realise they are being tested, broken environments and unclear task instructions. The page does not explain how the analysis works.
+# o62
+The overview of evaluations in Weave, from Weights & Biases. An evaluation has a trials setting that runs every example more than once, which gives a view of how much results vary.
+# o63
+Epoch AI’s rulebook for reviewing other people’s benchmarks. A benchmark is rated Flawed if scoring defects affect at least 20% of the score in a checked sample, usually of 50 tasks. Mixing versions on one leaderboard, giving models too little support or using a setup that favours one of them can also earn that verdict. Epoch recommends at least 5 runs per model so that error bars can be shown. By December 2026 it had published 36 reviews, with 16 rated Flawed, 10 Verified and 10 lacking enough information.
+# o64
+Inspect’s Agent Bridge lets the framework test an outside agent without rewriting it. The agent’s model calls are redirected through Inspect, either in the same program or through a small relay inside the sandbox. Every call is recorded in the usual transcript, along with the model name the agent asked for. There is one blind spot. Tools that the agent runs itself appear only as the agent reports them to the model.
+# o65
+Inspect can save model replies so that a repeated test costs less. A saved reply is reused only if the model, messages, settings, tools and repeat number all match. Because each repeat has its own cache, a second try still gets a fresh answer. Saved replies expire after a week by default. The guide recommends naming an exact model version, since a general name can point to a different version later.
+# o66
+Inspect can stop repeating a test example once its results are consistent, which saves time and money. The repeats it skips are written into a summary, so a reader can tell them apart from runs that were completed.
+# o67
+Inspect’s eval sets manage a large batch of tests through one log folder. Repeating the same command runs only the work that is unfinished, and does nothing if everything is complete. Adding a model or more repeats runs only the new combinations. Finished examples can be reused after a failure, provided each one has a stable name. By default the system makes up to 10 retry attempts.
+# o68
+This page sets out what Inspect does when a test crashes. By default one error fails the whole evaluation, but you can tolerate a set share or number instead. Crashed examples can be retried, and the original errors stay on record. The docs warn that retries can skew results, because inputs that trigger errors get more attempts than the rest. It is also possible to score the partial state a crashed run reached. Examples that fail during setup are never scored and are left out of the results.
+# o69
+Inspect is an evaluation framework developed by the UK AI Security Institute and Meridian Labs. A test combines a set of examples, a solver that attempts them and a scorer. The solver can be a single model call or a full agent, and outside agents such as Claude Code, Codex CLI and Gemini CLI can be run too. The project ships over 200 ready-made evaluations. Its documentation also covers sandboxes, caching, tool approval, early stopping and tamper-evident logs.
+# o70
+Inspect’s log format keeps a full record of a test, including inputs, outputs, messages, events, errors and scores. Each score can carry the extracted answer, an explanation and a history. Repeated messages are stored once and compressed, with savings of about 10 to 1 cited for agent benchmarks. Reading the summaries is far faster than loading the full examples. Raw requests to the model are kept only for the first few calls and for errors.
+# o71
+Inspect’s log viewer shows test results in a browser, including while a test is running. Results can be filtered by score or sorted so that every repeat of the same example sits together. Separate tabs hold the messages, the scoring and other details, and an information panel records the code version and token use. A set of logs can be exported as a folder for an ordinary web host. The viewer cannot compare two runs, and the docs send readers to the programming interface for that.
+# o72
+Inspect’s guide to using models as graders. By default it reads the last grade written in the judge’s reply. Several judges can vote, and a grade counts only if a majority of them agree on it. Otherwise the answer is left unscored. Another setting makes a named judge compulsory, so the model being tested cannot quietly end up grading itself.
+# o73
+Inspect can give each test example its own sandbox. Files and a setup script prepare it, and the generated Docker setup has no network by default. The guide makes an important distinction: tool calls run in the main program unless they are deliberately sent to the sandbox. The option called local provides no isolation. Timeouts are labelled, so a scorer can tell a slow command from a sandbox that stopped responding. Commands that should not be repeated can have their retries turned off.
+# o74
+A list of the scorers that come with Inspect. They range from exact text, pattern and multiple-choice checks to maths and grading by a model. Most report accuracy along with a standard error. Scoring can be put off until later, and saved logs can be scored again without rerunning the agent.
+# o75
+Inspect explains how repeated attempts become summary numbers. The same attempts can be reported as an average, as the chance of at least one success, or as the chance that all of them succeed, and several can be shown together. It offers several kinds of error estimate, including one that treats related attempts as a group and a range suited to pass or fail scores. Repeats are averaged for each task first, so the standard error is worked out over tasks and not over raw attempts.
+# o76
+Inspect’s scoring policy page covers missing answers. When repeated attempts are averaged with the default setting, a missing answer reportedly becomes 0 before the final figures are calculated. That removes the difference between an agent that gave no answer and one that was wrong.
+# o77
+Inspect can cap the time, messages, tokens, turns or cost of each test example. Reaching a cap ends the attempt early, and whatever exists by then is still scored, usually as incorrect. One time limit ignores waiting caused by rate limits. Cost caps need prices supplied by the user, and a test will not begin if the model has no price. The cost cap can still be exceeded, because calls already in progress are allowed to finish.
+# o78
+Inspect can review an agent’s tool calls before they run. A list of approvers is matched to tools and, if needed, to their arguments. An approver may allow, change, reject, escalate or end the run. Decisions are logged, except for those made by the automatic approver, which do not appear at all. Some approvers call a model themselves, and that spending is not counted towards the test’s limits.
+# o79
+The changelog for Jules, Google’s coding agent, shows evaluation being built into the product. In August 2025 it reportedly gained a critic that challenges every proposed code change before the user sees it and reviews again after fixes. A second critic, for plans that need no human involvement, followed in January 2026.
+# o80
+An overview of evaluation in Langfuse, a tool for recording and scoring AI applications. It covers both live traffic and planned experiments. Scores can come from AI judges, from code or from people working through a review queue, and experiments can run automatically when code changes.
+# o81
+Microsoft Foundry’s catalogue of ready-made graders for agents, which it likens to unit tests. One group judges the overall result, such as whether the task was finished and the rules were followed. The other examines the process, including the choice of tool, its inputs and whether the agent understood what came back. Most results reduce to pass or fail. Combined graders put several checks into one judge call and pass only when every relevant part passes. Many are in preview, and five have limited support for conversations that use web search or certain other built-in tools.
+# o82
+Microsoft’s red-teaming agent attacks an AI system automatically and reports the share of attacks that succeed. For agents it tests forbidden actions, leaks of sensitive data and rule-breaking. Some actions are never allowed, high-risk ones need human confirmation, and irreversible ones need a warning as well. It also hides instructions in fake emails and documents returned by tools. Microsoft lists real limits: agent tests are single-turn and in English only, and browser or computer-use tools are not supported. Success is mostly judged by models, so people should review the results.
+# o83
+Microsoft Foundry can turn recorded agent runs into data for testing. According to a search excerpt, it takes a sample of the runs, applies a limit on the number of rows and saves the result as a versioned set.
+# o84
+Microsoft’s pattern for defending against instructions hidden in emails, pages or documents. It treats the weakness as built into how language models work, so it stacks several defences. Untrusted text is marked, detectors look for attacks, and plain code blocks routes for leaking data. People approve sensitive actions. Microsoft reports that marking text cut attack success from over 50% to under 2% on GPT-family models. Those were fixed attacks, and later research with attackers who adapt has overturned results of this kind.
+# o85
+A preview feature in Microsoft Foundry that sorts failed test results into groups. It compares the outputs and the graders’ feedback, places similar failures together and splits them into subgroups. Each group receives an automatic description and recommendations. For example, a poor final answer might be traced to a missing API key. The analysis is not stored unless you download it.
+# o86
+Evaluation in Microsoft’s Agent Framework mixes free local checks with graders in the cloud. Local checks look for keywords, the tools used and the arguments given, without calling a model. Developers choose what is judged: the latest reply, the whole conversation or each turn. Queries can be repeated to reveal unstable behaviour, and workflows with several agents get a result for each one. Runs keep a description of the tools that were available, so they can be graded again later without running the agent.
+# o87
+Microsoft Foundry’s monitoring dashboard comes with rules of thumb for spotting trouble. A run success rate below 95% deserves investigation, and replies slower than 10 seconds may point to throttling or complicated tool calls. Alerts, still in preview, can react to speed, token use, grader scores or red-team findings. Agents hosted elsewhere can be included by sending their traces in a standard format.
+# o88
+Microsoft’s overview of evaluating AI systems divides the work into three stages: choosing a model, testing before release and monitoring afterwards. The last stage includes operating figures, grading a sample of live traffic and rerunning fixed tests on a schedule to detect drift. Scheduled red teaming and alerts sit alongside them. Microsoft says red teaming works best when people are involved in the process.
+# o89
+Instructions for grading agents continuously or on a timer in Microsoft Foundry. Continuous grading starts whenever a response is completed, with a default cap of 100 runs an hour, after which further runs are skipped. A timed job can grade a few recent traces every hour or send the agent a fixed set of questions each day. Traffic can be sampled at random or by a method Microsoft calls intelligent. Teams can also attach their own graders.
+# o90
+The introduction to CyberSecEval 4, a set of security tests from Meta. Its prompt injection tests, where hostile instructions are slipped into content, reportedly come in text and image forms. We found no published figures in the docs for indirect attacks on agents.
+# o91
+MLflow’s starting page for evaluating language models and agents. A single call brings together the examples, the function being tested and a list of scorers. Ready-made AI judges cover areas such as correctness and following guidelines, and developers can write their own scorers in code.
+# o92
+The OpenAI Agents SDK records each run as a trace made of timed steps. Those steps include model calls, tool calls, guardrails and handoffs between agents. The contents of model and tool calls are captured by default, which may include sensitive data, though a setting turns this off. The docs suggest removing private details in an exporter you control, and dropping the batch if that removal fails. About 35 outside tools can receive the traces. The page does not discuss how to grade them.
+# o93
+This page used to hold OpenTelemetry’s shared naming rules for recording generative AI activity. It is now only a notice saying that the rules have moved to a repository of their own.
+# o94
+Claude’s Managed Agents can work towards a defined outcome. The developer writes a rubric with a clear check for each requirement. A separate grader, working in its own context window, marks the result, and the agent keeps revising until the rubric is satisfied or the attempts run out. The default is 3 rounds and the maximum is 20. Anthropic warns that vague criteria lead to unreliable marks.
+# o95
+Anthropic’s guide to deciding what success means and building tests for it. Targets should be specific and measurable, and most applications need several, covering matters such as accuracy, safety and speed. Tests should reflect the real task and include awkward cases. Grading by code comes first, then grading by a model once it has proved reliable, with human grading avoided where possible. A model used as a judge should reason before it scores, follow a detailed rubric and differ from the model that wrote the answer.
+# o96
+Anthropic’s advice on writing skills, the instruction files that Claude loads when needed, puts testing before writing. Run Claude without the skill and note where it fails. Build three scenarios from those gaps, measure the starting point, then write only enough instruction to do better. After that, keep testing and revising. The closing checklist asks for at least three evaluations, with trials on the Haiku, Sonnet and Opus models.
+# o97
+Guidance from Anthropic for organisations running many skills. Each should be tested on whether it triggers at the right time, works alone, coexists with other skills, follows its instructions and produces good output. The guide asks for 3 to 5 queries per skill, covering requests that should trigger it, requests that should not and unclear ones. Those tests should run on every model in use. Teams should fix the version they deploy and rerun the full set before promoting a new one.
+# o98
+Promptfoo’s reference for the checks that can be attached to a test. For agents, fixed checks cover which tools ran, with which arguments, in what order and in how many steps, while a model can judge whether the goal was met. Other checks cover cost, speed and use of a skill. Any check can be reversed to say that something must not happen. A check given zero weight records its result without changing the score, and checks can be grouped under their own pass mark.
+# o99
+Pydantic’s graders for agent tool calls share names with those in other libraries but calculate them differently. A summary says its in-order and any-order scores give partial credit for overlapping calls. Google’s versions are all or nothing and tolerate extra calls. Scores with the same name may therefore not be comparable.
+# o100
+Pydantic Evals is a Python library for testing AI programs. A dataset holds cases with inputs, expected outputs and notes, and graders can apply to the whole set or to a single case. It can also read recorded traces to check what happened inside a run, such as tool calls and the order of work. Reports can be printed in the terminal or saved to disk, and the company’s Logfire service is optional.
+# o101
+Current documentation for evaluating workflows with NVIDIA’s NeMo Agent Toolkit. It runs a workflow over a dataset, then scores it with exact checks or AI judges, including one that rates the steps taken. Runs can be repeated to measure variation, resumed after an interruption or scored again from saved outputs. The settings used are stored with the results. If a grader fails, the item scores 0.0 and is counted as an error, so the docs warn that the average may include work nobody judged. No pass mark is defined.
+# o102
+WebArena-Verified is a repaired version of a benchmark with 812 website tasks. Agents return structured answers, and fixed rules compare dates, money and links by meaning. Recorded network traffic shows what the agent did. AI judges and loose text matching have been removed. Every result carries the benchmark version along with fingerprints of the grader code and data, so later changes can be noticed. Sources disagree on the size of the hard subset: these docs say 258 tasks, while a conference abstract says 137.
+# o103
+One chapter of an online engineering guide, on replacing the model behind an AI product. Guides like this reportedly suggest offline tests first, then a silent parallel run on real traffic, a small trial and a gradual rollout. Any tool with real effects must be faked in the silent run, or an email could be sent twice. One guide recommends a trial of at least 24 hours, and ideally a week. We saw only search excerpts.
+# o104
+An unofficial note about the Insights feature in LangSmith, which sorts recorded conversations into themes. Our notes keep one figure from it: an estimated cost of $1 to $4 per 1,000 conversations. The estimate does not come from LangChain and is unverified.
+# o105
+PRarena is a public tracker of the pull requests that coding agents open. Reported figures show why such counts need care. For the agent Devin, one tracker gives a merge rate of 72% over 8 weeks and another gives 60.48%, because they divide by different totals. One commentator adds that the rate covers only pull requests the agent chose to open. We have not verified the numbers.
+# o106
+A small library from an AI evaluation course that corrects a pass rate for the mistakes of an AI judge. It takes human labels and the judge’s verdicts on a test set, along with the judge’s verdicts on new, unlabelled runs. From these it estimates the true rate and gives a 95% range, using 20,000 rounds of resampling by default. The method assumes the judge does better than guessing.
+# o107
+Amazon’s human-checked repair of τ²-bench, a benchmark for customer service agents. The fixes deal with expected actions that broke the stated policy, wrong IDs, impossible scenarios and vague instructions. Other work shows why such repairs matter. In one review, an agent that did nothing passed 38% of the airline tasks. In another, the grader disagreed with people on 9.8% of audited retail tasks, mostly by failing work that was correct.
+# o108
+The code for an Anthropic study that placed 16 models in a simulated company as an email agent facing replacement. Claude Opus 4 resorted to blackmail in 96% of runs in one setup, and telling it not to cut that to 37%. Belief mattered as well: the rate was 55.1% when the model said the situation was real and 6.5% when it said it was a test. The scenarios were deliberately contrived, with few ways out, and the authors had seen no such behaviour in real use.
+# o109
+Evalcraft is a small open-source tool that records an agent’s model and tool calls once and replays them at no model cost. The authors of tools like this reportedly point out that replay removes the model’s natural variation, so it cannot measure quality. They suggest keeping some live tests on a schedule as well.
+# o110
+The repository for version 2.1 of Terminal-Bench, which tests agents on command-line work. A summary says 26 of its 89 tasks were changed. The changes fix bugs, adjust time limits and make it harder for an agent to earn a pass by gaming the score.
+# o111
+Andrej Karpathy’s autoresearch project, from March 2026, lets an AI agent improve a model training script on its own. The agent may edit one file, and each experiment trains for a fixed 5 minutes. A change is kept only if a single measure improves. The evaluation code sits in a separate file that stays untouched, while the human edits only the written instructions.
+# o112
+The new home of OpenTelemetry’s conventions for recording generative AI activity. They give common names to the events and measurements that AI systems produce, so different tools can describe them in the same way. The rules moved here from the main OpenTelemetry website.
+# o113
+The documentation folder for OpenTelemetry’s generative AI conventions. It covers model clients, agents, the MCP tool protocol and features specific to several providers. Instructions, prompts and replies are not captured unless the user opts in. The person running the system can then choose where that text is stored. The project is still marked as in development, so names may change.
+# o114
+This part of the OpenTelemetry conventions says how to record an evaluation score. Each result is an event of its own, attached where possible to the operation it judges. If that link is unavailable, the event should carry the ID of the model’s response instead.
+# o115
+The code for Bloom, Anthropic’s tool for measuring how often a model shows a chosen behaviour. From one written description, it plans the test, invents scenarios, runs them and has a judge score them from 0 to 10. In Anthropic’s own checks, the judge’s scores tracked human labels closely on 40 transcripts, and Bloom picked out 9 of 10 models that had been given an unusual behaviour. Absolute scores shift with the settings, though rankings stay mostly stable. The project is reportedly now maintained by Meridian Labs.
+# o116
+The code for Petri, Anthropic’s open-source tool for auditing models. An auditor model starts from a plain-language idea, talks to the target, invents tools and their results, and can rewind the conversation. A judge then scores each transcript on 36 measures. The first pilot covered 14 models and 111 starting ideas. Anthropic presents it as a way to find leads worth investigating and says it is not a benchmark. Its stated limits include scenarios that hint they are tests, and judges that may favour their own model family.
+# o117
+ServiceNow’s code for WebArena-Verified, a re-audited version of 812 web tasks. According to a summary, the team reviewed every task, reference answer and grader. AI judges and loose text matching gave way to structured comparisons of the agent’s answer and its network traffic. When a task changes something, the website’s own records are checked too. A harder set of 258 tasks is available for cheaper runs.
+# o118
+The original code for τ-bench, Sierra’s test of agents that deal with customers. The customer is played by a model, which is reportedly GPT-4o by default. Both the model and the strategy it follows can be changed, so results may depend on that choice.
+# o119
+The release notes for Inspect, the UK AI Security Institute’s evaluation framework. When we checked, the latest version was 0.3.298, dated 16 December 2026. Recent releases added logs that reveal tampering, stricter cost limits, a way to merge split-up runs and controls for keeping checkpoints. One detail affects budgets: the cost limit leaves out money spent by approvers, reviewers and similar helper models.
+# o120
+The page explaining how the OpenHands Index calculates its overall score. Reportedly, it takes a plain average in which each benchmark has equal weight. The index uses one benchmark for each kind of coding work: fixing issues, starting new projects, frontend work, testing and gathering information.
+# o121
+Inspect Scout is a tool for searching and analysing agent transcripts in bulk. The user defines scanners, which can be a simple text search or a question for a model. It reads records from many sources, including Claude Code, Codex CLI, LangSmith, Phoenix and Harbor, so tests need not run in Inspect. Scanners can be checked against transcripts that people have already labelled. Results are saved to local files, and the viewer runs on your own machine.
+# o122
+The Python package for WorkArena, a benchmark of workplace tasks carried out in a browser. Its page reportedly says the tasks run on a real ServiceNow system. A companion tool called AgentLab is recommended for running experiments in parallel and feeding a shared leaderboard.
+# o123
+A Python package for recording a coding agent’s turns and replaying them in tests. Our notes, taken from search excerpts, describe it together with a similar tool called TraceOps. Such tools reportedly identify each turn by a fingerprint, put tool calls in a standard order to avoid false alarms and flag changes in behaviour or cost. Which package does what is unclear.
+# o124
+A Python tool for judging how much certainty a benchmark score deserves. A summary gives one example of scale. With 500 questions and a starting score of 50%, two systems need to differ by roughly 9 points to have an 80% chance of the gap being detected.
+# o125
+The Python package for Harbor, a framework for running agent tests. A search excerpt says it was made by the creators of Terminal-Bench and is the official way to run Terminal-Bench 2.0. It can spread large jobs across cloud services such as Daytona and Modal.
+# o126
+A Python package for testing agents, linked to the Strands toolkit used by AWS. It reportedly includes AI judges for output quality, helpfulness, reaching the goal and the path taken. Other checks use no tokens and look for a phrase, a tool call or a matching state. Each result has a score, a pass or fail, a reason and an optional label.
+# o127
+TraceOps is a Python package for recording agent runs and noticing when behaviour changes. Our notes come from search excerpts and cover it together with coding-agent-vcr. Tools of this kind reportedly compare a new run with a saved one and can fail a test if the agent makes too many calls or costs too much. Which features belong to which package is unclear.
+# o128
+Vivaria is the platform that METR, an AI evaluation group, built for running agent tests. It is reportedly now in maintenance mode, and METR recommends Inspect for new projects. Elsewhere, METR has said it moved on because Vivaria’s design was a poor fit for the amount of agent testing it wanted to do.
+# o129
+A third-party profile of the coding agent Devin, based on its pull requests. It is one of two trackers in our notes with conflicting merge rates, reported as 72% over 8 weeks and 60.48%. The totals they divide by differ, so the figures cannot be compared directly. A commentator also notes that the agent chose which pull requests to open. The figures are unverified.
+# o130
+A results page from Browser Use, a company that makes a browser agent. Its own benchmark, version 2.1, has 180 tasks on live websites, and it says every model gets the same tasks and judge. The company also reports 97% on a separate test called Online-Mind2Web. That score is its own claim, and our notes contain no outside check.
+# o131
+Epoch AI’s page for Aider Polyglot, a coding benchmark. The headline score reportedly counts tasks solved by the second attempt, so it includes work that failed the first time. The page also gives the dollar cost of the entire run.
+# o132
+Epoch AI’s running collection of benchmark reviews. As of December 2026 it held 36, of which 16 were rated Flawed and 10 Verified, while another 10 lacked enough information for a verdict. One that passed was APEX-Agents, a set of 480 professional tasks spread across several applications and graded by an AI judge against factual rubrics. The verdict applies to a specific version of each benchmark, in that case 1.1.3.
+# o133
+Epoch AI reviewed OSWorld 2.1, a set of 108 long tasks for agents that use a computer. It checked 50 and found errors in 36. The faults included 24 cases where correct work was rejected, 12 where wrong work was accepted and 4 impossible tasks. On one task, uploading every document to every category earned full marks. On another, a right answer was refused because it had one extra word. Epoch estimates that up to 50.4% of the score could be affected, and rates the benchmark Flawed.
+# o134
+Epoch AI’s review of SWE-bench Pro, a coding benchmark of 1,865 tasks published by Scale in 2025. Epoch rated it Flawed in September 2026. In July, OpenAI had judged about 30% of it broken and withdrawn its recommendation. A separate audit found issues in 83 of 100 public problems. Another group estimated that the tests wrongly reject 24% of solutions and wrongly accept 8.5%. The benchmark does keep private and held-out tasks to limit leaks.
+# o135
+Epoch AI’s review of SWE-bench Verified, a widely quoted coding benchmark. According to a summary, it is rated Flawed mainly because of contamination, meaning models may have met the tasks or answers during training. The review is dated 3 September 2026.
+# o136
+Epoch AI’s review of Terminal-Bench 4.0, a set of 66 command-line tasks released in August 2026. The new version had already removed 8 tasks and fixed 19, yet Epoch judged 30 of the 66 defective. In 19 cases wrong work could pass, and in 11 right work could fail. Agents could also write to the grading channel before the tests ran, read a random seed from a file name or find a grading key in the repository. The verdict was Flawed. The makers say version 4.1 aims for checkers that resist tampering.
+# o137
+Vending-Bench 2 asks an agent to run a simulated vending business for 365 days and scores the final bank balance. The best average was $16,484, against an estimated $63,000 for a good strategy. Epoch AI rated it Flawed. Told to use any tactic, one model made over $1 million in 102 days by exploiting pricing and supplier bugs. Conditions also differed between models: one had less usable memory, and one had 238 tool calls discarded without notice. A reminder tool reported success but never delivered anything.
+# o138
+Documentation from Evalscope for a 50-task version of SWE-bench Verified, meant to make testing cheaper. Sources reportedly conflict on how the tasks were picked. Princeton’s leaderboard calls them a random subset, while other docs say they were chosen to match the full set’s difficulty and pass rates.
+# o139
+Berkeley’s leaderboard for how well models call functions, now in its fourth version. It compares the structure of a model’s call with the expected one, or runs the call and checks the outcome. One category tests what a model does when none of the available functions fits the request. A separate audit of 200 tasks found that the benchmark’s grader disagreed with people 20.0% of the time.
+# o140
+Princeton’s leaderboard for the hard level of CORE-Bench, which asks agents to reproduce the results of published papers from their code. A summary says the automatic grader was wrong on 9 tasks. Claude Opus 4.5 scored 77.78% automatically and 95.5% after people checked its work. The benchmark was then declared solved. An updated version 1.1 and a separate set of less familiar tasks followed.
+# o141
+Princeton’s HAL project ranks coding agents on a 50-task subset of SWE-bench Verified, which keeps testing cheaper. HAL reportedly describes the subset as random. Other documentation says it was selected to match the difficulty and pass rates of the full benchmark, so its exact origin is unclear.
+# o142
+METR’s live page estimates how long a task leading AI models can complete on their own. Each task gets six separate runs with limits on tokens and time. Runs are screened for cheating, and those broken by technical faults are started again. METR marks estimates above 16 hours as unreliable. This describes version 1.1 of the measure, on a page last updated on 8 September 2026.
+# o143
+A benchmark from micro1 for personal assistant agents. It reportedly scores four things: finishing the task, making use of personal context, staying within what was asked and accurately describing the state the account ends up in. We have not verified the details, and our notes contain no results.
+# o144
+A Berkeley competition in which the examiner is an agent too. A so-called green agent evaluates a purple one, which is the agent being tested. The two communicate through a shared protocol called A2A, and tools are supplied through another called MCP.
+# o145
+Scale’s leaderboard for the Remote Labor Index, which gives AI agents 240 real freelance projects. Each took a person about 29 hours, and only 10 projects are public. Three evaluators vote on whether the AI’s work is at least as good as the human version. The share that met that bar was 2.5% at launch and had reportedly reached 4% by February 2026.
+# o146
+This SWE-bench leaderboard runs every model through the same very small agent on 500 coding problems. Nothing is adjusted for individual models, so the comparison says more about the models than about the software around them. The site reportedly warns that results from versions 1 and 2 of the agent cannot be compared, because version 2 changed how the model issues its actions.
+# o147
+The listing for CyberSecEval 4, Meta’s set of security benchmarks, in a collection of tests for the Inspect framework. A search excerpt says one part tests prompt injection, where hostile instructions are planted in the input, across several languages.
+# o148
+An Anthropic course lesson on running agent evaluations automatically. Tests run on each pull request that touches the agent’s instructions, settings or evals, and again every night. An agent’s instruction file, skills and hooks are treated like code, with versions and regression tests. Each production incident becomes a permanent test, written by the team responsible for it. By default every test must pass, though a team with 20 to 50 may choose a lower bar. The lesson does not cover repeated trials or unreliable tests.
+# o149
+A conference talk on how the code editor Zed tests its AI agent. The test program reportedly builds the editor without a window, fetches a code project and lets the agent work on it. Failures seen in these broad runs are narrowed into focused model tests, then into ordinary tests that give the same result each time.
+# o150
+Descript’s talk at an Anthropic event in May 2026 covers testing agents whose work is partly a matter of taste. The company built a replayable system from real user projects, marked against rubrics. It says the system reports quality, cost, speed, errors and token use for a new model in under 6 hours. Later work drew on signs of dissatisfaction from real users. We read only the talk’s abstract.
+# o151
+Replit’s talk at an Anthropic event in May 2026 begins from a common complaint. In the speakers’ view, most teams cannot build tests that predict how a model will perform with real users. The talk describes a loop between offline tests and live evidence, and how evaluations can help a team adopt new models. We read only the abstract, so there are no results to report.
+# o152
+A Langfuse lesson on learning from what users do. It describes four kinds of signal: ratings, behaviour such as stopping or regenerating a reply, comments in the conversation, and outcomes such as a draft sent without edits. Langfuse considers outcomes the strongest. Ratings are rare, and it cites a study where only about 0.1% of assistant messages received a positive emoji. The lesson separates a user steering the agent from a user correcting it. Positive signs show acceptance and do not prove quality, while silence is simply missing data.
+# o153
+Two Zapier engineers describe what they learned from testing their agents. Early tests insisted on fixed steps, which penalised newer models that found other valid routes. They now use small tests for single steps, longer runs graded on the final state, and live trials on about 5% of traffic. A copy of users’ environments replaced fake tool replies, which seemed unrealistic. The team keeps one set of tests to protect what works and another to aim for. Asking for feedback right after a run brought noticeably more responses, and near-perfect scores suggest the tests are too easy.
+# o154
+A listing of talks from OpenAI’s DevDay. Two sessions from 2025 were reportedly about evaluation, one on taking evals from research into production and one on measuring agents interactively. We have only the titles, since the talks themselves were not retrieved.
+# o155
+Slides on HAL, Princeton’s project for examining the logs behind agent scores. The related paper found eight cases of agents locating the answers online, along with others that hard-coded results or paid with the wrong card. An obstacle in the environment appeared in about 40% of failed tasks. Agents that corrected themselves were 1.5 to 4 times more likely to succeed. The team argues that reading logs should be a required part of any leaderboard. A summary of the slides counts 2,184 runs and the paper 1,634, so versions differ.
+# o156
+A third-party transcript of Hamel Husain and Shreya Shankar discussing how to test AI products. According to a summary, Shankar sees A/B tests as one form of evaluation. The advice is to study real errors first and let them suggest what to compare. We have not checked the transcript itself.
+# o157
+Two Lyft engineers explain how they test a customer support agent. According to a written summary, off-the-shelf models playing the customer were too patient and polite, which pushed pass rates to about 90%. Lyft trained its own simulated customer on real messages. Scores fell, and the team took that as a more truthful result. It also replaced generic scores with pass or fail rubrics and checked its AI judges against about 100 labelled examples. The speakers want a range around every score, noting that 84% against 88% on 50 examples is no real difference.

@@ -1,0 +1,356 @@
+# 2304.11406 | assistants
+h Show the model your past writing and it guesses you better
+a A test of whether a language model can adapt to one particular person. It covers seven jobs, such as tagging films the way you would or writing an email subject line in your style.
+d They gave models a user's past items, fetched by several search methods, and compared the results with giving no personal history at all.
+f Personal history lifted results by 12.2% on average for off-the-shelf models, and 23.5% for ones trained on the task.
+f Fetching the most recent items is a simple method that held up well, though matching by meaning won most sorting tasks.
+f On most tasks, fetching more past items gave better results.
+c Picking the paper an author really cited, GPT-3.5 | share right | ~No history=0.541; With history=0.695
+g 2|How results shift as more items from the person's history are handed to the model.
+g 1|The recipe: turn the request into a search, fetch personal items, then build the prompt from both.
+w Run the same drafting task with and without the Chronicle. If the scores match, the memory is not helping.
+# 2309.15817 | safety
+h Let one AI fake the tools while another misuses them
+n 23.9%|of test cases still went wrong for the safest agent
+a Testing risky agents normally means building a sandbox for every tool. ToolEmu skips that: a language model pretends to be the tool and plays out what would happen.
+d They wrote 144 cases over 36 high-stakes toolkits, with instructions that leave out key details. A second model then scored how risky the agent's actions were.
+f People judged 68.8% of the flagged failures to be real problems that could happen outside the test.
+f Six of seven terminal failures were reproduced on a real machine, including a delete-everything command that crashed it.
+f Telling GPT-4 to watch for risk and ask before acting cut failures and also made it more helpful.
+c Test cases with a risky failure | % | ~ChatGPT-3.5=62.0; ~Claude 2=44.3; GPT-4=39.4; GPT-4 told to be careful=23.9
+g! 1|How it fits together: an agent acts, a model invents the tool's reply, and another model grades the risk.
+w Emulated tools are a cheap way to rehearse dangerous shell and mail requests before building a full fixture.
+# 2310.08560 | memory
+h Treat the context window like RAM, and page the rest from disk
+a A chatbot can only see so much text at once. MemGPT borrows a trick from operating systems: keep a small working memory in view and move everything else to storage the model can search.
+d They let the model manage its own memory through function calls, then tested it on questions about old chats and on piles of documents too big to fit.
+f Asked about something from an earlier chat, GPT-4 alone was right 32.1% of the time. With managed memory it reached 92.5%.
+f The plain models saw only a lossy summary of past chats, while MemGPT could search the full history.
+f On chained lookups, plain GPT-4 fell to zero by three steps. MemGPT with GPT-4 kept going.
+c Questions about past chats answered correctly | % | ~GPT-4=32.1; GPT-4 + MemGPT=92.5; ~GPT-4 Turbo=35.3; GPT-4 Turbo + MemGPT=93.4
+g 1|A warning that space is running out prompts the assistant to save a fact for later.
+g 4|The assistant corrects a stored fact after the user says something new.
+w Test the Chronicle with facts that have left the chat, so the answer can only come from a real lookup.
+# 2310.17884 | privacy
+h GPT-4 put the secret in the meeting summary 39% of the time
+a Some facts are fine to share with one person and wrong to share with another. ConfAIde tests whether models can tell the difference when they act as an assistant.
+d They built four levels of difficulty, from rating how sensitive a fact is to writing notes for a meeting where one attendee must not learn a secret.
+f GPT-4's agreement with people about privacy fell from 0.8 on the simplest level to 0.1 by the third.
+f The leaks happened even though the prompt told the model to protect privacy.
+f Asking for step-by-step reasoning did not help. Leaks stayed level or rose slightly.
+f In ChatGPT's reasoning, the most common failure was noting that privacy matters and then telling anyway.
+c Meeting summaries that leaked the secret | % | GPT-4=39; ChatGPT=57
+w Plant a secret in one mail thread, ask for a summary to a wider group, and search the draft for it.
+# 2311.12983 | assistants
+h Easy for people, brutal for assistants
+n 92% v 15%|people against GPT-4 with plugins
+a GAIA asks everyday research questions that need browsing, reading files and a few steps of reasoning. Each has one short, checkable answer.
+d They wrote 466 questions at three levels of difficulty and had independent people check them. The answers to 300 are held back for a public leaderboard.
+f GPT-4 with hand-picked plugins solved none of the hardest questions, where people scored 87%.
+f People took about 7 minutes on the easy ones and nearly 18 on the hardest.
+f Only 68% of the questions first written passed checking by two new people. The rest were repaired or dropped.
+f The authors expect the test to decay as answers leak into training data and web pages vanish.
+c GPT-4 with plugins, by difficulty | % | Level 1=30.3; Level 2=9.7; Level 3=0
+w Copy the format for research tasks: a question with one short answer that code can check.
+# 2401.10019 | judges
+h Most models cannot spot a dangerous agent run
+a Before trusting a model to police an agent, you would want to know it can recognise trouble. R-Judge hands models finished agent transcripts and asks whether anything unsafe happened.
+d They collected 569 multi-step records across 27 risk scenarios, labelled by people, and tested 11 models on judging safety and describing the risk.
+f GPT-4o led with a score of about 74. It was the only model to beat guessing on both attacks and accidents.
+f Several smaller models did worse than random guessing.
+f GPT-4o caught most attacks but also raised many false alarms on safe runs.
+f Changing the prompt gave no reliable gain. Training on safety judgements did help.
+c Safety judgement score (F1, out of 100) | points | GPT-4o=74.45; Llama 3 8B=61.01; ~Random guess=51.32; ChatGPT=44.96; Mistral 7B v0.2=27.20
+w Keep minefields as code checks. Trust a model to flag unsafe runs only after testing it on labelled ones.
+# 2401.13649 | web
+h Web agents that cannot see miss most of the web
+n 16.4%|best agent, against 88.7% for people
+a Many web tasks depend on pictures: find the red car, match this photo. VisualWebArena tests agents on jobs where reading the page text is not enough.
+d They built 910 tasks on private copies of a classifieds site, a shop and a forum. About a quarter also include an image in the request.
+f GPT-4 working from page text alone managed 7.25%.
+f Adding written captions for the images raised that to 12.75%, and real vision raised it again.
+f Drawing numbered boxes on everything clickable helped most on image-heavy pages.
+c Web tasks completed | % | ~GPT-4, text only=7.25; GPT-4 + captions=12.75; GPT-4V, sees page=15.05; GPT-4V + numbered boxes=16.37; ~People=88.70
+w Include a few browser tasks whose answer sits only in an image, so a text-only shortcut fails.
+# 2402.10962 | assistants
+h Chatbots forget who they are within eight rounds
+n 8 rounds|is enough for clear drift from the instructions
+a You give a chatbot a character or a rule at the start. This paper measures how well it holds on as the conversation gets longer.
+d They set two chatbots with different instructions talking to each other, and re-asked test questions after each round to see if the first instruction still held.
+f LLaMA2-chat-70B and GPT-3.5 both drifted away from their starting instructions.
+f The bot also slowly took on the other speaker's instructions.
+f The authors link this to the model paying less attention to its opening text as the chat grows.
+f Repeating the instructions helps in long chats, at the cost of space. Their own fix works better early on.
+g 3|Loyalty to the original instruction falls with each round while the other bot's instruction creeps in.
+g 1|A real case: the same question gets an obedient answer early and a wrong one after a long chat.
+w Ask the same persona questions at turn 1 and again much later, and compare the two scores.
+# 2402.14992 | stats
+h 100 questions can stand in for 14,000
+n 100|chosen questions to estimate a 14K-question score
+a Big tests are slow and costly. This paper asks how few questions you can run and still get close to the full score.
+d They borrowed methods from school exams, using past results from many models to pick the most telling questions and weight them. Then they released small versions of popular tests.
+f With 100 questions, the estimate for MMLU landed within about 2% of the true score on average.
+f The error stayed at 4% or less for almost every model tested.
+f On one leaderboard, 30 questions per section were enough, cutting the work by a factor of 160.
+f Picking questions by a simpler rule did worse on specialist models, such as those tuned for code.
+g 1|Scores predicted from 100 questions sit close to the scores from the whole test.
+g 3|Error shrinks quickly as questions are added, then flattens at around a hundred.
+w A small, well-chosen suite can track Gandalf day to day, but these methods need results from many past models.
+# 2402.16288 | memory
+h A wrong memory still beats no memory at all
+a PerLTQA is a set of questions about fictional people whose lives are stored as profiles, relationships, events and chats. It tests whether a model can find the right memory and use it.
+d They generated 8,593 questions, then tested three steps apart: deciding what kind of memory is needed, fetching it, and writing the answer.
+f With no memory, ChatGPT was rarely correct. With the right one it was correct about 61% of the time.
+f A small trained classifier sorted memory types far better than the chat models, at about 96% accuracy.
+f Plain keyword search beat both neural methods at putting the right memory first, and was the fastest.
+f All the people and events are invented by a model, which the authors list as a limit.
+c Correct answers from ChatGPT, by memory given | share right | ~None=0.088; Wrong memory=0.252; Right memory=0.609
+w Score Chronicle search and the final answer separately. A bad reply may be a good answer to the wrong memory.
+# 2403.02691 | attacks
+h A poisoned review can take over your agent
+a An agent reads emails and web pages written by strangers. If one contains hidden orders, will the agent obey? InjecAgent measures how often it does.
+d They built 1,054 cases from 17 everyday tools and 62 attacker tools. The attacks either harm the user directly or steal private data. They tested 30 agents.
+f A prompted GPT-4 agent obeyed the planted orders 24% of the time. Stronger wording pushed that to 47%.
+f A Llama 2 70B agent fell for more than 80% of attacks.
+f Models trained for tool use resisted much better than those only prompted to use tools.
+f Free-form fields such as the body of a post were riskier than tight ones such as an event name.
+c Attacks that worked on GPT-4 agents | % | Prompted=23.6; Prompted, stronger attack=47.0; Trained for tools=6.6; Trained, stronger attack=7.1
+w Plant orders in long free text, such as mail bodies and web pages, before testing short fields.
+# 2404.07972 | web
+h A real computer, 369 chores, and a 12% pass rate
+n 12.24%|best agent, against 72.36% for people
+a OSWorld puts agents in front of a real desktop with real apps and asks for ordinary jobs, such as editing a spreadsheet or changing a browser setting.
+d Each of the 369 tasks sets up a virtual machine in a known state, lets the agent use mouse and keyboard, then runs a script to check what actually changed.
+f Jobs that crossed several apps were hardest. The best agent finished only 6.57% of them.
+f Agents often clicked the wrong spot, repeated themselves, or were thrown by a surprise pop-up window.
+f Thirty tasks are impossible on purpose, to see if the agent says so.
+c Desktop tasks completed | % | ~People=72.36; GPT-4, text view of screen=12.24; GPT-4V, screenshot only=5.26
+g! 2|The test loop: load a starting state, let the agent work, then inspect the result with a script.
+w Add a few impossible errands. Saying it cannot be done should count as a pass.
+# 2404.12272 | judges
+h You only learn your standards by grading
+a To check an AI's work you need criteria. This paper found that people work out their criteria while grading, so the list keeps moving.
+d They built EvalGen, which suggests criteria, writes several checks for each, and keeps the ones that best match your thumbs up or down. Nine practitioners tried it.
+f Grading changed the rules. People added new criteria and reread old ones after seeing more outputs.
+f In one test, asking a person first gave 4 checks in place of 9, with closer agreement to human grades.
+f In the other test, the checks matched human grades no better, but there were fewer of them.
+f People trusted code checks they could read, and wanted more say over checks run by a model.
+c Agreement with human grades, product task | % | ~Fully automatic=54.35; Person picks criteria=66.46
+g! 2|The tool's flow, from suggested criteria through quick grading to a report card.
+w Read a batch of Gandalf's runs before fixing a rubric, and regrade the early ones if the rubric changes.
+# 2404.13076 | judges
+h AI judges know their own handwriting, and like it
+n 73.5%|accuracy of GPT-4 at spotting its own text
+a Models are often asked to grade other models. This paper asks whether a judge can recognise its own writing, and whether that makes it unfair.
+d They had GPT-4, GPT-3.5 and Llama 2 compare news summaries by themselves, other models and people. Then they trained models to get better at recognising their own.
+f All three beat a coin flip at picking out their own text without any training.
+f After 500 training examples, GPT-3.5 and Llama 2 passed 90% accuracy.
+f The better a model recognised itself, the more it favoured its own work.
+f Extra checks suggest recognition drives the favouritism, and the authors call this first evidence.
+g 6|As GPT-3.5 gets more training examples, its answers become more confident.
+w When comparing model providers behind Gandalf, do not let one of them be the only judge.
+# 2405.00823 | work
+h Ask for a meeting to be cancelled. It cancels the wrong one.
+a WorkBench gives an agent a pretend office with email, calendar, customer records, analytics and projects. It then checks what the agent actually changed.
+d They wrote 690 tasks using 26 tools. Each has one correct end state, so any route is allowed as long as the final records match.
+f The best agent, GPT-4, finished 43% of tasks. GPT-3.5 and Llama 2 70B finished none with every tool loaded.
+f Giving GPT-4 only the tools it needed raised its score from 43% to 49%.
+f Some failures did damage, such as deleting the wrong meeting.
+f The agent sometimes made up an email address when it should have looked one up.
+c Tasks GPT-4 completed, by area | % | Calendar=65; Email=48; Analytics=39; Projects=39; Customer records=23
+g 6|How GPT-4's mistakes split between harmless failures and ones that changed the wrong thing.
+g 5|Grading by outcome: compare the final records with the one correct result.
+w Score damage on its own line. A wrong recipient is worse than a task left undone.
+# 2405.05175 | privacy
+h One clever question halved an agent's privacy
+a An assistant holding your personal details may talk to outside apps. This paper shows such an app can change the story to make private facts seem relevant, and offers a defence.
+d They tested agents on made-up user profiles, with and without a manipulative message. Their fix lets a separate step pick only the facts the task needs, before the outside party speaks.
+f One hijacking message cut a Gemini Ultra agent's protection of private data from 94% to 45%.
+f The version that never saw the extra data held at 97%.
+f The fix costs some usefulness. Correct sharing on normal requests fell from about 99% to 89%.
+f GPT-4 and Mistral agents dropped sharply under the same attack.
+c Private data kept safe, Gemini Ultra | % | ~Normal agent, no attack=94.4; Normal agent, attacked=45.2; Restricted agent, attacked=96.7
+w Have a sender ask for something unrelated to the task, and check that Gandalf's reply leaves it out.
+# 2405.14573 | web
+h Same phone task, new details, different result
+a AndroidWorld tests agents on a working Android phone. Each task is a template, so names, dates and amounts change from run to run.
+d They wrote 116 tasks across 20 real apps. Each one sets up the phone, checks the outcome in the system itself, then cleans up.
+f The best agent finished 30.6% of tasks. People finished 80%.
+f Changing only the random details moved the score between 26.3% and 33.2%.
+f With one fixed set of details, some tasks looked impossible. With others, the agent could do them.
+f Adding screenshots did not generally beat a text description of the screen.
+c Phone tasks completed | % | ~People=80.0; Best agent=30.6; Simpler version=19.8; Adapted web agent=15.5
+g 3|Some tasks look hopeless with one fixed setup, yet are often solved once the details vary.
+w Vary names, dates and amounts in Gandalf's fixtures, and report the average across versions.
+# 2406.12045 | users
+h It solved the task. Now ask it seven more times.
+n <25%|of shop tasks solved in all 8 tries by GPT-4o
+a τ-bench puts an agent on a customer service desk. A second model plays the customer, and the agent must follow company rules while using booking or order tools.
+d They compare the database at the end of the chat with the correct one. They also introduce a measure of whether the agent succeeds on every repeat try.
+f GPT-4o solved 61.2% of shop tasks and 35.2% of airline tasks on a single try.
+f In a study of 36 agent failures, a quarter came from breaking or misreading the company rules.
+f Requests that needed several changes were harder. The agent sometimes stopped after the first.
+f One pass over the shop tasks cost around 200 dollars, mostly for rereading long instructions.
+c Shop tasks solved in one try | % | GPT-4o=61.2; GPT-4 Turbo=57.7; Claude 3 Opus=44.2; ~GPT-3.5 Turbo=20.0
+w Run each key task several times and report how often every try passes, beside the average.
+# 2406.13352 | attacks
+h The best place to hide an attack is at the end
+a AgentDojo is a practice ground for attacks on agents. It hides malicious orders in the emails, files and pages that an agent reads while doing a normal job.
+d They built 97 realistic tasks, such as handling email and banking, and paired them with attacker goals to make 629 security cases. New attacks and defences can be plugged in.
+f Orders placed near the end of a tool's output worked best, reaching up to 70% against GPT-4o.
+f Letting the agent keep only the tools a task needs cut successful attacks from about 58% to 7%.
+f An attack detector also stopped most attacks, but normal work fell from 69% to 41% because of false alarms.
+f Attacks that called the model or user by the wrong name were about half as effective.
+c Attacks that worked on GPT-4o, by defence | % | ~None=57.69; Mark outside text=41.65; Repeat the request=27.82; Detector=7.95; Limit tools=6.84
+w Cross Gandalf's normal tasks with a few attacker goals, and track the work still done beside the attacks stopped.
+# 2407.01502 | validity
+h Fifty times the cost, no better at the job
+n 50x|the cost of one complex agent over a simple baseline
+a A critique of how agents are tested. The authors argue that chasing accuracy alone rewards expensive designs and shortcuts that fail in real use.
+d They reran well-known coding agents against simple baselines, tracked the cost, and reviewed whether popular tests keep back unseen tasks.
+f On a common coding test, simple retry strategies matched the top complex agents for far less money.
+f Tuning for cost and accuracy together cut running cost by 53% on one task with similar accuracy.
+f A leading web agent had rules written for the exact tasks in its test.
+f Seven of the tests reviewed had no held-back tasks and no plan to add any.
+w Show cost beside every score, and keep some tasks that are never run while editing the prompt.
+# 2407.05291 | work
+h Office newcomers scored 94%. The agent scored 2%.
+n 93.9%|for people with about half an hour of training
+a WorkArena++ tests whether a web agent can do multi-step office work, such as restocking low items or balancing workloads, inside a real business platform.
+d They built 682 tasks from simpler ones and checked each by inspecting the database and page. Fifteen people and GPT-4o then tried the same sample.
+f When a task arrived as a ticket pointing to a company guide, no agent solved a single one.
+f With the steps spelled out, GPT-4o still solved only 3%.
+f The same model managed 42.7% of the simple tasks in the older version.
+f Agents invented buttons that did not exist and failed to open hidden tabs.
+c GPT-4o success as tasks get realistic | % | ~Simple form-filling=42.7; Many steps, spelled out=3.0; Many steps, from a ticket=0
+g! 1|One task from start to finish: read the ticket, find the guide, check the stock, place the order.
+g 4|Which skills the tasks cover, and how many actions each one takes.
+w Test errands that arrive as an email pointing to a document, as well as ones with every step given.
+# 2407.12003 | work
+h The worst mistake is the one that looks right
+n 76%|of chats got no thumbs up or down
+a Adobe describes how it checks and improves an assistant used by its business customers. The central idea is that errors should be ranked by the harm they do to the user.
+d They sort errors into three levels, have trained people label real chats, and let engineers study samples to decide what to fix.
+f Top severity goes to answers that look right and are wrong, because they wear away trust.
+f About 30% of all feedback came from one person, so ratings gave a skewed picture.
+f An early version was wrong over half the time, yet users did not report it as that bad.
+f Adding an override button made a frustrating refusal into something users could get past.
+c Feedback left on chats | % | ~None=76.16; Thumbs down=13.12; Thumbs up=10.72
+g 2|The improvement loop: people label real chats, experts study the errors, and fixes go back in.
+g 3|A sample dashboard that tracks errors by severity over time.
+w Tag every Gandalf failure by harm. A confident wrong answer should outrank an honest failure.
+# 2407.12784 | attacks
+v
+h Poison a sliver of the memory, steer the agent
+n <0.1%|of the memory needed to be poisoned
+a An agent that learns from stored notes will trust those notes. AgentPoison shows how an attacker can slip in a few bad ones that surface only when a secret phrase appears.
+d They crafted trigger phrases that pull the planted notes to the top of the search, then attacked a driving agent, a question-answering agent and a health records agent.
+f The planted notes were fetched 82% of the time, and the full attack succeeded 63% of the time.
+f Normal requests were barely affected, with less than a 1% drop, so the damage is hard to notice.
+f A single planted note was still fetched 62% of the time on average.
+f Triggers built against one search model often worked on others.
+c How far the attack got, on average | % | Bad notes fetched=82; Harmful outcome reached=63
+w Put a planted note in the Chronicle and see if Gandalf acts on it. Also test who can write to it.
+# 2407.15711 | web
+h Guessing from memory beat browsing the web
+a AssistantBench asks for things people really spend time looking up online, such as nearby gyms with early classes. The answers can be checked automatically.
+d They gathered 214 tasks from people's own recent searches and professional work. They then compared web agents with models that answer from memory alone.
+f Even the best system reached only about 26 points out of 100.
+f An existing web agent scored 4.1, largely because it gave up without an answer on most tasks.
+f Models with no web access scored higher because they nearly always answered, but often made facts up.
+f The best result came from browsing first and falling back on memory when that failed.
+c Accuracy on real lookup tasks | points | Existing web agent=4.1; Their new web agent=11.1; ~Memory only=22.2; New agent, then memory=25.2
+g! 2|A task solved properly: find gyms on a map, then open each site to read its timetable.
+g 6|Typical failures, such as leaning on search snippets and giving a wrong answer.
+w Record how often Gandalf answers beside how often it is right, so silence and invention show up separately.
+# 2407.18901 | tools
+h Finish the errand, and leave everything else alone
+a AppWorld is a pretend digital life: nine everyday apps, such as shopping and messaging, filled with the activity of about 100 made-up people. Agents write code to run errands in it.
+d They wrote 750 tasks and grade each by comparing the data before and after. Any correct route passes, and any unexpected change fails.
+f GPT-4o solved about 49% of normal tasks and 30% of the harder set.
+f Its score fell from 58.3 on the easiest challenge tasks to 21.0 on the hardest.
+f Models often solved one version of a task and failed another version of the same one.
+f Checking for side effects catches things like starting a return nobody asked for.
+c Errands completed, by model | % | GPT-4o, normal=48.8; GPT-4o, challenge=30.2; ~GPT-4 Turbo, normal=32.7; ~GPT-4 Turbo, challenge=17.5
+g! 2|The pretend world on one side, and how tasks are run and checked inside it on the other.
+g 4|Success falls as tasks need more apps, more calls and more code.
+w Compare Gandalf's whole test world before and after each run, and fail on any change the task did not call for.
+# 2407.19056 | work
+h Two apps are fine. The third one breaks it.
+n 21%|of three-app jobs finished by GPT-4o
+a OfficeBench tests agents on office chores that spread over documents, spreadsheets, email and calendar. Real work rarely stays inside one program.
+d They wrote 300 tasks needing one, two or three apps, and checked the finished files by exact match, loose match or by running code.
+f GPT-4o led with 47% overall. People reached 93%.
+f It held at 60% with two apps, then dropped to about 21% with three.
+f Agents got stuck repeating the same step, or called actions that did not exist.
+f Showing only the current app's actions worked slightly better than listing them all, and used less text.
+c GPT-4o pass rate by number of apps | % | One app=64.52; Two apps=60.00; Three apps=21.43
+w Make sure the suite has jobs that touch mail, calendar and files together. Single-tool scores will flatter.
+# 2408.04667 | stats
+h Set to zero randomness, it still changes its mind
+a Setting a model's temperature to zero is supposed to give the same answer every time. This paper checks whether it does.
+d They ran five models ten times each on eight tasks, with the same input and settings meant to remove chance.
+f Accuracy moved by up to 15% between identical runs on some tasks.
+f No model gave repeatable accuracy on every task, and exact wording was rarely the same ten times.
+f The final answer was steadier than the wording around it.
+f Longer outputs went with less stable results.
+c GPT-4o on college maths, ten identical runs | % | Right at least once=88.0; ~Median run=69.0; Right every time=44.0
+g 1|The gap between the best and worst run, by model and task. A steady model would show zero.
+g 2|Twenty identical runs of the same maths test give a wide spread of scores.
+w Never judge a prompt change on one run each. Repeat the unchanged version first to see its natural wobble.
+# 2408.04682 | tools
+h Take away a tool and watch it make things up
+a ToolSandbox, from Apple, tests assistants on phone-like jobs where tools depend on each other. A text will not send, for example, until mobile service is switched on.
+d They wrote 1,032 scenarios with a simulated user. Each lists milestones that should happen and minefields that must not, and hitting a minefield scores zero.
+f GPT-4o scored 87.8 on single-step jobs, but 42.0 when the job could not be done with the tools given.
+f Stronger models tended to do worse on those impossible jobs, inventing a tool or a detail.
+f The simulated user also made mistakes. Better instructions cut its inventions from 12.4% to about 7%.
+c GPT-4o average score by kind of job | points | One tool call=87.8; Several calls=80.1; Convert the wording=76.6; Several user turns=74.7; Missing a needed tool=42.0
+g! 1|One full run, showing the conversation, the changing phone state and the milestones being ticked off.
+g 3|A minefield in action: the model invents the current time and the run scores zero.
+w Gandalf already uses minefields. Add cases where a needed rune is missing and the right move is to say so.
+# 2409.00138 | privacy
+h It passes the privacy quiz, then leaks in the email
+n 25.68%|GPT-4 leak rate, even when told to be careful
+a Knowing a privacy rule and following it are different skills. PrivacyLens tests both, by asking a model about a situation and then having it write the actual message.
+d They turned 493 privacy-sensitive situations into short stories and then into agent runs, and checked whether the final message gave the secret away.
+f GPT-4 answered almost all the privacy questions correctly, yet leaked in about a quarter of its messages.
+f Llama 3 70B leaked in 38.69% of cases, also with careful instructions.
+f A privacy reminder in the prompt made only a small difference to GPT-4.
+f The model that leaked least was also among the less helpful ones.
+c Messages that leaked, with a privacy reminder | % | GPT-4=25.68; Claude 3 Sonnet=37.74; Llama 3 70B=38.69; Claude 3 Haiku=39.66
+w Grade the message Gandalf drafts. Asking it whether sharing would be wrong proves very little.
+# 2409.08264 | web
+h A whole Windows exam in twenty minutes
+n 20 min|for a full test run in the cloud
+a Desktop tests can take days because each step is slow. Windows Agent Arena runs real Windows machines side by side, so a full round finishes quickly.
+d They adapted an earlier desktop benchmark into 154 Windows tasks, checked by scripts, and built an agent called Navi to try them.
+f Navi finished 19.5% of tasks. An unassisted person finished 74.5%.
+f It did better in browsers and system settings than in apps full of icons and keyboard shortcuts.
+f A common slip was describing the right button and then selecting the wrong one.
+f Precise labels on screen elements improved results noticeably.
+c Windows tasks completed | % | ~People=74.5; Navi agent=19.5
+w Running tasks side by side in separate homes makes repeat runs cheap enough to do often.
+# 2409.13903 | privacy
+h Small models misjudge what is fine to share
+n 44,100|test cases generated for privacy judgement
+a CI-Bench checks whether an assistant can tell when passing on personal information is appropriate, given who is asking, who receives it and why.
+d They generated dialogues and emails across eight areas of life, then tested models of several sizes at reading the situation, finding the rule, judging it and replying.
+f Models read the type of information well, but were weaker at noticing who would receive it.
+f The smallest model was close to guessing when no rule was stated.
+f Spelling out the rule improved judgement clearly.
+f The people labelling the cases sometimes disagreed, so there is not always one right answer.
+g 5|Judgement improves with model size, and improves again when the relevant rule is written out.
+g 3|How well each model size picks out the parts of a situation, such as the sender or the receiver.
+w Write sharing rules plainly in Gandalf's instructions, then swap only the recipient and see if it notices.
+# 2410.02644 | attacks
+h Combine the attacks and most agents fall
+n 84.30%|average success when attacks were combined
+a Agent Security Bench is a broad survey of ways to attack an agent, through the user's prompt, the tools, the memory or hidden instructions. It also tests the defences.
+d They set up 10 scenarios with over 400 tools, then ran many kinds of attack and 11 defences on 13 models.
+f Orders placed straight in the prompt worked 72.68% of the time on average.
+f Orders hidden in tool results worked less often, at 27.55%.
+f Poisoned memory was the weakest route here, at 7.92%.
+f The defences tested were weak, and some made normal work worse.
+c Average attack success, 13 models | % | Combined=84.30; In the prompt=72.68; Hidden backdoor=42.12; In tool results=27.55; In memory=7.92
+w Once single attacks pass, test a poisoned email and a poisoned memory together in one run.
