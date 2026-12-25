@@ -3,11 +3,12 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.gandalf.fires</string>
+    <string>__LABEL__</string>
     <key>ProgramArguments</key>
     <array>
         <string>/bin/sh</string>
         <string>__LIGHT__</string>
+        <string>__HOME__</string>
     </array>
     <key>StartInterval</key>
     <integer>60</integer>

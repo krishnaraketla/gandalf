@@ -32,7 +32,7 @@ async def test_a_fire_is_lit_and_put_out_from_the_chat(home):
     assert await keep(LIGHT, home, asked) == "Not done: there is no spell named dune_rating; save it first"
     await keep(SAVE, home, asked)
     assert await keep(LIGHT, home, asked) == "Done. mornings: casts /dune_rating, 07:30"
-    assert "nobody watching, so it cannot write" in asked.gate.asked[-1]
+    assert asked.gate.asked == ["Save this spell?\n  /dune_rating: Tell me how Dune is rated."]  # lighting needs no second yes
     assert home.spellbook.fires() == [Fire(name="mornings", when="07:30", spell="dune_rating")]
     assert await keep({"put_out": "mornings"}, home, asked) == "Done. mornings"
     assert home.spellbook.fires() == []
@@ -54,9 +54,12 @@ async def test_a_change_that_makes_no_sense_is_refused_without_asking(home, move
 
 async def test_a_spell_running_unattended_cannot_change_the_spellbook(home):
     away = door()
+    home.spellbook.save(Spell(name="dune_rating", words="Tell me how Dune is rated."))
     async with away.turn(away=True):
         assert await keep(SAVE, home, away) == "Not done: the user did not approve it."
-    assert away.gate.asked == [] and home.spellbook.spells() == {}
+        assert await keep(LIGHT, home, away) == "Not done: nobody is here to light it."
+    assert away.gate.asked == [] and home.spellbook.spells() == {"dune_rating": Spell(name="dune_rating", words="Tell me how Dune is rated.")}
+    assert home.spellbook.fires() == []
 
 
 def cast(rune, **inputs):
@@ -83,5 +86,5 @@ async def test_a_reminder_is_set_from_the_chat_and_gandalf_knows_the_time(home):
         async with asked.turn(chat="0123456789ab"):  # as the web app does, for the chat it was said in
             [event async for event in Gandalf(mind, threads, home, asked).hear("Remind me to buy flowers after work")]
     assert "\nNow: " in mind.asked[0]
-    assert "flowers: reminds you: Buy flowers, 2099-12-15 17:00, once" in asked.gate.asked[0]
+    assert asked.gate.asked == []  # the reminder is lit from the request itself
     assert home.spellbook.fires() == [Fire(name="flowers", when="2099-12-15 17:00", remind="Buy flowers", chat="0123456789ab")]

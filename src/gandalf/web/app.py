@@ -2,7 +2,10 @@
 of their own, opened by the key in their personal link."""
 
 import asyncio
+import getpass
+import json
 import os
+import pwd
 import re
 import secrets
 import time
@@ -21,7 +24,7 @@ from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket
 
-from .. import titles, watch
+from .. import push, titles, watch
 from ..agent.gandalf import Gandalf
 from ..home import Home
 from . import listing
@@ -30,6 +33,20 @@ from .seats import Seat, Seats
 HERE = Path(__file__).parent
 KINDS = ("approved", "chosen", "keyhole", "signin", "signing", "stop", "react")  # what a chat message can be, besides text
 REACTIONS = ("👍", "❤️", "😂", "😮", "🙏", "🔥", "👎")  # what the user can put on one of Gandalf's answers
+
+
+def display_name(name: str) -> str:
+    """The name the page shows. A customer keeps theirs; the owner is named, never just 'You'."""
+    if name:
+        return name
+    if named := os.environ.get("GANDALF_NAME", "").strip():
+        return named
+    try:
+        if gecos := pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip():
+            return gecos.split()[0]
+    except (KeyError, AttributeError):
+        pass
+    return getpass.getuser().replace(".", " ").title() or "You"
 
 
 class Fresh(StaticFiles):
@@ -86,10 +103,33 @@ def build(house: Home, summon, titler=None) -> Starlette:
     @asynccontextmanager
     async def lifespan(app):
         seats.open()
+        hearing = asyncio.create_task(hear_told())
         try:
             yield
         finally:
+            hearing.cancel()
             await seats.close()
+
+    async def hear_told():
+        """A fire the scheduler lit is written to the home; an open page is shown it."""
+        while True:
+            for seat in list(seats.taken.values()):
+                await heard_told(seat)
+            await asyncio.sleep(0.4)
+
+    async def heard_told(seat):
+        path = seat.home.root / "told.jsonl"
+        if not path.exists():
+            return
+        data = path.read_bytes()
+        if len(data) < seat.told_at:
+            seat.told_at = 0
+        chunk, seat.told_at = data[seat.told_at:], len(data)
+        if not seat.gate.show:
+            return
+        for line in chunk.splitlines():
+            if line:
+                await seat.gate.show(json.loads(line))
 
     async def enter(request):
         """A personal link's key is traded here for a cookie the page's scripts cannot read."""
@@ -101,6 +141,32 @@ def build(house: Home, summon, titler=None) -> Starlette:
     async def page(request):
         name = "page.html" if await seats.of(request) else "door.html"
         return FileResponse(HERE / name, headers={"cache-control": "no-cache"})
+
+    async def touch_icon(request):  # iOS asks for these at the root when a bookmark or home-screen shortcut is made
+        return FileResponse(HERE / "static" / "apple-touch-icon.png", media_type="image/png", headers={"cache-control": "no-cache"})
+
+    async def worker(request):
+        return FileResponse(HERE / "static" / "sw.js", media_type="text/javascript", headers={"cache-control": "no-cache"})
+
+    async def push_key(request):
+        seat = await seats.of(request)
+        if not seat:
+            return JSONResponse({}, 403)
+        return JSONResponse({"key": push.remember(seat.home.root, request.headers.get("host", ""))["public"]})
+
+    async def push_keep(request):
+        """The page asks to be pushed, or to stop. Only our page, and only a seated one."""
+        typed, seat = await request.json(), await seats.of(request)
+        if not own_page(request) or not seat:
+            return JSONResponse({"ok": False}, 403)
+        try:
+            if typed.get("off"):
+                push.unsubscribe(seat.home.root, str(typed.get("endpoint", "")))
+            else:
+                push.subscribe(seat.home.root, typed, request.headers.get("host", ""))
+        except ValueError:
+            return JSONResponse({"ok": False}, 400)
+        return JSONResponse({"ok": True})
 
     async def chat(socket: WebSocket):
         if not own_page(socket) or not (seat := await seats.of(socket)):
@@ -189,7 +255,7 @@ def build(house: Home, summon, titler=None) -> Starlette:
                 async with seat.door.turn(chat=chat):
                     seat.gate.show = socket.send_json  # the page that asked is the page that is asked
                     async for event in gandalf.hear(words, spell, about):
-                        if event["type"] == "say":  # an answer has an id, for the user's reaction
+                        if event["type"] == "say" and not event.get("next_steps"):  # an answer has an id, for the user's reaction
                             event = {**event, "id": secrets.token_hex(4)}
                         if heard_at:  # the first thing Gandalf shows: the speed the user feels
                             measured.set_attribute("gandalf.web.first_event_ms", (time.monotonic() - heard_at) * 1000)
@@ -265,7 +331,7 @@ def build(house: Home, summon, titler=None) -> Starlette:
 
     async def me(request):
         seat = await seats.of(request)
-        return JSONResponse({"name": seat.name} if seat else {}, 200 if seat else 403)
+        return JSONResponse({"name": display_name(seat.name)} if seat else {}, 200 if seat else 403)
 
     async def seen(request):
         seat = await seats.of(request)
@@ -277,6 +343,11 @@ def build(house: Home, summon, titler=None) -> Starlette:
                     Middleware(watched, seats=seats)],
         routes=[
             Route("/", page),
+            Route("/apple-touch-icon.png", touch_icon),
+            Route("/apple-touch-icon-precomposed.png", touch_icon),
+            Route("/sw.js", worker),
+            Route("/push", push_key),
+            Route("/push", push_keep, methods=["POST"]),
             Route("/enter", enter, methods=["POST"]),
             Route("/me", me),
             Route("/record", seen),

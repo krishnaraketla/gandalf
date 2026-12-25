@@ -134,11 +134,11 @@ async def test_a_watching_fire_wakes_only_when_what_it_watches_changes(bare):
     assert told.told[-1]["type"] == "fire"
 
 
-async def test_watching_asks_first_and_keeps_to_the_workspace_and_the_web(bare):
+async def test_watching_keeps_to_the_workspace_and_the_web(bare):
     asked = Doorkeeper(FixedGate(True))
     done = await keep({"light_fire": "visa", "when": "every 6h", "watch": "https://example.com/visa", "remind": "Visa page changed"}, bare, asked)
     assert done.startswith("Done. visa: watches https://example.com/visa and, when it changes, reminds you")
-    assert "It runs with nobody watching" in asked.gate.asked[0]
+    assert asked.gate.asked == []
     assert (await keep({"light_fire": "out", "when": "every 6h", "watch": "../../etc/hosts", "remind": "x"}, bare, asked)).startswith("Not done: ../../etc/hosts is outside the workspace")
     assert (await keep({"light_fire": "once", "when": "2030-01-01 09:00", "watch": "a.txt", "remind": "x"}, bare, asked)).startswith("Not done: Value error, a watch looks again")
 

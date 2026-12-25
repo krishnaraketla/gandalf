@@ -15,6 +15,8 @@ class Seat:
         self.name, self.home, self.gate, self.ready, self.summon = name, home, WebGate(), asyncio.Event(), summon
         self.door, self.threads, self.sessions = Doorkeeper(self.gate, self.gate), {}, {}
         self.drop = lambda name: None  # set once the seat's threads are open
+        told = home.root / "told.jsonl"
+        self.told_at = told.stat().st_size if told.exists() else 0  # fires already told stay in their chats
 
     async def keep(self) -> None:
         """Holds the seat open, with its threads, in a task of its own until it is cancelled."""

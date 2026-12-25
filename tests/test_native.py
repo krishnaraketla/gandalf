@@ -24,6 +24,7 @@ def test_each_native_rune_is_a_file_found_by_walking_the_folder():
     light = native.tool(found["fires"]["light"])
     assert light.input_schema["required"] == ["name", "when"]
     assert set(light.input_schema["properties"]) == {"name", "when", "spell", "remind", "health"}
+    assert "written for that moment" in light.input_schema["properties"]["remind"]["description"]
     assert native.tool(note_down).input_schema["properties"] == {"text": {"type": "string", "description": "what to note"}}
 
 

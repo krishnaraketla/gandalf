@@ -10,6 +10,7 @@ from ..customers import Customers
 from ..strongbox import belongs_to_house
 from ..gate import Doorkeeper, FixedGate, TerminalGate
 from ..home import home
+from ..scheduler import ensure as ensure_scheduler
 from ..keyhole import ClosedKeyhole, TerminalKeyhole
 from ..minds import summon
 from .. import native, watch
@@ -36,24 +37,27 @@ async def chat():
 
 def web(port: int = 8700):
     """Talk to Gandalf in the browser, at http://127.0.0.1:8700. Signal Fires are lit by `gandalf light`, not here."""
+    ensure_scheduler(home.root)  # this home's own scheduler, so a fire set here goes off here
     uvicorn.run(build(home, summon), host="127.0.0.1", port=port)
 
 
 async def light():
-    """Light the Signal Fires that are due, for you and for each customer, then stop. A scheduler runs this every minute."""
+    """Light the Signal Fires that are due in this home, then stop. This home's scheduler runs this every minute."""
     door = Doorkeeper(FixedGate(False), ClosedKeyhole())  # nobody is there to ask, so every write is refused
-    customers = Customers(home)
-    for house in (home, *(customers.home(name) for name in customers.names())):
-        watch.here.set(house.root)  # its threads' connections are measured into its own home
-        async with open_threads(house, door, summon) as (threads, sessions, _):
-            await light_home(house.root, house.spellbook, house.record, lighter(house, door, summon, threads, sessions))
+    watch.here.set(home.root)  # its threads' connections are measured into its own home
+    async with open_threads(home, door, summon) as (threads, sessions, _):
+        await light_home(home.root, home.spellbook, home.record, lighter(home, door, summon, threads, sessions))
 
 
 def link(name: str = typer.Argument(""), port: int = 8700):
     """A fresh personal link to the web chat: for customer NAME (given a home of their own if new),
-    or for yourself with no name. Their earlier link stops working. Shown once; only its fingerprint is kept."""
+    or for yourself with no name. Their earlier link stops working. Shown once; only its fingerprint is kept.
+    A new customer also gets a scheduler of their own, which lights only their home's fires."""
     try:
-        typer.echo(f"http://localhost:{port}/#{Customers(home).key(name)}")
+        key = Customers(home).key(name)
+        if name:
+            ensure_scheduler(Customers(home).home(name).root)
+        typer.echo(f"http://localhost:{port}/#{key}")
     except ValueError as problem:
         raise typer.BadParameter(str(problem))
 

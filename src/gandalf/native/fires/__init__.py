@@ -1,1 +1,1 @@
-"""fires: Signal Fires, which run with nobody watching. Lighting or dousing one asks the user first."""
+"""fires: Signal Fires, which run with nobody watching. Lighting one the user asked for is automatic; dousing one asks first."""

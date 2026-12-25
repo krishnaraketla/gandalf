@@ -40,8 +40,17 @@ def lighter(home: Home, door: Doorkeeper, summon, threads: dict, sessions: dict,
 
 async def report(home: Home, notice, event: dict) -> None:
     """Keeps what is told to the user in its chat, so it is there whenever they open it, then shows it
-    on their page if one is open (or holds it until one opens)."""
+    on their page if one is open (or holds it until one opens). A phone that asked for push is told
+    even when no page is open. A fire the scheduler lit is left for the web app to pick up."""
+    from ..push import shout, told
+
     if home.chats.has(event.get("chat") or ""):
         home.chats.add(event["chat"], event)
     if notice:
         await notice.tell(event)
+    else:
+        told(home.root, event)
+    try:
+        await shout(home.root, event)
+    except Exception:
+        pass

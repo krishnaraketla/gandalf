@@ -117,6 +117,31 @@ def test_a_fire_says_when_it_burns_next(fire, last, expected):
     assert next_burn(fire, last, NOON) == expected
 
 
+def test_each_home_gets_a_scheduler_name_of_its_own(tmp_path):
+    from gandalf.home import personal_home
+    from gandalf.scheduler import label, plist
+
+    demo = tmp_path / "demo"
+    other = tmp_path / "ana"
+    assert label(demo) != label(other)
+    assert label(demo) == label(demo)
+    text = plist(demo, tmp_path / "demo.log")
+    assert str(demo.resolve()) in text and label(demo) in text
+    assert not personal_home(tmp_path / "evals" / "live" / "sweep")
+
+
+def test_each_home_keeps_its_own_cron_row(tmp_path):
+    from gandalf.scheduler import LIGHT, REPO, crontab
+
+    backup, legacy = "0 1 * * * backup", f"* * * * * {LIGHT} >> $HOME/gandalf-fires.log 2>&1"
+    bob, bobby = tmp_path / "bob", tmp_path / "bobby"
+    rows = crontab(crontab([backup, legacy], bobby), bob)
+    assert rows[:2] == [backup, legacy] and [str(bobby) in rows[2], f"{bob} " in rows[3]] == [True, True]
+    assert sorted(crontab(rows, bobby)) == sorted(rows)  # setting a home up again adds nothing and drops nothing
+    owner = crontab(rows, REPO / "gandalf-home")
+    assert legacy not in owner and len(owner) == len(rows)
+
+
 async def test_a_home_is_lit_by_one_scheduled_run_at_a_time(home):
     home.spellbook.save(Fire(name="flowers", when="2026-12-15 17:00", remind="Buy flowers"))
 

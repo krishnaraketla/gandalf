@@ -1,6 +1,7 @@
 """Changing the spellbook: save a spell, light a Signal Fire, put one out. The grimoire and fires
 runes call this.
-Each change is shown to the user first and happens only on their yes."""
+Saving a spell and putting a fire out are shown to the user first and happen only on their yes.
+Lighting a fire the user asked for happens at once: their request is the yes."""
 
 from collections.abc import Callable
 from datetime import datetime
@@ -20,10 +21,10 @@ async def keep(move: dict, home: Home, door: Doorkeeper) -> str:
         return f"Not done: {problem.errors()[0]['msg']}"
     except ValueError as problem:
         return f"Not done: {problem}"
-    approved = await door.approve(ask)
+    approved = (not door.away) if "light_fire" in move else await door.approve(ask)
     home.record.note("spellbook", asked=ask, approved=approved)
     if not approved:
-        return "Not done: the user did not approve it."
+        return "Not done: the user did not approve it." if "light_fire" not in move else "Not done: nobody is here to light it."
     change()
     return f"Done. {ask.splitlines()[1].strip()}"
 

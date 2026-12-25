@@ -24,3 +24,9 @@ class Home:
 
 
 home = Home(os.environ.get("GANDALF_HOME", "gandalf-home"))
+
+
+def personal_home(root: Path) -> bool:
+    """A home a person chats in. Eval sweeps and temporary test homes are left out, so they get no scheduler."""
+    path = str(Path(root).resolve())
+    return "/evals/" not in path and not path.startswith("/tmp/") and "/gandalf-push-home" not in path
