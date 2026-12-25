@@ -61,6 +61,8 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); display: flex; overflow: hidden; background: var(--app); color: var(--ink); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+:root { --keyboard: 0px; --pushed: 0px; }
+body.keyboard { translate: 0 var(--pushed); }  /* the page is put back where the phone slid it from */
 h1, h2, h3, p, figure { margin: 0; }
 button, input, textarea { font: inherit; color: inherit; }
 ::selection { background: color-mix(in oklab, var(--accent) 24%, transparent); }
@@ -125,7 +127,7 @@ button.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-ac
 .empty { padding: .6rem .65rem; color: var(--faint); font-size: 13px; }
 
 /* What floats over the page is frosted glass */
-.palette, .menu, .toast, .panel, .gauge-tip, .react-pick, .latest { background: var(--over); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+.palette, .menu, .toast, .panel, .gauge-tip, .usage-tip, .react-pick, .latest { background: var(--over); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
 
 /* A part that folds away: its height runs between nothing and its own content's */
 .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--slow) var(--out); }

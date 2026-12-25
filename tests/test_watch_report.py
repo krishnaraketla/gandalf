@@ -1,6 +1,7 @@
 import json
 import sqlite3
-from datetime import datetime, timedelta, timezone
+import calendar
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from starlette.testclient import TestClient
@@ -47,7 +48,8 @@ def cast(db, rune, ok=1, seconds=1, ms=50, span="", **more):
 
 def test_nothing_measured_is_an_empty_report_of_the_same_shape(tmp_path):
     empty = report(tmp_path, 20)
-    assert empty["spend"] == {"today": 0, "month": 0, "budget": 20, "projected": 0}
+    days = calendar.monthrange(date.today().year, date.today().month)[1]
+    assert empty["spend"] == {"today": 0, "week": 0, "month": 0, "budget": 20, "week_budget": 20 * 7 / days, "projected": 0}
     assert len(empty["daily"]) == 30 and empty["daily"][-1]["calls"] == 0
     assert empty["turns"]["count"] == 0 and empty["turns"]["p95"] is None
     assert empty["alerts"] == [] and empty["recent"] == [] and not (tmp_path / "telemetry.db").exists()
@@ -66,7 +68,7 @@ def test_spend_tokens_turns_and_their_time_split_are_summed(tmp_path, db):
     put(db, "approval", ms=700, parent="r1", **{"gandalf.approval.granted": True})  # the user's wait, inside the cast
 
     found = report(tmp_path, 20, {"c1": "Gardening"})
-    assert found["spend"]["today"] == found["spend"]["month"] == pytest.approx(0.75)
+    assert found["spend"]["today"] == found["spend"]["week"] == found["spend"]["month"] == pytest.approx(0.75)
     assert found["daily"][-1] == {"day": datetime.now().date().isoformat(), "cost": 0.75, "input": 2000, "output": 200,
                                   "cache_read": 1200, "calls": 2}
     assert sum(day["calls"] for day in found["daily"]) == 2

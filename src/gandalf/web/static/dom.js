@@ -53,6 +53,19 @@ export async function json(url, body) {
   return reply.ok ? reply.json() : null;
 }
 
+// A floating tip or picker goes when the pointer lands outside it, or Escape is pressed.
+export function dismiss(close, inside) {
+  const away = event => {
+    if (event.type === "keydown") {
+      if (event.key === "Escape") close();
+      return;
+    }
+    if (!inside(event.target)) close();
+  };
+  addEventListener("pointerdown", away);
+  addEventListener("keydown", away);
+}
+
 // Changes the page inside a view transition where the browser has them, so what moves is seen to move.
 // The promise is kept once the change is made, so whatever comes next finds the page as it now is.
 export function moved(change) {

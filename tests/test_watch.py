@@ -160,8 +160,11 @@ async def test_the_context_gauge_and_what_fills_it_come_from_the_latest_call(mon
     assert measured["used"] == pytest.approx(10_500 / 1_000_000)  # all input plus output, over a 1M window
     assert measured["parts"] == {"soul": 1000, "runes": 3000, "talk": 6000}  # 10,000 input tokens shared by characters
     assert context.window("gpt-6.2-sol") == 1_050_000
+    assert context.window("gpt-5.4") == 1_050_000
+    assert context.window("gpt-5.4-nano-2026-03-17") == 400_000
     assert context.window("deepseek-flash") == 1_000_000
     assert context.window("deepseek-chat") is None
+    assert context.filled({"model": "gpt-5.4-nano-2026-03-17", "tokens": 4000})["used"] == pytest.approx(0.01)
 
 
 async def test_a_model_call_records_who_asked_for_it(monkeypatch, home):

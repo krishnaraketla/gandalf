@@ -58,11 +58,15 @@ def test_made_files_are_served_from_the_workspace_and_cannot_run(page):
 def test_a_space_runs_in_a_sandbox_with_no_site_of_its_own(page):
     (page.home.workspace / "spaces" / "tips").mkdir(parents=True)
     (page.home.workspace / "spaces" / "tips" / "index.html").write_text("<p>tips</p>")
+    (page.home.workspace / "spaces" / "empty").mkdir()
+    (page.home.workspace / "spaces" / "Nope").mkdir()
     served = page.get("/spaces/tips/")
     assert served.status_code == 200 and served.text == "<p>tips</p>"
     policy = served.headers["content-security-policy"]
     assert policy.startswith("sandbox allow-scripts") and "allow-same-origin" not in policy  # no origin: no cookie, no reaching Gandalf
     assert page.get("/spaces/nope/").status_code == 404 and page.get("/spaces/Tips/").status_code == 404
+    assert page.get("/spaces").json() == ["tips"]
+    assert 'id="spaces"' in page.get("/").text and 'id="space-view"' in page.get("/").text
 
 
 def test_the_browser_is_driven_from_the_live_view_only_once_taken_over(page):

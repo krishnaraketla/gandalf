@@ -1,5 +1,6 @@
 // The page's frame: the sidebar's folding, the theme, the keyboard, and the commands the palette lists.
 import { $, icon } from "./dom.js";
+import { keyboard } from "./keyboard.js";
 import { palette } from "./palette.js";
 
 const THEMES = { light: { icon: "sun", turn: "dark", paper: "#f5f5f7" }, dark: { icon: "moon", turn: "light", paper: "#161617" } };
@@ -26,6 +27,8 @@ export function chrome({ does, chats }) {
   }
   theme();
 
+  keyboard();
+
   const commands = palette({ chats, go: does.go, actions: [
     { icon: "plus", label: "New chat", keys: "⌘⇧O", run: does.fresh },
     { icon: "flame", label: "Signal Fires", run: () => does.go({ view: "fires" }) },
@@ -47,6 +50,7 @@ export function chrome({ does, chats }) {
   $("#fold-side").onclick = fold;
   $("#scrim").onclick = () => menu(false);
   $("#new").onclick = does.fresh;
+  $("#new-here").onclick = does.fresh;
   $("#find").onclick = () => { menu(false); commands.toggle(); };
   $("#theme").onclick = () => theme(true);
   addEventListener("keydown", key => {

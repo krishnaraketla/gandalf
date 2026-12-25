@@ -91,12 +91,14 @@ def one(db, sql: str, *args) -> dict:
 
 
 def spend(db, budget: float) -> dict:
-    today, month = db.execute(f"""select
+    today, week, month = db.execute(f"""select
         total(case when date(started, 'localtime') = date('now', 'localtime') then cost end),
+        total(case when date(started, 'localtime') > date('now', 'localtime', '-7 days') then cost end),
         total(case when {MONTH} then cost end) from model_calls""").fetchone()
     now = date.today()
-    return {"today": today, "month": month, "budget": budget,
-            "projected": month / now.day * calendar.monthrange(now.year, now.month)[1]}
+    days = calendar.monthrange(now.year, now.month)[1]
+    return {"today": today, "week": week, "month": month, "budget": budget, "week_budget": budget * 7 / days,
+            "projected": month / now.day * days}
 
 
 def daily(db) -> list[dict]:

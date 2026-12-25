@@ -88,7 +88,7 @@ def fail(current) -> None:
 
 def marks() -> dict:
     """What an answer carries for the page: its trace, for thumbs up or down, and the context gauge."""
-    found = {"trace": trace_id(), "context": latest.get()}
+    found = {"trace": trace_id(), "context": context.filled(latest.get())}
     return {name: value for name, value in found.items() if value}
 
 

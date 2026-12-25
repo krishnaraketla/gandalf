@@ -1,5 +1,7 @@
 /* The pages beside the chat. Each has a large title, then lists: rows in one soft group, parted by hairlines that start at the words. */
 .page { overflow-y: auto; }
+#space-view { background: #fff; }
+#space-frame { flex: 1; width: 100%; border: 0; background: #fff; }
 .page-body { width: var(--column); margin: 0 auto; padding: .75rem 0 5rem; }
 .page-head h2 { font: 700 32px/1.12 var(--display); letter-spacing: -.028em; }
 .page-head p { max-width: 34rem; margin: .45rem 0 1.75rem; font-size: 15px; letter-spacing: -.008em; color: var(--soft); text-wrap: pretty; }

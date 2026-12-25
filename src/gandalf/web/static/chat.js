@@ -1,6 +1,6 @@
 // The chat on screen: a kept chat shown again, then what happens live. Each message of the user's opens
 // an exchange: their words, Gandalf's turn (what he does on the way), any card that needs them, his answer.
-import { $, button, clock, copier, el, icon, json, moved } from "./dom.js";
+import { $, button, clock, copier, dismiss, el, icon, json, moved } from "./dom.js";
 import { approval, choice, handover, keyhole } from "./cards.js";
 import { desk } from "./signin.js";
 import { found, gallery } from "./made.js";
@@ -83,6 +83,7 @@ export function chatView({ send, needs, say, live }) {
       row.append(choice);
     }
     pick.onclick = () => { row.hidden = !row.hidden; };
+    dismiss(() => { row.hidden = true; }, target => row.contains(target) || pick.contains(target));
     return [pick, row];
   }
   function reacted(node, emoji) {
@@ -143,6 +144,10 @@ export function chatView({ send, needs, say, live }) {
       working(live);
       const said = found(event.text);
       made.push(...said.things);
+      if (event.next_steps) {  // more work remains: show the words, keep the turn open
+        working(live).note("spark", said.text || event.text);
+        return;
+      }
       finish(event.at, false, true);
       answer(markdown(said.text), event, live);
     },

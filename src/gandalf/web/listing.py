@@ -13,6 +13,7 @@ from ..mithril.registry import STARTERS
 from ..native.outlook import SUGGESTION as OUTLOOK
 from ..signal_fire import lit, next_burn
 from ..spellbook import Fire
+from ..watch.context import filled
 from . import feedback, library, watching
 
 STARTER = {s["name"]: s for s in [*STARTERS, OUTLOOK]}
@@ -41,7 +42,12 @@ def routes(seats, own_page) -> list[Route]:
         home, chat = await seated(request), request.path_params["chat"]
         if not home or not home.chats.has(chat):
             return JSONResponse([], 404)
-        return JSONResponse(home.chats.read(chat))
+        kept = []
+        for event in home.chats.read(chat):
+            if event.get("type") == "say" and event.get("context"):
+                event = {**event, "context": filled(event["context"])}
+            kept.append(event)
+        return JSONResponse(kept)
 
     async def seen(request):
         home, chat = await seated(request), request.path_params["chat"]
@@ -96,6 +102,19 @@ def routes(seats, own_page) -> list[Route]:
         return FileResponse(where, headers={"cache-control": "no-store", "x-content-type-options": "nosniff",
                                             "content-security-policy": "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'"},
                             filename=where.name, content_disposition_type="attachment" if "download" in request.query_params else "inline")
+
+    async def spaces(request):
+        """The spaces Gandalf has made: each folder under workspace/spaces that holds an index.html."""
+        home = await seated(request)
+        if not home:
+            return JSONResponse([], 403)
+        root = home.workspace / "spaces"
+        names = []
+        if root.is_dir():
+            for path in sorted(root.iterdir()):
+                if re.fullmatch(r"[a-z][a-z0-9_]{0,40}", path.name) and (path / "index.html").is_file():
+                    names.append(path.name)
+        return JSONResponse(names)
 
     async def space(request):
         """A space: a small web app Gandalf made. Its page runs in a sandbox of its own, with an origin of no site, so
@@ -159,6 +178,7 @@ def routes(seats, own_page) -> list[Route]:
         Route("/search", search, methods=["POST"]),
         Route("/shots/{name}", shot),
         Route("/workspace/{path:path}", workspace),
+        Route("/spaces", spaces),
         Route("/spaces/{name}/", space),
         Route("/fires", fires),
         Route("/fires/{name}/out", put_out, methods=["POST"]),

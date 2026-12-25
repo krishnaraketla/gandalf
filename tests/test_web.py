@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 import json
+import threading
 import time
 
 import httpx
@@ -156,6 +157,8 @@ def test_only_gandalfs_own_page_may_open_the_chat(chat):
         pass
     assert TestClient(chat.app, base_url="http://evil.example").get("/").status_code == 400
     assert "Gandalf" in chat.get("/").text and chat.get("/static/chat.js").status_code == 200
+    assert "interactive-widget=resizes-visual" in chat.get("/").text and chat.get("/static/keyboard.js").status_code == 200
+    assert 'key.key === "Enter" && !key.shiftKey && !key.isComposing && !TOUCH.matches' in chat.get("/static/composer.js").text
 
 
 def test_a_secret_is_typed_at_the_keyhole_and_never_passes_through_the_chat(chat, monkeypatch):
@@ -471,6 +474,48 @@ def test_gandalf_is_an_orb_drawn_from_its_own_pictures(chat):
     for name in ["fire.webp", "glass.webp", "lens.png", "flow.png", "swell.png"]:
         reply = chat.get(f"/static/orb/{name}")
         assert reply.status_code == 200 and reply.headers["content-type"].startswith("image/"), name
+
+
+def test_the_tab_and_the_home_screen_are_named_gandalf_and_show_the_avatar(chat):
+    page = chat.get("/").text
+    assert "<title>Gandalf</title>" in page and 'apple-mobile-web-app-title" content="Gandalf"' in page
+    assert 'rel="apple-touch-icon"' in page and "/static/apple-touch-icon.png" in page
+    for path in ["/static/apple-touch-icon.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"]:
+        reply = chat.get(path)
+        assert reply.status_code == 200 and reply.headers["content-type"] == "image/png", path
+    assert chat.get("/static/manifest.json").json()["short_name"] == "Gandalf"
+    assert chat.get("/static/manifest.json").json()["display"] == "standalone"
+    assert 'apple-mobile-web-app-capable" content="yes"' in page
+    assert chat.get("/sw.js").status_code == 200 and "showNotification" in chat.get("/sw.js").text
+
+
+def test_the_page_can_ask_to_be_pushed_and_stop(chat):
+    from gandalf.push import load, unb64
+    from test_push import phone
+
+    key = chat.get("/push").json()["key"]
+    assert len(unb64(key)) == 65
+    _, _, subscription = phone()
+    own = {"origin": HERE}
+    assert chat.post("/push", json=subscription, headers={"origin": "http://evil.example"}).status_code == 403
+    assert chat.post("/push", json=subscription, headers=own).json() == {"ok": True}
+    kept = load(chat.home.root)
+    assert kept["to"][0]["endpoint"] == subscription["endpoint"]
+    assert "subject" not in kept  # 127.0.0.1 is not a name Apple will take
+    assert chat.post("/push", json={"endpoint": subscription["endpoint"], "off": True}, headers=own).json() == {"ok": True}
+    assert load(chat.home.root)["to"] == []
+
+
+def test_an_open_page_hears_a_fire_the_scheduler_lit(chat):
+    from gandalf.push import told
+
+    heard = []
+    with chat.chat() as socket:
+        reader = threading.Thread(target=lambda: heard.append(socket.receive_json()), daemon=True)
+        reader.start()
+        told(chat.home.root, {"type": "fire", "name": "flowers", "text": "Buy flowers", "chat": ""})
+        reader.join(2)
+    assert heard == [{"type": "fire", "name": "flowers", "text": "Buy flowers", "chat": ""}]
 
 
 def test_the_strongbox_page_lists_names_and_never_a_value(chat):

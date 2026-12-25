@@ -2,11 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
   <title>Gandalf</title>
-  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gandalf">
+  <link rel="icon" href="/static/avatar.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.json">
   <link rel="stylesheet" href="/static/style.css">
   <script>Object.assign(document.documentElement.dataset, { theme: { light: "light", dark: "dark" }[localStorage.getItem("theme")] || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), side: localStorage.getItem("side") || "open" });</script>
 </head>
@@ -24,9 +29,13 @@
     <a id="to-horizon" class="nav" href="/?view=horizon"><span data-icon="clock"></span>Horizon<span id="horizon-count" class="count" hidden></span></a>
     <a id="to-chronicle" class="nav" href="/?view=chronicle"><span data-icon="memory"></span>Chronicle</a>
     <a id="to-watch" class="nav" href="/?view=watch"><span data-icon="eye"></span>Watch<span id="watch-count" class="count" hidden></span></a>
+    <div id="spaces" class="spaces"></div>
     <div id="chats" class="chats"></div>
     <div class="me">
-      <span id="avatar" class="avatar">G</span><span id="me-name">You</span>
+      <button id="who" class="who" type="button" aria-expanded="false" aria-controls="usage" title="Usage this week and this month">
+        <span id="avatar" class="avatar">G</span><span id="me-name">You</span>
+        <span id="usage" class="usage-tip" hidden></span>
+      </button>
       <button id="sounds" class="ghost icon-only" type="button" aria-pressed="true"><span data-icon="sound"></span></button>
       <button id="theme" class="ghost icon-only" type="button" aria-label="Change the theme"><span data-icon="sun"></span></button>
     </div>
@@ -40,7 +49,7 @@
       <span class="bar-space"></span>
       <span id="gauge" class="gauge" hidden></span>
       <span id="status" class="status" data-state="connecting">Connecting</span>
-      <button id="notify" class="ghost icon-only" type="button" aria-label="Notify me when Gandalf needs me" aria-pressed="false"><span data-icon="bell"></span></button>
+      <button id="notify" class="ghost notify" type="button" aria-label="Notifications are off" aria-pressed="false"><span data-icon="bell-off"></span><span class="notify-state">Off</span></button>
       <button id="open-live" class="ghost icon-only" type="button" aria-label="Live view" title="Live view" hidden><span data-icon="eye"></span></button>
       <button id="open-record" class="ghost icon-only" type="button" aria-label="Seeing-stone Record" title="Seeing-stone Record"><span data-icon="scroll"></span></button>
     </header>
@@ -61,6 +70,10 @@
           </div>
         </form>
       </div>
+    </section>
+
+    <section id="space-view" class="view" hidden>
+      <iframe id="space-frame" title="Space" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
     </section>
 
     <section id="fires-view" class="view page" hidden>
@@ -150,6 +163,7 @@
     <div id="palette-list" class="palette-list" role="listbox"></div>
     <footer><span><kbd>↑</kbd><kbd>↓</kbd>move</span><span><kbd>↵</kbd>open</span><span><kbd>esc</kbd>close</span></footer>
   </dialog>
+  <button id="new-here" class="new-here" type="button" aria-label="New chat" title="New chat" hidden><span data-icon="compose"></span></button>
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <script src="/static/app.js" type="module"></script>
 </body>

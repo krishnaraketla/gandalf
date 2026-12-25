@@ -1,0 +1,11 @@
+{
+  "name": "Gandalf",
+  "short_name": "Gandalf",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#161617",
+  "theme_color": "#161617",
+  "icons": [
+    { "src": "/static/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

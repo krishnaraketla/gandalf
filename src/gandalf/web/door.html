@@ -5,12 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>document.documentElement.dataset.theme = { light: "light", dark: "dark" }[localStorage.getItem("theme")] || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
   <title>Gandalf</title>
-  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gandalf">
+  <link rel="icon" href="/static/avatar.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.json">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="door">
   <main>
-    <img src="/static/mark.svg" alt="">
+    <img src="/static/avatar.png" alt="">
     <h1>Gandalf</h1>
     <p>This chat opens with your personal link. Ask whoever runs this Gandalf for it.</p>
   </main>

@@ -137,7 +137,9 @@ Asked for by Krishna on 2026-12-15. This comes before the list below.
     and scrolls sideways when it is too wide. The Watch page lays out its tiles and turns by the
     room the page has (a container query), not the window, so it also fits beside an open sidebar.
     A tap anywhere in the message box lands in its field, and the search field and the spell form
-    are as tall as their boxes. Checked in Chromium with touch on at 390x844, 820x1180, 834x1194
+    are as tall as their boxes. The keyboard lies over the page (`keyboard.js`, 2026-12-25): the
+    toolbar stays put and the message box sits on the keys; Enter is a new line and the button sends.
+    That part was checked with a simulated keyboard, not yet on an iPhone. The rest was checked in Chromium with touch on at 390x844, 820x1180, 834x1194
     and 1180x820, and at 1440x900 without, light and dark; not on a real iPhone or iPad, and not in
     Safari. Every screen at those sizes, light and dark, is in `docs/ui-gallery.html`: one file of
     about 17 MB that opens with a double click, built by a one-off script that is not kept in the repo.

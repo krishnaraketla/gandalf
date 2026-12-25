@@ -3,7 +3,7 @@
 import "./enter.js";
 import "./orb.js";
 import * as sounds from "./sounds.js";
-import { $, copied, icons, json, moved } from "./dom.js";
+import { $, copied, dismiss, el, icons, json, moved } from "./dom.js";
 import { attention } from "./attention.js";
 import { chatView } from "./chat.js";
 import { chrome } from "./chrome.js";
@@ -52,7 +52,8 @@ quoting(box.quote);
 
 // The header's status, the message box and the sidebar all say the same thing about Gandalf.
 function look(now = !state.working ? "ready" : state.waits ? "needs" : "working") {
-  Object.assign($("#status"), { textContent: STATUS[now] }).dataset.state = now;
+  Object.assign($("#status"), { textContent: STATUS[now], title: STATUS[now] }).dataset.state = now;
+  $("#status").setAttribute("aria-label", STATUS[now]);
   side.mark(state.working ? state.turn : "", state.waits ? "needs" : "working");
   box.waits(here() ? state.waits : "");
   box.busy(state.working);
@@ -89,16 +90,23 @@ function submit(text) {  // what the message box sends: the answer to a waiting 
   return true;
 }
 
-const address = () => (PAGES[state.view] ? `/?view=${state.view}` : state.chat ? `/?chat=${state.chat}` : "/");
+const address = () => (state.view === "space" && state.space ? `/?space=${encodeURIComponent(state.space)}`
+  : PAGES[state.view] ? `/?view=${state.view}` : state.chat ? `/?chat=${state.chat}` : "/");
 function fromAddress() {
   const asked = new URLSearchParams(location.search);
+  if (asked.get("space")) return { view: "space", space: asked.get("space") };
   return PAGES[asked.get("view")] ? { view: asked.get("view") } : { chat: asked.get("chat") || "" };
+}
+
+function showSpace(name) {
+  const frame = $("#space-frame");
+  frame.title = `The space ${name.replaceAll("_", " ")}`;
+  frame.src = `/spaces/${encodeURIComponent(name)}/`;
 }
 
 function title(text, renamable) {
   const heading = Object.assign($("#title"), { textContent: text, title: renamable ? "Click to rename" : "", tabIndex: renamable ? 0 : -1 });
   heading.classList.toggle("renamable", renamable);
-  notice.title(`${text} · Gandalf`);
 }
 renaming($("#title"), async (now, changed) => {
   title(now, true);
@@ -107,28 +115,38 @@ renaming($("#title"), async (now, changed) => {
 });
 
 async function go(where, remember = true, shift = moved) {
-  Object.assign(state, { view: where.view || "chat", chat: where.chat || "" });
+  Object.assign(state, { view: where.view || "chat", chat: where.chat || "", space: where.space || "" });
   if (remember) history.pushState(null, "", address());
   frame.menu(false);
   live.hide();
-  const page = pages[state.view], events = !page && state.chat ? await json(`/chats/${state.chat}`) : [];
+  if (state.view === "space") await side.refresh();
+  const page = pages[state.view], space = state.view === "space" && side.space(state.space) ? state.space : "";
+  if (state.view === "space" && !space) {  // a space that is not there
+    Object.assign(state, { view: "chat", space: "" });
+    history.replaceState(null, "", address());
+  }
+  const events = !page && !space && state.chat ? await json(`/chats/${state.chat}`) : [];
   if (page) count(state.view, await page.refresh());
-  if (!events) {  // a chat that is not there (any more)
+  if (!page && !space && !events) {  // a chat that is not there (any more)
     state.chat = "";
     history.replaceState(null, "", address());
   }
   await shift(() => {
-    $("#chat-view").hidden = Boolean(page);
+    $("#chat-view").hidden = Boolean(page || space);
+    $("#space-view").hidden = !space;
     for (const name in PAGES) {
       $(`#${name}-view`).hidden = state.view !== name;
       $(`#to-${name}`).classList.toggle("on", state.view === name);
     }
-    side.render(page ? "" : state.chat);
-    title(page ? PAGES[state.view] : state.chat ? side.title(state.chat) || "Chat" : "New chat", !page && Boolean(state.chat));
-    if (!page) chat.open(events || [], { name: state.name, running: state.working && here() });
-    meter.show(page ? undefined : (events || []).findLast(event => event.type === "say")?.context);
+    side.render(page || space ? "" : state.chat, space);
+    title(space ? space.replaceAll("_", " ") : page ? PAGES[state.view] : state.chat ? side.title(state.chat) || "Chat" : "New chat",
+      !page && !space && Boolean(state.chat));
+    if (space) showSpace(space);
+    else if (!page) chat.open(events || [], { name: state.name, running: state.working && here() });
+    meter.show(page || space ? undefined : (events || []).findLast(event => event.type === "say" && !event.next_steps)?.context);
+    $("#new-here").hidden = !PAGES[state.view];
   });
-  if (page) return look();
+  if (page || space) return look();
   box.open(state.chat);
   for (const card of here() ? state.cards : []) await chat.show(card);  // a card that still waits is shown again
   look();
@@ -156,7 +174,7 @@ async function receive(event) {
     const name = event.type === "fire" ? `Signal Fire · ${event.name.replaceAll("_", " ")}` : event.name;
     if (state.view === "chat" && event.chat && state.chat === event.chat) { await chat.show(event); seeHere(); }
     else notice.toast({ title: name, text: event.text, run: () => go(event.chat ? { chat: event.chat } : { view: "fires" }) });
-    notice.flag(name, event.text);
+    notice.flag(name, event.text, true);  // the server already pushed this, if a phone asked
     side.refresh();
     return event.type === "fire" && count("fires", await pages.fires.refresh());
   }
@@ -177,8 +195,8 @@ async function receive(event) {
     if (event.ok) casting("signal", 2800);
   }
   if (event.type === "result") await pages.horizon.refresh();  // a rune may have written to the Chronicle or lit a fire
-  if (event.type === "say" && here()) meter.show(event.context);
-  if (["say", "error", "stopped"].includes(event.type)) {
+  if (event.type === "say" && !event.next_steps && here()) meter.show(event.context);
+  if ((event.type === "say" && !event.next_steps) || ["error", "stopped"].includes(event.type)) {
     if (here()) seeHere();
     Object.assign(state, { working: false, waits: "", cards: [] });
     live.stop();
@@ -225,9 +243,40 @@ async function copy() {
   notice.toast({ icon: "copy", title: went ? "Copied" : "Not copied", text: went ? `${said.length} messages, as Markdown.` : "Your browser kept the clipboard shut." });
 }
 
-state.name = (await json("/me"))?.name || "";
-$("#me-name").textContent = state.name || "You";
-$("#avatar").textContent = (state.name || "You")[0].toUpperCase();
+function usageTip() {  // the name in the sidebar opens this week's and this month's share of the budget
+  const who = $("#who"), tip = $("#usage");
+  const share = (spent, limit) => (limit ? Math.min(Math.max(spent / limit, spent > 0 ? 0.02 : 0), 1) : 0);
+  const percent = (spent, limit) => {
+    if (!limit) return "–";
+    const part = spent / limit * 100;
+    return part > 0 && part < 1 ? "<1%" : `${Math.round(part)}%`;
+  };
+  const row = (label, spent, limit) => {
+    const line = el("div", "usage-row"), meter = el("span", "usage-meter");
+    meter.style.setProperty("--share", share(spent, limit));
+    meter.classList.toggle("over", limit && spent > limit);
+    line.append(el("span", "", label), el("b", "", percent(spent, limit)), meter);
+    return line;
+  };
+  const close = () => { tip.hidden = true; who.setAttribute("aria-expanded", "false"); };
+  tip.onclick = click => click.stopPropagation();  // reading the tip is not a click elsewhere
+  who.onclick = async click => {
+    click.stopPropagation();
+    if (!tip.hidden) return close();
+    const found = await json("/watch"), spend = found?.spend || {};
+    const week = spend.week ?? (found?.daily || []).slice(-7).reduce((sum, day) => sum + (day.cost || 0), 0);
+    const weekLimit = spend.week_budget ?? (spend.budget || 0) * 7 / 30;
+    tip.replaceChildren(el("b", "", "Usage"), row("This week", week, weekLimit), row("This month", spend.month || 0, spend.budget || 0));
+    tip.hidden = false;
+    who.setAttribute("aria-expanded", "true");
+  };
+  dismiss(close, target => who.contains(target));
+}
+
+state.name = (await json("/me"))?.name || "Krishna";
+$("#me-name").textContent = state.name;
+$("#avatar").textContent = state.name[0].toUpperCase();
+usageTip();
 await side.refresh();
 await go(fromAddress(), false, change => change());  // the first view just appears
 count("fires", (await json("/fires"))?.length || 0);

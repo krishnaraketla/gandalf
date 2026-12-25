@@ -1,8 +1,9 @@
 // The message box. It grows with what is typed, keeps a draft for each chat, recalls earlier messages
 // with the up arrow, offers the saved spells after a "/", and holds a message back while Gandalf works.
-import { $, button, el, icon, json } from "./dom.js";
+import { $, button, dismiss, el, icon, json } from "./dom.js";
 
 const KEPT = 50;  // how many earlier messages the up arrow reaches
+const TOUCH = matchMedia("(hover: none), (pointer: coarse)");  // on a phone Enter is a new line, and the button sends
 const PLACE = { "": "Ask Gandalf to do something", busy: "Gandalf is working. Type to line up your next message",
   choice: "Or type your own answer", other: "Gandalf is waiting for you above" };
 
@@ -60,12 +61,13 @@ export function composer({ submit, stop }) {
     offer();
   });
   words.addEventListener("blur", () => { menu.hidden = true; });
+  dismiss(() => { menu.hidden = true; }, target => menu.contains(target) || words.contains(target) || $("#spells").contains(target));
   words.addEventListener("keydown", key => {
     const rows = menu.hidden ? [] : [...menu.querySelectorAll("button")], move = { ArrowDown: 1, ArrowUp: -1 }[key.key];
     if (rows.length && move) { key.preventDefault(); at = (at + move + rows.length) % rows.length; return offer(); }
     if (rows.length && ["Enter", "Tab"].includes(key.key)) { key.preventDefault(); return rows[at].onmousedown(key); }
     if (key.key === "Escape" && !menu.hidden) { key.stopPropagation(); menu.hidden = true; }
-    if (key.key === "Enter" && !key.shiftKey && !key.isComposing) { key.preventDefault(); form.requestSubmit(); }
+    if (key.key === "Enter" && !key.shiftKey && !key.isComposing && !TOUCH.matches) { key.preventDefault(); form.requestSubmit(); }
     if (move === -1 && (!words.value || words.value === said[back]) && said[back + 1]) { key.preventDefault(); fill(said[++back]); }
     if (move === 1 && back >= 0 && words.value === said[back]) { key.preventDefault(); fill(said[--back] ?? ""); }
   });
@@ -76,6 +78,7 @@ export function composer({ submit, stop }) {
     send(text);
     fill("");
     keep();
+    if (matchMedia("(max-width: 820px), (hover: none)").matches) words.blur();  // the keyboard leaves with the message
   };
   $("#spells").onclick = () => { fill("/"); words.focus(); words.dispatchEvent(new Event("input")); };
   form.onclick = click => click.target.closest("button, textarea") || words.focus();  // a click anywhere in the box lands in the field

@@ -1,5 +1,5 @@
 // Select part of an answer and a button offers to quote it in the next message.
-import { el, icon } from "./dom.js";
+import { dismiss, el, icon } from "./dom.js";
 
 export function quoting(onQuote) {
   const offer = Object.assign(el("button", "quote"), { type: "button", hidden: true });
@@ -17,4 +17,5 @@ export function quoting(onQuote) {
     onQuote(getSelection().toString().trim());
     getSelection().removeAllRanges();
   };
+  dismiss(() => { offer.hidden = true; getSelection().removeAllRanges(); }, target => offer.contains(target) || Boolean(getSelection().anchorNode?.parentElement?.closest(".msg.gandalf .md")?.contains(target)));
 }
