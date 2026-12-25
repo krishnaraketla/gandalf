@@ -89,6 +89,20 @@ async def test_connect_signs_in_with_microsoft_personal_accounts(home, monkeypat
     assert "Mail.Send" in seen["card"].scopes and "offline_access" in seen["card"].scopes
 
 
+async def test_outlook_lists_only_connect_until_the_account_is_signed_in(home):
+    from mcp import Client
+    from gandalf.gate import Doorkeeper, FixedGate
+    from gandalf.native import Kit, offered, serve
+
+    kit = Kit(home, Doorkeeper(FixedGate(True)))
+    assert set(offered("outlook", kit)) == {"connect"}
+    home.strongbox.put("outlook", KEPT, json.dumps({"access_token": "token-1", "expires_at": time.time() + 3600}))
+    assert set(offered("outlook", kit)) == {"connect", "inbox", "read_message", "draft", "send"}
+    home.strongbox.forget("outlook", KEPT)
+    async with Client(serve("outlook", kit)) as client:
+        assert [tool.name for tool in (await client.list_tools()).tools] == ["connect"]
+
+
 def test_drafts_sends_and_connecting_ask_first_and_reading_does_not():
     kinds = {name: work.kind for name, work in outlook_runes().items()}
     assert kinds == {"connect": "write", "inbox": "read", "read_message": "read", "draft": "write", "send": "write"}

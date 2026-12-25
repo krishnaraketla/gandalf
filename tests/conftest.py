@@ -31,9 +31,11 @@ def runes(layout: str) -> dict[str, Rune]:
 
 def wire(move: dict) -> str:
     """A move as a mind answers it: one move, with a cast's inputs as name and value pairs."""
+    move = dict(move)
+    steps = str(move.pop("next_steps", "") or "")
     if "cast" in move:
         move = {"cast": move["cast"], "inputs": [{"name": name, "value": str(value)} for name, value in move["inputs"].items()]}
-    return json.dumps({"move": move})
+    return json.dumps({"move": move, "next_steps": steps})
 
 
 def writes(site: str) -> list[str]:

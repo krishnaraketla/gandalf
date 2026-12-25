@@ -10,8 +10,11 @@ SHOWN = 4000   # how much of a rune's result the mind is shown
 
 
 def own(move: dict) -> Message:
-    """A move Gandalf made, as he made it."""
-    return Message("gandalf", json.dumps({"move": move}, ensure_ascii=False))
+    """A move Gandalf made, as he made it. next_steps sits beside the move, as the schema asks."""
+    steps = move.get("next_steps")
+    body = {key: value for key, value in move.items() if key != "next_steps"}
+    payload = {"move": body, **({"next_steps": steps} if steps else {})}
+    return Message("gandalf", json.dumps(payload, ensure_ascii=False))
 
 
 def outcome(rune: str, inputs: dict, ok: bool, text: str) -> Message:
@@ -49,7 +52,7 @@ def recall(event: dict) -> Message | None:
     text = str(event.get("text", ""))
     return {
         "user": Message("user", text),
-        "say": own({"say": text}),
+        "say": own({"say": text, **({"next_steps": event["next_steps"]} if event.get("next_steps") else {})}),
         "react": own({"react": event.get("emoji")}),
         "grew": own({"grow": text}),
         "remembered": Message("harness", f"Gandalf remembered in the {event.get('scroll', 'user')} scroll: {text}"),

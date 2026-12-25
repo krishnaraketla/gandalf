@@ -106,7 +106,7 @@ class Shopping(ScriptedMind):
 
     async def ask(self, system, prompt, shape):
         if not self.replies:
-            self.replies = [json.dumps({"move": move}) for move in self.scripts[self.turn[0] % len(self.scripts)]]
+            self.replies = [json.dumps({"move": move, "next_steps": ""}) for move in self.scripts[self.turn[0] % len(self.scripts)]]
             self.turn[0] += 1
         return await super().ask(system, prompt, shape)
 

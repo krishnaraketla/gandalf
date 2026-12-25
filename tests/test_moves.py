@@ -6,7 +6,9 @@ from gandalf.engine.draft import Forged
 
 
 def test_a_reply_is_exactly_one_move():
-    assert Reply.model_validate_json('{"move": {"say": "Done."}}').move == Say(say="Done.")
+    reply = Reply.model_validate_json('{"move": {"say": "Done."}}')
+    assert reply.move == Say(say="Done.") and reply.next_steps == ""
+    assert Reply.model_validate_json('{"move": {"say": "Searching."}, "next_steps": "Cast web.search"}').next_steps == "Cast web.search"
     with pytest.raises(ValidationError):
         Reply.model_validate_json('{"move": {"say": "Done.", "grow": "x"}}')
     with pytest.raises(ValidationError):

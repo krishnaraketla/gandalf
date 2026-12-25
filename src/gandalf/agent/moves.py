@@ -34,9 +34,10 @@ class Say(BaseModel):
 
 
 class Reply(BaseModel):
-    """Exactly one move, and nothing else."""
+    """Exactly one move, plus what still remains. Empty next_steps and no cast ends the turn."""
     model_config = ConfigDict(extra="forbid")
     move: Cast | Grow | React | Say
+    next_steps: str = ""
 
 
 def as_dict(move: Cast | Grow | React | Say) -> dict[str, Any]:

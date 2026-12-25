@@ -15,6 +15,13 @@ DESK = {  # Microsoft's sign-in for personal accounts; its v2 endpoints take no 
 }
 SCOPES = ["offline_access", "Mail.Read", "Mail.ReadWrite", "Mail.Send"]
 TRANSPORT = None  # tests put a mock transport here
+
+
+def connected(kit) -> bool:
+    """True once the user has signed Outlook in. Until then only outlook.connect is listed."""
+    return bool(kit.home.strongbox.get("outlook", KEPT))
+
+
 SUGGESTION = {"name": "outlook", "site": "https://outlook.live.com", "icon": "https://outlook.live.com/mail/favicon.ico",  # offered on the threads page until signed in
               "about": "Your own Outlook.com, Hotmail or Live mail, through Microsoft Graph. You sign in as yourself; Gandalf reads mail freely and asks before any draft or send."}
 

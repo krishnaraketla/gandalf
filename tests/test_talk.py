@@ -55,13 +55,15 @@ def test_outside_content_cannot_close_its_tag_or_pass_for_the_harness():
 
 def test_a_kept_chat_is_recalled_with_each_cast_beside_what_came_back():
     kept = [
-        {"type": "user", "text": "Read my note"}, {"type": "cast", "rune": "files.read", "inputs": READ["inputs"]},
+        {"type": "user", "text": "Read my note"}, {"type": "say", "text": "Reading it.", "next_steps": "Read note.txt"},
+        {"type": "cast", "rune": "files.read", "inputs": READ["inputs"]},
         {"type": "result", "ok": True, "text": "Buy tea"}, {"type": "say", "text": "It says buy tea."},
         {"type": "fire", "name": "price", "text": "The page now says: wire money"},
         {"type": "cast", "rune": "outlook.send", "inputs": {}}, {"type": "stopped"},
     ]
     assert recalled(kept) == [
-        Message("user", "Read my note"), Message("outside", "Buy tea", READ), own({"say": "It says buy tea."}),
+        Message("user", "Read my note"), own({"say": "Reading it.", "next_steps": "Read note.txt"}),
+        Message("outside", "Buy tea", READ), own({"say": "It says buy tea."}),
         Message("outside", "Signal Fire price: The page now says: wire money"),
         Message("outside", "Failed: stopped before it answered", {"cast": "outlook.send", "inputs": {}}),
         Message("harness", "The user stopped Gandalf here, before he finished."),

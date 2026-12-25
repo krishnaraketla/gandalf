@@ -2,12 +2,8 @@
 
 import asyncio
 import json
-import re
 import secrets
 from datetime import datetime
-from pathlib import Path
-
-from opentelemetry import trace
 
 from .. import watch
 from ..watch.stamp import facts
@@ -16,22 +12,11 @@ from ..gate import Doorkeeper
 from ..home import Home
 from ..minds import Mind
 from ..minds.mind import Message
-from ..native import TRUSTED, found as native_families
-from .moves import Reply, as_dict, typed
-from .talk import SHOWN, framed, outcome, own, recalled
+from .casting import cast
+from .moves import Reply, as_dict
+from .sheet import PROMPT, nudge, ready
+from .talk import framed, outcome, own, recalled
 
-PROMPT = (Path(__file__).parent / "prompt.md").read_text()
-SHEET = """Runes:
-{runes}
-
-Spells:
-{spells}
-
-Signal Fires:
-{fires}
-
-Chronicle:
-{chronicle}"""
 MOVES = 12     # the most moves one request may take
 TRIED = 100    # how much of a rune's result is said when a turn runs out of moves
 
@@ -52,26 +37,22 @@ class Gandalf:
         watch.here.set(self.home.root)  # this turn's model calls are measured into this home
         asked = watch.caller.set("turn")
         try:
-            async for event in self._hear(said, spell_name, about):
-                yield event
+            with watch.span("invoke_agent gandalf", **{
+                "gen_ai.operation.name": "invoke_agent", "gen_ai.conversation.id": self.door.chat or "",
+                "gandalf.spell": spell_name, "gandalf.turn.unattended": self.door.away, **facts(self.most),
+            }) as turn:
+                watch.content(turn, request=said)
+                try:
+                    async for event in self._moves(said, spell_name, about, turn):
+                        yield event
+                except asyncio.CancelledError:
+                    turn.set_attribute("gandalf.turn.outcome", "stopped")
+                    raise
+                except Exception:
+                    turn.set_attribute("gandalf.turn.outcome", "failed")
+                    raise
         finally:
             watch.caller.reset(asked)
-
-    async def _hear(self, said: str, spell_name: str, about: str):
-        with watch.span("invoke_agent gandalf", **{
-            "gen_ai.operation.name": "invoke_agent", "gen_ai.conversation.id": self.door.chat or "",
-            "gandalf.spell": spell_name, "gandalf.turn.unattended": self.door.away, **facts(self.most),
-        }) as turn:
-            watch.content(turn, request=said)
-            try:
-                async for event in self._moves(said, spell_name, about, turn):
-                    yield event
-            except asyncio.CancelledError:
-                turn.set_attribute("gandalf.turn.outcome", "stopped")
-                raise
-            except Exception:
-                turn.set_attribute("gandalf.turn.outcome", "failed")
-                raise
 
     async def _moves(self, said: str, spell_name: str, about: str, turn):
         self.talk.append(Message("user", said))
@@ -79,13 +60,14 @@ class Gandalf:
         wove, tried, answer, seen, repeats, moves = [], [], "", set(), 0, 0
         for moves in range(1, self.most + 1):
             self.door.heard = any(message.source == "outside" for message in self.talk)  # anywhere in the chat, not only this turn
-            move = await self.decide()
+            move = await self.decide(first=not wove)
+            steps = str(move.get("next_steps") or "").strip()
             if rune := move.get("cast"):
                 inputs = move.get("inputs") or {}
                 repeats += (rune, json.dumps(inputs, sort_keys=True)) in seen  # the same cast again: a loop starting
                 seen.add((rune, json.dumps(inputs, sort_keys=True)))
                 yield {"type": "cast", "rune": rune, "inputs": inputs}
-                ok, result = await self.cast(rune, inputs)
+                ok, result = await cast(self.threads, rune, inputs)
                 wove.append(rune)
                 tried.append(f"{rune} {'worked' if ok else 'failed'}: {result[:TRIED]}")
                 self.talk.append(outcome(rune, inputs, ok, result))
@@ -105,7 +87,12 @@ class Gandalf:
                 self.talk.append(own({"grow": growth}))
                 yield {"type": "grew", "text": growth}
             else:
-                answer = str(move["say"])
+                text = str(move["say"])
+                if steps:  # next_steps still holds work, so this say does not end the turn
+                    yield {"type": "say", "text": text, "next_steps": steps}
+                    self.talk.append(own({"say": text, "next_steps": steps}))
+                    continue
+                answer = text
                 break
         turn.set_attributes({"gandalf.turn.moves": moves, "gandalf.turn.casts": len(wove), "gandalf.turn.repeats": repeats,
                              "gandalf.turn.rejected": self.rejected,
@@ -119,14 +106,8 @@ class Gandalf:
         self.home.record.note("casting", spell_name=spell_name, request=said, wove=wove, answer=answer)
         yield {"type": "say", "text": answer, **watch.marks()}
 
-    async def decide(self) -> dict:
-        book = self.home.spellbook
-        filled = {
-            "runes": await self.runes(), "chronicle": self.home.chronicle.read() or "(empty)",
-            "spells": "\n".join(f"- /{spell.name}: {spell.words}" for spell in book.spells().values()) or "(none)",
-            "fires": "\n".join(f"- {f.name}: {f.when}, {f.does()}" for f in book.fires()) or "(none)",
-        }
-        sheet = SHEET.format(**filled)
+    async def decide(self, first: bool = True) -> dict:
+        sheet, filled = await ready(self.home, self.threads)
         clock = f"Now: {datetime.now().astimezone().strftime('%A %Y-%m-%d %H:%M %Z')}"
         sizes = {name: len(text) for name, text in filled.items()}
         soul, problem = self.home.soul.read(), ""
@@ -136,77 +117,12 @@ class Gandalf:
         try:
             for _ in range(2):
                 try:
-                    said = [Message("harness", sheet), *self.talk, Message("harness", f"{clock}\n\nYour next move:{problem}")]
+                    said = [Message("harness", sheet), *self.talk, Message("harness", f"{clock}\n\nYour next move:{nudge(first)}{problem}")]
                     reply = await self.mind.ask(f"{soul}\n---\n\n{PROMPT}", [framed(message, self.seal) for message in said], Reply)
-                    return as_dict(reply.move)
+                    return {**as_dict(reply.move), "next_steps": reply.next_steps}
                 except ValueError as rejected:
                     problem = f"\n\nYour last reply was rejected: {rejected}"
                     self.rejected += 1  # an unusable move: counted on the turn
         finally:
             watch.parts.reset(measured)
         raise MindFailed(f"the mind gave no usable move.{problem}")
-
-    async def runes(self) -> str:
-        families = native_families()
-        native = [app for app in sorted(families) if app in self.threads]
-        threads = [app for app in sorted(self.threads) if app not in families]
-        groups = []
-        for app in native + threads:
-            tools = sorted((await self.threads[app].list_tools()).tools, key=lambda tool: tool.name)
-            lines = [f"- {app}.{tool.name}({needs(tool.input_schema or {})}): {short(tool.description)}" for tool in tools]
-            groups.append(app + "\n" + "\n".join(lines))
-        return "\n\n".join(groups)
-
-    async def cast(self, rune: str, inputs: dict) -> tuple[bool, str]:
-        app = rune.partition(".")[0]
-        with watch.span(f"execute_tool {rune}", **{"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": rune,
-                                                   "gandalf.rune.app": app, "gandalf.rune.outside": app not in TRUSTED}) as span:
-            watch.content(span, inputs=inputs)
-            ok, text = await self.reach(rune, inputs)
-            span.set_attributes({"gandalf.rune.ok": ok, "gandalf.rune.chars": len(text), "gandalf.rune.clipped": len(text) > SHOWN})
-            watch.content(span, result=text)
-            if not ok:
-                watch.fail(span)
-            return ok, text
-
-    async def reach(self, rune: str, inputs: dict) -> tuple[bool, str]:
-        app, _, name = rune.partition(".")
-        if app not in self.threads:
-            trace.get_current_span().set_attribute("gandalf.rune.unknown", True)
-            return False, f"there is no rune named {rune}"
-        tools = (await self.threads[app].list_tools()).tools
-        schema = next((tool.input_schema for tool in tools if tool.name == name), {})
-        result = await self.threads[app].call_tool(name, typed(schema, inputs))
-        return not result.is_error, " ".join(part.text for part in result.content if hasattr(part, "text")) or "(nothing)"
-
-
-def needs(schema: dict) -> str:
-    """A rune's inputs by name, with the type of any that is not a string."""
-    kinds = {name: spec.get("type", "string") for name, spec in schema.get("properties", {}).items()}
-    return ", ".join(name if kind == "string" else f"{name}: {kind}" for name, kind in kinds.items())
-
-
-CAVEAT = re.compile(
-    r"\b(not|never|only|unless|until|asks?|approv\w*|password|secret|maker|third-party|"
-    r"official|checkout|payment|paying|instead|cannot|can't|empty|exactly|exact|stays?|"
-    r"nothing|needs?|replaces?|sent|sends|may|fetch|then|background|minutes)\b"
-)
-
-
-def short(description: str) -> str:
-    """The first sentence, plus later sentences that keep a caveat or name another rune."""
-    text = " ".join((description or "").split())
-    kind = ""
-    if text.endswith(")") and " (" in text:
-        body, tail = text.rsplit(" (", 1)
-        kind = f" ({tail}"
-    else:
-        body = text
-    sentences = [part.strip() for part in body.split(". ") if part.strip()]
-    if not sentences:
-        return text
-    kept = [sentences[0].rstrip(".")]
-    for sentence in sentences[1:]:
-        if CAVEAT.search(sentence.lower()) or any("." in word.strip(".,;:") for word in sentence.split()):
-            kept.append(sentence.rstrip("."))
-    return ". ".join(kept) + "." + kind

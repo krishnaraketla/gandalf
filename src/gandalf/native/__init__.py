@@ -135,12 +135,25 @@ def tool(work) -> Tool:
                 input_schema={"type": "object", "properties": properties, "required": required})
 
 
+def offered(thread: str, kit: Kit, runes: dict[str, Callable] | None = None) -> dict[str, Callable]:
+    """The runes of one native thread that may be listed. A thread that needs a sign-in lists only connect until then."""
+    runes = found()[thread] if runes is None else runes
+    try:
+        package = importlib.import_module(f"{__name__}.{thread}")
+    except ModuleNotFoundError:
+        return runes
+    check = getattr(package, "connected", None)
+    if check is None or check(kit):
+        return runes
+    return {name: work for name, work in runes.items() if name == "connect"}
+
+
 def serve(thread: str, kit: Kit) -> Server:
     """One native thread, as an MCP server inside Gandalf's own process."""
     runes = found()[thread]
 
     async def list_tools(context, params) -> ListToolsResult:
-        return ListToolsResult(tools=[tool(work) for work in runes.values()])
+        return ListToolsResult(tools=[tool(work) for work in offered(thread, kit, runes).values()])
 
     async def call_tool(context, params) -> CallToolResult:
         given = params.arguments or {}

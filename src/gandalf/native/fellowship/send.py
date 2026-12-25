@@ -35,7 +35,7 @@ async def send(kit: Kit, task: Annotated[str, "the whole task, written to stand 
                     async for event in Gandalf(kit.summon(), own.threads, kit.home, door, moves=MOVES).hear(task, f"companion {job.id}"):
                         if event["type"] == "cast":
                             job.steps.append(event["rune"])
-                        elif event["type"] == "say":
+                        elif event["type"] == "say" and not event.get("next_steps"):
                             job.outcome = event["text"]
             job.state = "done"
         except asyncio.CancelledError:

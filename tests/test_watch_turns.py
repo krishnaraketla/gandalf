@@ -49,7 +49,7 @@ async def test_one_turn_is_one_trace_of_its_casts_and_approvals(home):
     assert home.record.entries("casting")[-1]["trace"] == kept["trace"]  # and so does the Record
     [span] = rows(home, "select attributes from spans where name = 'invoke_agent gandalf'")
     stamped = json.loads(span["attributes"])
-    assert stamped["gandalf.harness"] == "grouped-runes-short-desc" and stamped["gandalf.turn.cap"] == 12
+    assert stamped["gandalf.harness"] == "grouped-runes-full-desc" and stamped["gandalf.turn.cap"] == 12
     assert stamped["gandalf.price_date"] and len(stamped["gandalf.prompt_hash"]) == 16
 
 

@@ -1,4 +1,5 @@
 import hashlib
+import os
 
 from openai import AsyncOpenAI
 
@@ -18,10 +19,14 @@ class GptMind:
         routed = openai_messages(self.model, system, prompt)
         # Same system prompt, same key: OpenAI sends those requests to the server that holds their cached prefix.
         cache_key = "gandalf-" + hashlib.sha256(system.encode()).hexdigest()[:16]
+        extra = {}
+        if effort := os.environ.get("GANDALF_EFFORT"):
+            extra["reasoning"] = {"effort": effort}
         with watch.model_call("openai", self.model, system, prompt) as answered:
             reply = await self.client.responses.parse(
                 model=self.model, text_format=shape,  # shape constrained by the API itself
                 prompt_cache_key=cache_key,
+                **extra,
                 **routed,
             )
             answered(reply.usage, reply.model, reply.status, reply.output_parsed)

@@ -17,8 +17,8 @@ async def search_runes(kit: Kit, words: Annotated[str, "words to look for in a r
             for tool in tools:
                 found.append((f"{app}.{tool.name}", tool.description, (tool.input_schema or {}).get("properties") or {}))
     else:
-        for app, runes in sorted(native.found().items()):
-            for name, work in sorted(runes.items()):
+        for app in sorted(native.found()):
+            for name, work in sorted(native.offered(app, kit).items()):
                 tool = native.tool(work)
                 found.append((f"{app}.{name}", tool.description, tool.input_schema.get("properties") or {}))
     scored = []

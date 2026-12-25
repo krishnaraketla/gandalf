@@ -69,6 +69,21 @@ async def test_gpt_mind_sends_developer_for_sol(monkeypatch):
     assert await mind.ask("System.", "User?", Answer) == Answer(say="ok")
     assert "instructions" not in parse.sent
     assert parse.sent["input"][0]["role"] == "developer"
+    assert "reasoning" not in parse.sent
+
+
+async def test_gpt_mind_sends_effort_when_asked(monkeypatch):
+    monkeypatch.setenv("GANDALF_EFFORT", "medium")
+    mind = GptMind("gpt-5.4-mini")
+
+    async def parse(**sent):
+        parse.sent = sent
+        return SimpleNamespace(usage=SimpleNamespace(input_tokens=1, output_tokens=1),
+                               model=sent["model"], status="completed", output_parsed=Answer(say="ok"))
+
+    mind.client = SimpleNamespace(responses=SimpleNamespace(parse=parse))
+    assert await mind.ask("System.", "User?", Answer) == Answer(say="ok")
+    assert parse.sent["reasoning"] == {"effort": "medium"}
 
 
 async def test_claude_mind_sends_cached_system(monkeypatch):

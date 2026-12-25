@@ -114,6 +114,22 @@ async def test_a_fact_remembered_later_in_a_chat_that_holds_outside_content_stay
     assert "(unconfirmed: came after outside content): Loves Dune" in home.chronicle.read()  # what was read is still in the chat
 
 
+async def test_a_say_with_next_steps_does_not_end_the_turn(summon):
+    async with summon.threads() as (threads, _, _):
+        events = await heard(summon(threads, {"say": "Searching for Dune.", "next_steps": "Search the shelf for Dune."},
+                                    SEARCH, {"say": "Dune is on the shelf."}),
+                             "Find Dune")
+    assert [event["type"] for event in events] == ["say", "cast", "result", "say"]
+    assert events[0] == {"type": "say", "text": "Searching for Dune.", "next_steps": "Search the shelf for Dune."}
+    assert events[-1]["text"] == "Dune is on the shelf." and "next_steps" not in events[-1]
+
+
+async def test_a_plain_say_still_ends_the_turn(summon):
+    async with summon.threads() as (threads, _, _):
+        events = await heard(summon(threads, {"say": "Hello."}, SEARCH), "Hi")
+    assert events == [{"type": "say", "text": "Hello."}]
+
+
 async def test_a_muddled_reply_is_asked_again_then_given_up_on(summon):
     async with summon.threads() as (threads, _, _):
         events = await heard(summon(threads, "Let me think.", {"say": "Hello."}), "Hi")
@@ -175,6 +191,14 @@ async def test_the_mail_rule_uses_the_mail_runes_on_the_sheet(summon):
         gandalf = summon(threads, {"say": "Ready."})
         await heard(gandalf, "Hello")
     rules = gandalf.mind.systems[0]
+    assert "cast `web.search` before you say" in rules
+    assert "cast `chronicle.remember` first, then search" in rules
+    assert "watching a film at 8 pm" in rules
+    assert "`remind` is the words said when the fire goes off" in rules
+    assert "Put the delay or clock time in `when`" in rules
+    assert "I look it up and then I explain" in rules
+    assert "put that work in `next_steps`" in rules
+    assert "If `next_steps` is empty and you are not casting a rune, the turn ends." in rules
     assert "For mail, cast the mail runes the sheet lists for the account the user means" in rules
     assert "If they did not name an account, use a connected mail thread" in rules
     assert "outlook.inbox" not in rules
@@ -183,15 +207,20 @@ async def test_the_mail_rule_uses_the_mail_runes_on_the_sheet(summon):
 
 async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
     class Shown(ScriptedMind):
+        def __init__(self, *replies):
+            super().__init__(*replies)
+            self.turns = []
+
         async def ask(self, system, prompt, shape):
-            self.shown = [message.text for message in prompt]
+            self.turns.append([message.text for message in prompt])
+            self.shown = self.turns[-1]
             return await super().ask(system, prompt, shape)
 
     async with summon.threads() as (threads, _, _):
         mind = Shown(wire(SEARCH), wire({"say": "Dune is rated 4.3."}))
         gandalf = Gandalf(mind, threads, summon.home, summon.door)
         await heard(gandalf, "How is Dune rated?")
-        first = mind.shown
+        opening, first = mind.turns
         mind.replies.append(wire({"say": "Still 4.3."}))
         await heard(gandalf, "And again?")
         later = mind.shown
@@ -199,8 +228,11 @@ async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
     assert "\nRunes:\n" in sheet and "Now:" not in sheet
     assert sheet.index("\nRunes:\n") < sheet.index("\nSpells:\n") < sheet.index("\nSignal Fires:\n") < sheet.index("\nChronicle:\n")
     assert "\nNow: " in clock and clock.index("Now:") < clock.index("Your next move:")
+    assert "cast web.search before you say" in opening[-1]
+    assert "cast web.search before you say" not in clock  # after a cast, the reminder is gone
     assert later[0] == sheet  # the prefix holds across moves
     assert later[1:1 + len(talk)] == talk  # talk only grows
+    assert "cast web.search before you say" in later[-1]  # a new turn still asks for the lookup first
     runes = sheet.split("\nSpells:\n")[0]
     assert "\nbrowser\n- browser." in runes and "\nfiles\n- files." in runes
     assert runes.index("\nbrowser\n") < runes.index("\nfiles\n") < runes.index("\nbookshelf\n")
@@ -208,5 +240,7 @@ async def test_the_prompt_keeps_a_stable_prefix_and_puts_the_clock_last(summon):
     assert names[:1] and "- bookshelf.search_books(query): " in sheet
     assert "does not send the form" in sheet and "ask first" in sheet
     assert "maker publishes a server" in sheet
-    assert "last tab stays open" in sheet and "Nothing is sent" in sheet
-    assert "exact version" in sheet and "Nothing of the user's is sent" in sheet
+    assert "Ordinary clicks run" in sheet and "Then read it, or click and type on it" in sheet
+    assert "- outlook.connect(" in sheet and "- outlook.inbox(" not in sheet
+    assert '    fields: the form as JSON, each field\'s label to its value, such as {"First name": "Ana"' in sheet
+    assert "    text: what to type; empty when typing a secret" in sheet
