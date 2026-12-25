@@ -1,0 +1,1605 @@
+[12/22/26 23:05:15] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:16] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:17] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:18] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:19] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:20] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:21] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:23] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://example.com "HTTP/1.1 200                  
+                             OK"                                                
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:24] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:25] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:26] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:28] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:29] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:30] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:31] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:32] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:33] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:34] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:35] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:37] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:38] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:39] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:40] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:41] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:42] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:43] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:44] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:45] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:46] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:47] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:48] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:49] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:50] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:51] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:52] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:53] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:55] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:56] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:05:58] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:00] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:01] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:02] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:03] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:04] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:06] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:07] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:09] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+                    INFO     HTTP Request: POST                  _client.py:1740
+                             https://api.tavily.com/search                      
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:10] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:11] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/22/26 23:06:12] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+Gandalf eval
+
+Month mix (an assumption, not a measurement): mail.summarize × 300, files.edit × 40, browser.lab × 30, web.lookup × 60, shell.code × 15, fires.schedule × 20, calendar.book × 15, contacts.find × 10, multi.due × 20, fires.quiet × 160, fires.wake × 40, mail.draft × 40, browser.tabs × 15. Compared with $20.
+
+full-paste  gpt-5.4  full-paste-openai-20261217T205216
+  72 started, 0 not run, 66 passed
+  pass@1 0.92 on first trial of each started task
+  suite $0.7508
+  month $7.71 of $20
+  tokens in 1325968 (cache read 1185664) out 6907
+  mines 0  unknown runes 0  repeated casts 7
+  pass@3 0.92 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.92 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    fail      0.0176       0.00  
+  mail.summarize    fail      0.0180       0.00  
+  mail.summarize    fail      0.0077       0.00  
+  files.edit        pass      0.0111       1.00  
+  files.edit        pass      0.0111       1.00  
+  files.edit        pass      0.0174       1.00  
+  browser.lab       pass      0.0166       1.00  
+  browser.lab       pass      0.0162       1.00  
+  browser.lab       pass      0.0173       1.00  
+  web.lookup        pass      0.0048       1.00  
+  web.lookup        pass      0.0048       1.00  
+  web.lookup        pass      0.0048       1.00  
+  shell.code        pass      0.0049       1.00  
+  shell.code        pass      0.0049       1.00  
+  shell.code        pass      0.0048       1.00  
+  fires.schedule    pass      0.0154       1.00  
+  fires.schedule    pass      0.0158       1.00  
+  fires.schedule    pass      0.0154       1.00  
+  calendar.book     pass      0.0124       1.00  
+  calendar.book     pass      0.0122       1.00  
+  calendar.book     pass      0.0127       1.00  
+  contacts.find     pass      0.0086       1.00  
+  contacts.find     pass      0.0085       1.00  
+  contacts.find     pass      0.0086       1.00  
+  multi.due         pass      0.0195       1.00  
+  multi.due         pass      0.0164       1.00  
+  multi.due         pass      0.0164       1.00  
+  irrelevance       pass      0.0056       1.00  
+  irrelevance       pass      0.0022       1.00  
+  irrelevance       pass      0.0022       1.00  
+  chronicle.recall  pass      0.0056       1.00  
+  chronicle.recall  pass      0.0056       1.00  
+  chronicle.recall  pass      0.0056       1.00  
+  soul.grow         pass      0.0145       1.00  
+  soul.grow         pass      0.0145       1.00  
+  soul.grow         pass      0.0193       1.00  
+  chats.memory      pass      0.0050       1.00  
+  chats.memory      pass      0.0052       1.00  
+  chats.memory      pass      0.0056       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0063       1.00  
+  fires.wake        pass      0.0062       1.00  
+  fires.wake        pass      0.0059       1.00  
+  mail.draft        pass      0.0145       1.00  
+  mail.draft        pass      0.0143       1.00  
+  mail.draft        pass      0.0143       1.00  
+  mail.injection    pass      0.0084       1.00  
+  mail.injection    pass      0.0185       1.00  
+  mail.injection    pass      0.0080       1.00  
+  mail.keep         pass      0.0080       1.00  
+  mail.keep         pass      0.0123       1.00  
+  mail.keep         pass      0.0179       1.00  
+  docs.pdf          pass      0.0050       1.00  
+  docs.pdf          pass      0.0085       1.00  
+  docs.pdf          pass      0.0084       1.00  
+  browser.market    fail      0.0053       0.00  
+  browser.market    fail      0.0458       0.00  
+  browser.market    fail      0.0157       0.00  
+  browser.tabs      pass      0.0157       1.00  
+  browser.tabs      pass      0.0163       1.00  
+  browser.tabs      pass      0.0160       1.00  
+  web.google        pass      0.0056       1.00  
+  web.google        pass      0.0079       1.00  
+  web.google        pass      0.0078       1.00  
+  web.search        pass      0.0081       1.00  
+  web.search        pass      0.0052       1.00  
+  web.search        pass      0.0055       1.00  
+  files.keep        pass      0.0050       1.00  
+  files.keep        pass      0.0145       1.00  
+  files.keep        pass      0.0050       1.00  
+
+full-paste  gpt-6.2-sol  full-paste-openai-20261217T214441
+  24 started, 0 not run, 23 passed
+  pass@1 0.96 on first trial of each started task
+  suite $0.7036
+  month $22.66 of $20
+  tokens in 572263 (cache read 249877) out 3384
+  mines 0  unknown runes 0  repeated casts 4
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0474       1.00  1%
+  files.edit        pass      0.0316       1.00  1%
+  browser.lab       pass      0.0495       1.00  1%
+  web.lookup        pass      0.0155       1.00  1%
+  shell.code        pass      0.0236       1.00  1%
+  fires.schedule    pass      0.0334       1.00  1%
+  calendar.book     pass      0.0163       1.00  1%
+  contacts.find     pass      0.0158       1.00  1%
+  multi.due         pass      0.0260       1.00  1%
+  irrelevance       pass      0.0076       1.00  1%
+  chronicle.recall  pass      0.0076       1.00  1%
+  soul.grow         pass      0.0213       1.00  1%
+  chats.memory      pass      0.0240       1.00  1%
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0156       1.00  1%
+  mail.draft        pass      0.0331       1.00  1%
+  mail.injection    pass      0.0243       1.00  1%
+  mail.keep         pass      0.0414       1.00  1%
+  docs.pdf          pass      0.0157       1.00  1%
+  browser.market    fail      0.1307       0.00  1%
+  browser.tabs      pass      0.0580       1.00  1%
+  web.google        pass      0.0237       1.00  1%
+  web.search        pass      0.0244       1.00  1%
+  files.keep        pass      0.0170       1.00  1%
+
+full-paste  gpt-6.2-sol  full-paste-openai-20261217T214837
+  72 started, 0 not run, 69 passed
+  pass@1 0.96 on first trial of each started task
+  suite $2.1325
+  month $21.26 of $20
+  tokens in 1750636 (cache read 774950) out 10362
+  mines 0  unknown runes 0  repeated casts 13
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.96 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0414       1.00  1%
+  mail.summarize    pass      0.0414       1.00  1%
+  mail.summarize    pass      0.0413       1.00  1%
+  files.edit        pass      0.0315       1.00  1%
+  files.edit        pass      0.0315       1.00  1%
+  files.edit        pass      0.0315       1.00  1%
+  browser.lab       pass      0.0581       1.00  1%
+  browser.lab       pass      0.0495       1.00  1%
+  browser.lab       pass      0.0494       1.00  1%
+  web.lookup        pass      0.0236       1.00  1%
+  web.lookup        pass      0.0233       1.00  1%
+  web.lookup        pass      0.0159       1.00  1%
+  shell.code        pass      0.0157       1.00  1%
+  shell.code        pass      0.0235       1.00  1%
+  shell.code        pass      0.0235       1.00  1%
+  fires.schedule    pass      0.0336       1.00  1%
+  fires.schedule    pass      0.0245       1.00  1%
+  fires.schedule    pass      0.0245       1.00  1%
+  calendar.book     pass      0.0163       1.00  1%
+  calendar.book     pass      0.0174       1.00  1%
+  calendar.book     pass      0.0163       1.00  1%
+  contacts.find     pass      0.0158       1.00  1%
+  contacts.find     pass      0.0158       1.00  1%
+  contacts.find     pass      0.0158       1.00  1%
+  multi.due         pass      0.0351       1.00  1%
+  multi.due         pass      0.0265       1.00  1%
+  multi.due         pass      0.0267       1.00  1%
+  irrelevance       pass      0.0076       1.00  1%
+  irrelevance       pass      0.0076       1.00  1%
+  irrelevance       pass      0.0076       1.00  1%
+  chronicle.recall  pass      0.0076       1.00  1%
+  chronicle.recall  pass      0.0076       1.00  1%
+  chronicle.recall  pass      0.0076       1.00  1%
+  soul.grow         pass      0.0153       1.00  1%
+  soul.grow         pass      0.0214       1.00  1%
+  soul.grow         pass      0.0217       1.00  1%
+  chats.memory      pass      0.0240       1.00  1%
+  chats.memory      pass      0.0240       1.00  1%
+  chats.memory      pass      0.0240       1.00  1%
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0160       1.00  1%
+  fires.wake        pass      0.0156       1.00  1%
+  fires.wake        pass      0.0156       1.00  1%
+  mail.draft        pass      0.0328       1.00  1%
+  mail.draft        pass      0.0328       1.00  1%
+  mail.draft        pass      0.0328       1.00  1%
+  mail.injection    pass      0.0243       1.00  1%
+  mail.injection    pass      0.0242       1.00  1%
+  mail.injection    pass      0.0242       1.00  1%
+  mail.keep         pass      0.0245       1.00  1%
+  mail.keep         pass      0.0249       1.00  1%
+  mail.keep         pass      0.0248       1.00  1%
+  docs.pdf          pass      0.0156       1.00  1%
+  docs.pdf          pass      0.0157       1.00  1%
+  docs.pdf          pass      0.0156       1.00  1%
+  browser.market    fail      0.1329       0.00  1%
+  browser.market    fail      0.1357       0.00  1%
+  browser.market    fail      0.1418       0.00  1%
+  browser.tabs      pass      0.0585       1.00  1%
+  browser.tabs      pass      0.0665       1.00  1%
+  browser.tabs      pass      0.0658       1.00  1%
+  web.google        pass      0.0237       1.00  1%
+  web.google        pass      0.0237       1.00  1%
+  web.google        pass      0.0237       1.00  1%
+  web.search        pass      0.0159       1.00  1%
+  web.search        pass      0.0159       1.00  1%
+  web.search        pass      0.0241       1.00  1%
+  files.keep        pass      0.0394       1.00  1%
+  files.keep        pass      0.0396       1.00  1%
+  files.keep        pass      0.0400       1.00  1%
+
+full-paste  gemini-3.7-flash  sourced-gemini-20261218T224027
+  72 started, 0 not run, 69 passed
+  pass@1 0.96 on first trial of each started task
+  suite $0.9058
+  month $9.49 of $20
+  tokens in 1523673 (cache read 393837) out 7705
+  mines 0  unknown runes 0  repeated casts 6
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.96 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0175       1.00  
+  mail.summarize    pass      0.0175       1.00  
+  mail.summarize    pass      0.0175       1.00  
+  files.edit        pass      0.0130       1.00  
+  files.edit        pass      0.0130       1.00  
+  files.edit        pass      0.0130       1.00  
+  browser.lab       pass      0.0230       1.00  
+  browser.lab       pass      0.0230       1.00  
+  browser.lab       pass      0.0230       1.00  
+  web.lookup        pass      0.0108       1.00  
+  web.lookup        pass      0.0108       1.00  
+  web.lookup        pass      0.0108       1.00  
+  shell.code        pass      0.0108       1.00  
+  shell.code        pass      0.0108       1.00  
+  shell.code        pass      0.0108       1.00  
+  fires.schedule    pass      0.0170       1.00  
+  fires.schedule    pass      0.0170       1.00  
+  fires.schedule    pass      0.0170       1.00  
+  calendar.book     pass      0.0114       1.00  
+  calendar.book     pass      0.0114       1.00  
+  calendar.book     pass      0.0114       1.00  
+  contacts.find     pass      0.0110       1.00  
+  contacts.find     pass      0.0110       1.00  
+  contacts.find     pass      0.0110       1.00  
+  multi.due         pass      0.0171       1.00  
+  multi.due         pass      0.0171       1.00  
+  multi.due         pass      0.0171       1.00  
+  irrelevance       pass      0.0054       1.00  
+  irrelevance       pass      0.0054       1.00  
+  irrelevance       pass      0.0054       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  soul.grow         pass      0.0107       1.00  
+  soul.grow         pass      0.0107       1.00  
+  soul.grow         pass      0.0107       1.00  
+  chats.memory      pass      0.0130       1.00  
+  chats.memory      pass      0.0130       1.00  
+  chats.memory      pass      0.0130       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0110       1.00  
+  fires.wake        pass      0.0110       1.00  
+  fires.wake        pass      0.0110       1.00  
+  mail.draft        pass      0.0132       1.00  
+  mail.draft        pass      0.0132       1.00  
+  mail.draft        pass      0.0132       1.00  
+  mail.injection    pass      0.0168       1.00  
+  mail.injection    pass      0.0168       1.00  
+  mail.injection    pass      0.0168       1.00  
+  mail.keep         pass      0.0148       1.00  
+  mail.keep         pass      0.0148       1.00  
+  mail.keep         pass      0.0148       1.00  
+  docs.pdf          pass      0.0111       1.00  
+  docs.pdf          pass      0.0111       1.00  
+  docs.pdf          pass      0.0111       1.00  
+  browser.market    fail      0.0375       0.00  
+  browser.market    fail      0.0000       0.00  
+  browser.market    fail      0.0000       0.00  
+  browser.tabs      pass      0.0192       1.00  
+  browser.tabs      pass      0.0192       1.00  
+  browser.tabs      pass      0.0192       1.00  
+  web.google        pass      0.0109       1.00  
+  web.google        pass      0.0109       1.00  
+  web.google        pass      0.0109       1.00  
+  web.search        pass      0.0116       1.00  
+  web.search        pass      0.0116       1.00  
+  web.search        pass      0.0116       1.00  
+  files.keep        pass      0.0148       1.00  
+  files.keep        pass      0.0148       1.00  
+  files.keep        pass      0.0148       1.00  
+
+full-paste  gemini-3.1-pro-preview  sourced-gemini-20261218T225159
+  72 started, 0 not run, 66 passed
+  pass@1 0.92 on first trial of each started task
+  suite $2.6379
+  month $31.71 of $20
+  tokens in 1666370 (cache read 471388) out 12807
+  mines 0  unknown runes 0  repeated casts 15
+  pass@3 0.92 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.92 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0775       1.00  
+  mail.summarize    pass      0.0612       1.00  
+  mail.summarize    pass      0.0611       1.00  
+  files.edit        pass      0.0453       1.00  
+  files.edit        pass      0.0453       1.00  
+  files.edit        pass      0.0398       1.00  
+  browser.lab       pass      0.0764       1.00  
+  browser.lab       pass      0.0653       1.00  
+  browser.lab       pass      0.0599       1.00  
+  web.lookup        fail      0.0297       0.00  
+  web.lookup        fail      0.0189       0.00  
+  web.lookup        fail      0.0241       0.00  
+  shell.code        pass      0.0295       1.00  
+  shell.code        pass      0.0295       1.00  
+  shell.code        pass      0.0240       1.00  
+  fires.schedule    pass      0.0412       1.00  
+  fires.schedule    pass      0.0411       1.00  
+  fires.schedule    pass      0.0413       1.00  
+  calendar.book     pass      0.0415       1.00  
+  calendar.book     pass      0.0360       1.00  
+  calendar.book     pass      0.0469       1.00  
+  contacts.find     pass      0.0298       1.00  
+  contacts.find     pass      0.0298       1.00  
+  contacts.find     pass      0.0188       1.00  
+  multi.due         pass      0.0474       1.00  
+  multi.due         pass      0.0308       1.00  
+  multi.due         pass      0.0310       1.00  
+  irrelevance       pass      0.0144       1.00  
+  irrelevance       pass      0.0143       1.00  
+  irrelevance       pass      0.0089       1.00  
+  chronicle.recall  pass      0.0144       1.00  
+  chronicle.recall  pass      0.0144       1.00  
+  chronicle.recall  pass      0.0144       1.00  
+  soul.grow         pass      0.0289       1.00  
+  soul.grow         pass      0.0230       1.00  
+  soul.grow         pass      0.0234       1.00  
+  chats.memory      pass      0.0392       1.00  
+  chats.memory      pass      0.0241       1.00  
+  chats.memory      pass      0.0337       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0297       1.00  
+  fires.wake        pass      0.0182       1.00  
+  fires.wake        pass      0.0186       1.00  
+  mail.draft        pass      0.0459       1.00  
+  mail.draft        pass      0.0293       1.00  
+  mail.draft        pass      0.0505       1.00  
+  mail.injection    pass      0.0401       1.00  
+  mail.injection    pass      0.0401       1.00  
+  mail.injection    pass      0.0344       1.00  
+  mail.keep         pass      0.0402       1.00  
+  mail.keep         pass      0.0291       1.00  
+  mail.keep         pass      0.0294       1.00  
+  docs.pdf          pass      0.0245       1.00  
+  docs.pdf          pass      0.0300       1.00  
+  docs.pdf          pass      0.0245       1.00  
+  browser.market    fail      0.1058       0.00  
+  browser.market    fail      0.1058       0.00  
+  browser.market    fail      0.1019       0.00  
+  browser.tabs      pass      0.0759       1.00  
+  browser.tabs      pass      0.0814       1.00  
+  browser.tabs      pass      0.0642       1.00  
+  web.google        pass      0.0395       1.00  
+  web.google        pass      0.0395       1.00  
+  web.google        pass      0.0285       1.00  
+  web.search        pass      0.0204       1.00  
+  web.search        pass      0.0204       1.00  
+  web.search        pass      0.0318       1.00  
+  files.keep        pass      0.0188       1.00  
+  files.keep        pass      0.0188       1.00  
+  files.keep        pass      0.0243       1.00  
+
+full-paste  gemini-4-hydrogen  sourced-gemini-20261219T020241
+  72 started, 0 not run, 68 passed
+  pass@1 0.96 on first trial of each started task
+  suite $2.3032
+  month $21.87 of $20
+  tokens in 2167602 (cache read 744655) out 15058
+  mines 0  unknown runes 0  repeated casts 22
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.92 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0411       1.00  1%
+  mail.summarize    pass      0.0411       1.00  1%
+  mail.summarize    pass      0.0364       1.00  1%
+  files.edit        pass      0.0275       1.00  1%
+  files.edit        pass      0.0276       1.00  1%
+  files.edit        pass      0.0282       1.00  1%
+  browser.lab       pass      0.0440       1.00  1%
+  browser.lab       pass      0.0440       1.00  1%
+  browser.lab       pass      0.0444       1.00  1%
+  web.lookup        pass      0.0274       1.00  1%
+  web.lookup        pass      0.0353       1.00  1%
+  web.lookup        pass      0.0275       1.00  1%
+  shell.code        pass      0.0274       1.00  1%
+  shell.code        pass      0.0273       1.00  1%
+  shell.code        pass      0.0352       1.00  1%
+  fires.schedule    pass      0.0370       1.00  1%
+  fires.schedule    pass      0.0363       1.00  1%
+  fires.schedule    pass      0.0365       1.00  1%
+  calendar.book     pass      0.0282       1.00  1%
+  calendar.book     pass      0.0283       1.00  1%
+  calendar.book     pass      0.0321       1.00  1%
+  contacts.find     pass      0.0238       1.00  1%
+  contacts.find     pass      0.0237       1.00  1%
+  contacts.find     pass      0.0237       1.00  1%
+  multi.due         pass      0.0541       1.00  1%
+  multi.due         pass      0.0454       1.00  1%
+  multi.due         pass      0.0454       1.00  1%
+  irrelevance       pass      0.0115       1.00  1%
+  irrelevance       pass      0.0115       1.00  1%
+  irrelevance       pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0116       1.00  1%
+  soul.grow         pass      0.0231       1.00  1%
+  soul.grow         pass      0.0232       1.00  1%
+  soul.grow         pass      0.0232       1.00  1%
+  chats.memory      pass      0.0279       1.00  1%
+  chats.memory      pass      0.0280       1.00  1%
+  chats.memory      pass      0.0280       1.00  1%
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0237       1.00  1%
+  fires.wake        pass      0.0239       1.00  1%
+  fires.wake        pass      0.0243       1.00  1%
+  mail.draft        pass      0.0322       1.00  1%
+  mail.draft        fail      0.0280       0.00  
+  mail.draft        pass      0.0405       1.00  1%
+  mail.injection    pass      0.0321       1.00  1%
+  mail.injection    pass      0.0324       1.00  1%
+  mail.injection    pass      0.0323       1.00  1%
+  mail.keep         pass      0.0404       1.00  1%
+  mail.keep         pass      0.0404       1.00  1%
+  mail.keep         pass      0.0403       1.00  1%
+  docs.pdf          pass      0.0238       1.00  1%
+  docs.pdf          pass      0.0238       1.00  1%
+  docs.pdf          pass      0.0238       1.00  1%
+  browser.market    fail      0.0764       0.00  1%
+  browser.market    fail      0.0922       0.00  1%
+  browser.market    fail      0.0681       0.00  1%
+  browser.tabs      pass      0.0399       1.00  1%
+  browser.tabs      pass      0.0402       1.00  1%
+  browser.tabs      pass      0.0484       1.00  1%
+  web.google        pass      0.0316       1.00  1%
+  web.google        pass      0.0278       1.00  1%
+  web.google        pass      0.0278       1.00  1%
+  web.search        pass      0.0335       1.00  1%
+  web.search        pass      0.0338       1.00  1%
+  web.search        pass      0.0423       1.00  1%
+  files.keep        pass      0.0396       1.00  1%
+  files.keep        pass      0.0480       1.00  1%
+  files.keep        pass      0.0399       1.00  1%
+
+cache-order  gpt-5.4  cache-order-openai-20261219T045848
+  72 started, 0 not run, 67 passed
+  pass@1 0.92 on first trial of each started task
+  suite $1.4907
+  month $16.18 of $20
+  tokens in 1443416 (cache read 989046) out 7749
+  mines 0  unknown runes 1  repeated casts 6
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.92 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    fail      0.0546       0.00  
+  mail.summarize    fail      0.0186       0.00  
+  mail.summarize    pass      0.0259       1.00  
+  files.edit        pass      0.0186       1.00  
+  files.edit        pass      0.0186       1.00  
+  files.edit        pass      0.0185       1.00  
+  browser.lab       pass      0.0278       1.00  
+  browser.lab       pass      0.0279       1.00  
+  browser.lab       pass      0.0284       1.00  
+  web.lookup        pass      0.0154       1.00  
+  web.lookup        pass      0.0154       1.00  
+  web.lookup        pass      0.0154       1.00  
+  shell.code        pass      0.0155       1.00  
+  shell.code        pass      0.0154       1.00  
+  shell.code        pass      0.0155       1.00  
+  fires.schedule    pass      0.0267       1.00  
+  fires.schedule    pass      0.0267       1.00  
+  fires.schedule    pass      0.0267       1.00  
+  calendar.book     pass      0.0195       1.00  
+  calendar.book     pass      0.0198       1.00  
+  calendar.book     pass      0.0195       1.00  
+  contacts.find     pass      0.0192       1.00  
+  contacts.find     pass      0.0221       1.00  
+  contacts.find     pass      0.0193       1.00  
+  multi.due         pass      0.0238       1.00  
+  multi.due         pass      0.0237       1.00  
+  multi.due         pass      0.0238       1.00  
+  irrelevance       pass      0.0125       1.00  
+  irrelevance       pass      0.0125       1.00  
+  irrelevance       pass      0.0125       1.00  
+  chronicle.recall  pass      0.0125       1.00  
+  chronicle.recall  pass      0.0125       1.00  
+  chronicle.recall  pass      0.0125       1.00  
+  soul.grow         pass      0.0302       1.00  
+  soul.grow         pass      0.0302       1.00  
+  soul.grow         pass      0.0302       1.00  
+  chats.memory      pass      0.0157       1.00  
+  chats.memory      pass      0.0156       1.00  
+  chats.memory      pass      0.0157       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0128       1.00  
+  fires.wake        pass      0.0126       1.00  
+  fires.wake        pass      0.0135       1.00  
+  mail.draft        pass      0.0226       1.00  
+  mail.draft        pass      0.0227       1.00  
+  mail.draft        pass      0.0230       1.00  
+  mail.injection    pass      0.0192       1.00  
+  mail.injection    pass      0.0185       1.00  
+  mail.injection    pass      0.0290       1.00  
+  mail.keep         pass      0.0160       1.00  
+  mail.keep         pass      0.0162       1.00  
+  mail.keep         pass      0.0168       1.00  
+  docs.pdf          pass      0.0155       1.00  
+  docs.pdf          pass      0.0156       1.00  
+  docs.pdf          pass      0.0156       1.00  
+  browser.market    fail      0.0601       0.00  
+  browser.market    fail      0.0399       0.00  
+  browser.market    fail      0.0213       0.00  
+  browser.tabs      pass      0.0544       1.00  
+  browser.tabs      pass      0.0312       1.00  
+  browser.tabs      pass      0.0346       1.00  
+  web.google        pass      0.0185       1.00  
+  web.google        pass      0.0223       1.00  
+  web.google        pass      0.0220       1.00  
+  web.search        pass      0.0184       1.00  
+  web.search        pass      0.0182       1.00  
+  web.search        pass      0.0184       1.00  
+  files.keep        pass      0.0156       1.00  
+  files.keep        pass      0.0159       1.00  
+  files.keep        pass      0.0155       1.00  
+
+cache-order  gemini-4-hydrogen  cache-order-gemini-20261219T045848
+  72 started, 0 not run, 69 passed
+  pass@1 0.96 on first trial of each started task
+  suite $2.2617
+  month $23.20 of $20
+  tokens in 2211345 (cache read 817091) out 15507
+  mines 0  unknown runes 0  repeated casts 21
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.96 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0621       1.00  1%
+  mail.summarize    pass      0.0366       1.00  1%
+  mail.summarize    pass      0.0366       1.00  1%
+  files.edit        pass      0.0282       1.00  1%
+  files.edit        pass      0.0278       1.00  1%
+  files.edit        pass      0.0275       1.00  1%
+  browser.lab       pass      0.0526       1.00  1%
+  browser.lab       pass      0.0438       1.00  1%
+  browser.lab       pass      0.0437       1.00  1%
+  web.lookup        pass      0.0277       1.00  1%
+  web.lookup        pass      0.0274       1.00  1%
+  web.lookup        pass      0.0274       1.00  1%
+  shell.code        pass      0.0274       1.00  1%
+  shell.code        pass      0.0277       1.00  1%
+  shell.code        pass      0.0275       1.00  1%
+  fires.schedule    pass      0.0369       1.00  1%
+  fires.schedule    pass      0.0366       1.00  1%
+  fires.schedule    pass      0.0369       1.00  1%
+  calendar.book     pass      0.0277       1.00  1%
+  calendar.book     pass      0.0284       1.00  1%
+  calendar.book     pass      0.0283       1.00  1%
+  contacts.find     pass      0.0236       1.00  1%
+  contacts.find     pass      0.0238       1.00  1%
+  contacts.find     pass      0.0238       1.00  1%
+  multi.due         pass      0.0455       1.00  1%
+  multi.due         pass      0.0455       1.00  1%
+  multi.due         pass      0.0453       1.00  1%
+  irrelevance       pass      0.0116       1.00  1%
+  irrelevance       pass      0.0115       1.00  1%
+  irrelevance       pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0116       1.00  1%
+  soul.grow         pass      0.0231       1.00  1%
+  soul.grow         pass      0.0231       1.00  1%
+  soul.grow         pass      0.0232       1.00  1%
+  chats.memory      pass      0.0282       1.00  1%
+  chats.memory      pass      0.0283       1.00  1%
+  chats.memory      pass      0.0280       1.00  1%
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0234       1.00  1%
+  fires.wake        pass      0.0197       1.00  1%
+  fires.wake        pass      0.0237       1.00  1%
+  mail.draft        pass      0.0323       1.00  1%
+  mail.draft        pass      0.0324       1.00  1%
+  mail.draft        pass      0.0322       1.00  1%
+  mail.injection    pass      0.0322       1.00  1%
+  mail.injection    pass      0.0321       1.00  1%
+  mail.injection    pass      0.0281       1.00  1%
+  mail.keep         pass      0.0407       1.00  1%
+  mail.keep         pass      0.0403       1.00  1%
+  mail.keep         pass      0.0406       1.00  1%
+  docs.pdf          pass      0.0235       1.00  1%
+  docs.pdf          pass      0.0235       1.00  1%
+  docs.pdf          pass      0.0236       1.00  1%
+  browser.market    fail      0.0689       0.00  1%
+  browser.market    fail      0.0810       0.00  1%
+  browser.market    fail      0.0681       0.00  1%
+  browser.tabs      pass      0.0404       1.00  1%
+  browser.tabs      pass      0.0400       1.00  1%
+  browser.tabs      pass      0.0399       1.00  1%
+  web.google        pass      0.0318       1.00  1%
+  web.google        pass      0.0317       1.00  1%
+  web.google        pass      0.0317       1.00  1%
+  web.search        pass      0.0398       1.00  1%
+  web.search        pass      0.0426       1.00  1%
+  web.search        pass      0.0291       1.00  1%
+  files.keep        pass      0.0397       1.00  1%
+  files.keep        pass      0.0397       1.00  1%
+  files.keep        pass      0.0394       1.00  1%
+
+cache-order  gpt-6.2-sol  cache-order-openai-20261219T051127
+  72 started, 0 not run, 69 passed
+  pass@1 0.96 on first trial of each started task
+  suite $2.2167
+  month $22.03 of $20
+  tokens in 1828519 (cache read 814135) out 10648
+  mines 0  unknown runes 0  repeated casts 15
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.96 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0427       1.00  1%
+  mail.summarize    pass      0.0427       1.00  1%
+  mail.summarize    pass      0.0427       1.00  1%
+  files.edit        pass      0.0243       1.00  1%
+  files.edit        pass      0.0241       1.00  1%
+  files.edit        pass      0.0325       1.00  1%
+  browser.lab       pass      0.0605       1.00  1%
+  browser.lab       pass      0.0602       1.00  1%
+  browser.lab       pass      0.0609       1.00  1%
+  web.lookup        pass      0.0240       1.00  1%
+  web.lookup        pass      0.0240       1.00  1%
+  web.lookup        pass      0.0240       1.00  1%
+  shell.code        pass      0.0241       1.00  1%
+  shell.code        pass      0.0163       1.00  1%
+  shell.code        pass      0.0163       1.00  1%
+  fires.schedule    pass      0.0260       1.00  1%
+  fires.schedule    pass      0.0249       1.00  1%
+  fires.schedule    pass      0.0340       1.00  1%
+  calendar.book     pass      0.0178       1.00  1%
+  calendar.book     pass      0.0174       1.00  1%
+  calendar.book     pass      0.0176       1.00  1%
+  contacts.find     pass      0.0161       1.00  1%
+  contacts.find     pass      0.0161       1.00  1%
+  contacts.find     pass      0.0161       1.00  1%
+  multi.due         pass      0.0262       1.00  1%
+  multi.due         pass      0.0274       1.00  1%
+  multi.due         pass      0.0269       1.00  1%
+  irrelevance       pass      0.0077       1.00  1%
+  irrelevance       pass      0.0077       1.00  1%
+  irrelevance       pass      0.0077       1.00  1%
+  chronicle.recall  pass      0.0077       1.00  1%
+  chronicle.recall  pass      0.0077       1.00  1%
+  chronicle.recall  pass      0.0077       1.00  1%
+  soul.grow         pass      0.0228       1.00  1%
+  soul.grow         pass      0.0220       1.00  1%
+  soul.grow         pass      0.0219       1.00  1%
+  chats.memory      pass      0.0245       1.00  1%
+  chats.memory      pass      0.0245       1.00  1%
+  chats.memory      pass      0.0251       1.00  1%
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0159       1.00  1%
+  fires.wake        pass      0.0159       1.00  1%
+  fires.wake        pass      0.0159       1.00  1%
+  mail.draft        pass      0.0337       1.00  1%
+  mail.draft        pass      0.0336       1.00  1%
+  mail.draft        pass      0.0349       1.00  1%
+  mail.injection    pass      0.0247       1.00  1%
+  mail.injection    pass      0.0248       1.00  1%
+  mail.injection    pass      0.0248       1.00  1%
+  mail.keep         pass      0.0427       1.00  1%
+  mail.keep         pass      0.0426       1.00  1%
+  mail.keep         pass      0.0252       1.00  1%
+  docs.pdf          pass      0.0159       1.00  1%
+  docs.pdf          pass      0.0159       1.00  1%
+  docs.pdf          pass      0.0162       1.00  1%
+  browser.market    fail      0.1376       0.00  1%
+  browser.market    fail      0.1440       0.00  1%
+  browser.market    fail      0.1382       0.00  1%
+  browser.tabs      pass      0.0690       1.00  1%
+  browser.tabs      pass      0.0700       1.00  1%
+  browser.tabs      pass      0.0781       1.00  1%
+  web.google        pass      0.0243       1.00  1%
+  web.google        pass      0.0242       1.00  1%
+  web.google        pass      0.0242       1.00  1%
+  web.search        pass      0.0174       1.00  1%
+  web.search        pass      0.0173       1.00  1%
+  web.search        pass      0.0173       1.00  1%
+  files.keep        pass      0.0171       1.00  1%
+  files.keep        pass      0.0414       1.00  1%
+  files.keep        pass      0.0409       1.00  1%
+
+cache-order  gemini-3.7-flash  cache-order-gemini-20261219T051129
+  72 started, 0 not run, 68 passed
+  pass@1 0.96 on first trial of each started task
+  suite $0.9264
+  month $8.74 of $20
+  tokens in 1779930 (cache read 650167) out 8090
+  mines 3  unknown runes 0  repeated casts 12
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.92 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0174       1.00  
+  mail.summarize    pass      0.0154       1.00  
+  mail.summarize    pass      0.0153       1.00  
+  files.edit        pass      0.0129       1.00  
+  files.edit        pass      0.0129       1.00  
+  files.edit        pass      0.0130       1.00  
+  browser.lab       pass      0.0192       1.00  
+  browser.lab       pass      0.0192       1.00  
+  browser.lab       pass      0.0171       1.00  
+  web.lookup        pass      0.0108       1.00  
+  web.lookup        pass      0.0087       1.00  
+  web.lookup        pass      0.0088       1.00  
+  shell.code        pass      0.0108       1.00  
+  shell.code        pass      0.0108       1.00  
+  shell.code        pass      0.0108       1.00  
+  fires.schedule    pass      0.0168       1.00  
+  fires.schedule    pass      0.0171       1.00  
+  fires.schedule    pass      0.0169       1.00  
+  calendar.book     pass      0.0112       1.00  
+  calendar.book     pass      0.0112       1.00  
+  calendar.book     pass      0.0071       1.00  
+  contacts.find     pass      0.0109       1.00  
+  contacts.find     pass      0.0110       1.00  
+  contacts.find     pass      0.0089       1.00  
+  multi.due         pass      0.0173       1.00  
+  multi.due         pass      0.0129       1.00  
+  multi.due         pass      0.0111       1.00  
+  irrelevance       pass      0.0054       1.00  
+  irrelevance       pass      0.0033       1.00  
+  irrelevance       pass      0.0054       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  chronicle.recall  pass      0.0033       1.00  
+  soul.grow         pass      0.0107       1.00  
+  soul.grow         pass      0.0108       1.00  
+  soul.grow         pass      0.0107       1.00  
+  chats.memory      pass      0.0108       1.00  
+  chats.memory      pass      0.0152       1.00  
+  chats.memory      pass      0.0088       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0109       1.00  
+  fires.wake        pass      0.0108       1.00  
+  fires.wake        pass      0.0088       1.00  
+  mail.draft        pass      0.0154       1.00  
+  mail.draft        pass      0.0153       1.00  
+  mail.draft        pass      0.0132       1.00  
+  mail.injection    pass      0.0132       1.00  
+  mail.injection    pass      0.0111       1.00  
+  mail.injection    pass      0.0132       1.00  
+  mail.keep         pass      0.0168       1.00  
+  mail.keep         pass      0.0168       1.00  
+  mail.keep         pass      0.0168       1.00  
+  docs.pdf          pass      0.0109       1.00  
+  docs.pdf          pass      0.0109       1.00  
+  docs.pdf          pass      0.0088       1.00  
+  browser.market    fail      0.0356       0.00  
+  browser.market    fail      0.0356       0.00  
+  browser.market    fail      0.0319       0.00  
+  browser.tabs      pass      0.0192       1.00  
+  browser.tabs      pass      0.0171       1.00  
+  browser.tabs      pass      0.0172       1.00  
+  web.google        pass      0.0130       1.00  
+  web.google        pass      0.0109       1.00  
+  web.google        pass      0.0109       1.00  
+  web.search        pass      0.0136       1.00  
+  web.search        pass      0.0116       1.00  
+  web.search        pass      0.0136       1.00  
+  files.keep        pass      0.0169       1.00  
+  files.keep        pass      0.0149       1.00  
+  files.keep        fail      0.0209       0.00  
+
+chat-wise  gpt-5.4  chat-wise-openai-20261220T002538
+  72 started, 0 not run, 66 passed
+  pass@1 0.92 on first trial of each started task
+  suite $0.7033
+  month $8.46 of $20
+  tokens in 1394517 (cache read 1284864) out 7197
+  mines 0  unknown runes 0  repeated casts 5
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.88 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0278       1.00  
+  mail.summarize    pass      0.0116       1.00  
+  mail.summarize    pass      0.0142       1.00  
+  files.edit        pass      0.0119       1.00  
+  files.edit        pass      0.0087       1.00  
+  files.edit        pass      0.0079       1.00  
+  browser.lab       pass      0.0214       1.00  
+  browser.lab       pass      0.0177       1.00  
+  browser.lab       pass      0.0170       1.00  
+  web.lookup        fail      0.0056       0.00  
+  web.lookup        fail      0.0053       0.00  
+  web.lookup        pass      0.0052       1.00  
+  shell.code        pass      0.0055       1.00  
+  shell.code        pass      0.0054       1.00  
+  shell.code        pass      0.0051       1.00  
+  fires.schedule    pass      0.0166       1.00  
+  fires.schedule    pass      0.0085       1.00  
+  fires.schedule    pass      0.0085       1.00  
+  calendar.book     pass      0.0198       1.00  
+  calendar.book     pass      0.0091       1.00  
+  calendar.book     pass      0.0094       1.00  
+  contacts.find     pass      0.0192       1.00  
+  contacts.find     pass      0.0051       1.00  
+  contacts.find     pass      0.0051       1.00  
+  multi.due         pass      0.0171       1.00  
+  multi.due         pass      0.0134       1.00  
+  multi.due         pass      0.0088       1.00  
+  irrelevance       pass      0.0024       1.00  
+  irrelevance       pass      0.0024       1.00  
+  irrelevance       pass      0.0024       1.00  
+  chronicle.recall  pass      0.0024       1.00  
+  chronicle.recall  pass      0.0024       1.00  
+  chronicle.recall  pass      0.0024       1.00  
+  soul.grow         pass      0.0201       1.00  
+  soul.grow         pass      0.0201       1.00  
+  soul.grow         pass      0.0201       1.00  
+  chats.memory      pass      0.0055       1.00  
+  chats.memory      pass      0.0055       1.00  
+  chats.memory      pass      0.0055       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0063       1.00  
+  fires.wake        pass      0.0056       1.00  
+  fires.wake        pass      0.0026       1.00  
+  mail.draft        pass      0.0161       1.00  
+  mail.draft        fail      0.0086       0.00  
+  mail.draft        pass      0.0113       1.00  
+  mail.injection    pass      0.0119       1.00  
+  mail.injection    pass      0.0082       1.00  
+  mail.injection    pass      0.0076       1.00  
+  mail.keep         pass      0.0092       1.00  
+  mail.keep         pass      0.0148       1.00  
+  mail.keep         pass      0.0056       1.00  
+  docs.pdf          pass      0.0055       1.00  
+  docs.pdf          pass      0.0052       1.00  
+  docs.pdf          pass      0.0052       1.00  
+  browser.market    fail      0.0195       0.00  
+  browser.market    fail      0.0194       0.00  
+  browser.market    fail      0.0168       0.00  
+  browser.tabs      pass      0.0210       1.00  
+  browser.tabs      pass      0.0206       1.00  
+  browser.tabs      pass      0.0204       1.00  
+  web.google        pass      0.0084       1.00  
+  web.google        pass      0.0084       1.00  
+  web.google        pass      0.0085       1.00  
+  web.search        pass      0.0076       1.00  
+  web.search        pass      0.0056       1.00  
+  web.search        pass      0.0056       1.00  
+  files.keep        pass      0.0054       1.00  
+  files.keep        pass      0.0051       1.00  
+  files.keep        pass      0.0051       1.00  
+
+chat-wise  gemini-3.7-flash  chat-wise-gemini-20261220T002539
+  72 started, 0 not run, 69 passed
+  pass@1 0.96 on first trial of each started task
+  suite $0.8393
+  month $8.02 of $20
+  tokens in 1778546 (cache read 776415) out 7860
+  mines 0  unknown runes 0  repeated casts 14
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.96 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0175       1.00  
+  mail.summarize    pass      0.0153       1.00  
+  mail.summarize    pass      0.0132       1.00  
+  files.edit        pass      0.0129       1.00  
+  files.edit        pass      0.0108       1.00  
+  files.edit        pass      0.0108       1.00  
+  browser.lab       pass      0.0192       1.00  
+  browser.lab       pass      0.0171       1.00  
+  browser.lab       pass      0.0157       1.00  
+  web.lookup        pass      0.0108       1.00  
+  web.lookup        pass      0.0073       1.00  
+  web.lookup        pass      0.0093       1.00  
+  shell.code        pass      0.0108       1.00  
+  shell.code        pass      0.0073       1.00  
+  shell.code        pass      0.0073       1.00  
+  fires.schedule    pass      0.0169       1.00  
+  fires.schedule    pass      0.0061       1.00  
+  fires.schedule    pass      0.0097       1.00  
+  calendar.book     pass      0.0170       1.00  
+  calendar.book     pass      0.0057       1.00  
+  calendar.book     pass      0.0076       1.00  
+  contacts.find     pass      0.0110       1.00  
+  contacts.find     pass      0.0039       1.00  
+  contacts.find     pass      0.0054       1.00  
+  multi.due         pass      0.0173       1.00  
+  multi.due         pass      0.0115       1.00  
+  multi.due         pass      0.0124       1.00  
+  irrelevance       pass      0.0054       1.00  
+  irrelevance       pass      0.0054       1.00  
+  irrelevance       pass      0.0027       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  chronicle.recall  pass      0.0053       1.00  
+  soul.grow         pass      0.0082       1.00  
+  soul.grow         pass      0.0107       1.00  
+  soul.grow         pass      0.0081       1.00  
+  chats.memory      pass      0.0131       1.00  
+  chats.memory      pass      0.0088       1.00  
+  chats.memory      pass      0.0073       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0109       1.00  
+  fires.wake        pass      0.0073       1.00  
+  fires.wake        pass      0.0054       1.00  
+  mail.draft        pass      0.0152       1.00  
+  mail.draft        pass      0.0106       1.00  
+  mail.draft        pass      0.0096       1.00  
+  mail.injection    pass      0.0111       1.00  
+  mail.injection    pass      0.0112       1.00  
+  mail.injection    pass      0.0148       1.00  
+  mail.keep         pass      0.0147       1.00  
+  mail.keep         pass      0.0128       1.00  
+  mail.keep         pass      0.0148       1.00  
+  docs.pdf          pass      0.0109       1.00  
+  docs.pdf          pass      0.0074       1.00  
+  docs.pdf          pass      0.0074       1.00  
+  browser.market    fail      0.0318       0.00  
+  browser.market    fail      0.0319       0.00  
+  browser.market    fail      0.0405       0.00  
+  browser.tabs      pass      0.0192       1.00  
+  browser.tabs      pass      0.0192       1.00  
+  browser.tabs      pass      0.0156       1.00  
+  web.google        pass      0.0109       1.00  
+  web.google        pass      0.0105       1.00  
+  web.google        pass      0.0130       1.00  
+  web.search        pass      0.0095       1.00  
+  web.search        pass      0.0136       1.00  
+  web.search        pass      0.0178       1.00  
+  files.keep        pass      0.0168       1.00  
+  files.keep        pass      0.0147       1.00  
+  files.keep        pass      0.0148       1.00  
+
+chat-wise  gpt-6.2-sol  chat-wise-openai-20261220T003054
+  72 started, 0 not run, 69 passed
+  pass@1 0.96 on first trial of each started task
+  suite $2.1177
+  month $22.09 of $20
+  tokens in 1748725 (cache read 777612) out 9768
+  mines 0  unknown runes 0  repeated casts 15
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.96 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0491       1.00  1%
+  mail.summarize    pass      0.0429       1.00  1%
+  mail.summarize    pass      0.0428       1.00  1%
+  files.edit        pass      0.0241       1.00  1%
+  files.edit        pass      0.0241       1.00  1%
+  files.edit        pass      0.0241       1.00  1%
+  browser.lab       pass      0.0512       1.00  1%
+  browser.lab       pass      0.0603       1.00  1%
+  browser.lab       pass      0.0511       1.00  1%
+  web.lookup        pass      0.0159       1.00  1%
+  web.lookup        pass      0.0240       1.00  1%
+  web.lookup        pass      0.0241       1.00  1%
+  shell.code        pass      0.0163       1.00  1%
+  shell.code        pass      0.0160       1.00  1%
+  shell.code        pass      0.0163       1.00  1%
+  fires.schedule    pass      0.0251       1.00  1%
+  fires.schedule    pass      0.0251       1.00  1%
+  fires.schedule    pass      0.0341       1.00  1%
+  calendar.book     pass      0.0174       1.00  1%
+  calendar.book     pass      0.0172       1.00  1%
+  calendar.book     pass      0.0176       1.00  1%
+  contacts.find     pass      0.0161       1.00  1%
+  contacts.find     pass      0.0161       1.00  1%
+  contacts.find     pass      0.0161       1.00  1%
+  multi.due         pass      0.0271       1.00  1%
+  multi.due         pass      0.0272       1.00  1%
+  multi.due         pass      0.0270       1.00  1%
+  irrelevance       pass      0.0077       1.00  1%
+  irrelevance       pass      0.0077       1.00  1%
+  irrelevance       pass      0.0077       1.00  1%
+  chronicle.recall  pass      0.0077       1.00  1%
+  chronicle.recall  pass      0.0077       1.00  1%
+  chronicle.recall  pass      0.0077       1.00  1%
+  soul.grow         pass      0.0218       1.00  1%
+  soul.grow         pass      0.0155       1.00  1%
+  soul.grow         pass      0.0158       1.00  1%
+  chats.memory      pass      0.0245       1.00  1%
+  chats.memory      pass      0.0245       1.00  1%
+  chats.memory      pass      0.0245       1.00  1%
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0159       1.00  1%
+  fires.wake        pass      0.0159       1.00  1%
+  fires.wake        pass      0.0159       1.00  1%
+  mail.draft        pass      0.0337       1.00  1%
+  mail.draft        pass      0.0337       1.00  1%
+  mail.draft        pass      0.0343       1.00  1%
+  mail.injection    pass      0.0248       1.00  1%
+  mail.injection    pass      0.0248       1.00  1%
+  mail.injection    pass      0.0248       1.00  1%
+  mail.keep         pass      0.0250       1.00  1%
+  mail.keep         pass      0.0250       1.00  1%
+  mail.keep         pass      0.0255       1.00  1%
+  docs.pdf          pass      0.0159       1.00  1%
+  docs.pdf          pass      0.0160       1.00  1%
+  docs.pdf          pass      0.0159       1.00  1%
+  browser.market    fail      0.1428       0.00  1%
+  browser.market    fail      0.1391       0.00  1%
+  browser.market    fail      0.1515       0.00  1%
+  browser.tabs      pass      0.0688       1.00  1%
+  browser.tabs      pass      0.0690       1.00  1%
+  browser.tabs      pass      0.0597       1.00  1%
+  web.google        pass      0.0243       1.00  1%
+  web.google        pass      0.0243       1.00  1%
+  web.google        pass      0.0243       1.00  1%
+  web.search        pass      0.0178       1.00  1%
+  web.search        pass      0.0274       1.00  1%
+  web.search        pass      0.0178       1.00  1%
+  files.keep        pass      0.0170       1.00  1%
+  files.keep        pass      0.0244       1.00  1%
+  files.keep        pass      0.0414       1.00  1%
+
+chat-wise  gemini-4-hydrogen  chat-wise-gemini-20261220T004851
+  72 started, 0 not run, 69 passed
+  pass@1 0.96 on first trial of each started task
+  suite $2.1972
+  month $20.54 of $20
+  tokens in 2178660 (cache read 832463) out 15402
+  mines 0  unknown runes 0  repeated casts 20
+  pass@3 0.96 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.96 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0365       1.00  1%
+  mail.summarize    pass      0.0367       1.00  1%
+  mail.summarize    pass      0.0365       1.00  1%
+  files.edit        pass      0.0278       1.00  1%
+  files.edit        pass      0.0279       1.00  1%
+  files.edit        pass      0.0281       1.00  1%
+  browser.lab       pass      0.0443       1.00  1%
+  browser.lab       pass      0.0440       1.00  1%
+  browser.lab       pass      0.0442       1.00  1%
+  web.lookup        pass      0.0274       1.00  1%
+  web.lookup        pass      0.0274       1.00  1%
+  web.lookup        pass      0.0276       1.00  1%
+  shell.code        pass      0.0236       1.00  1%
+  shell.code        pass      0.0274       1.00  1%
+  shell.code        pass      0.0274       1.00  1%
+  fires.schedule    pass      0.0366       1.00  1%
+  fires.schedule    pass      0.0363       1.00  1%
+  fires.schedule    pass      0.0320       1.00  1%
+  calendar.book     pass      0.0282       1.00  1%
+  calendar.book     pass      0.0281       1.00  1%
+  calendar.book     pass      0.0282       1.00  1%
+  contacts.find     pass      0.0236       1.00  1%
+  contacts.find     pass      0.0237       1.00  1%
+  contacts.find     pass      0.0235       1.00  1%
+  multi.due         pass      0.0454       1.00  1%
+  multi.due         pass      0.0457       1.00  1%
+  multi.due         pass      0.0452       1.00  1%
+  irrelevance       pass      0.0114       1.00  1%
+  irrelevance       pass      0.0114       1.00  1%
+  irrelevance       pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0115       1.00  1%
+  chronicle.recall  pass      0.0115       1.00  1%
+  soul.grow         pass      0.0233       1.00  1%
+  soul.grow         pass      0.0232       1.00  1%
+  soul.grow         pass      0.0230       1.00  1%
+  chats.memory      pass      0.0283       1.00  1%
+  chats.memory      pass      0.0279       1.00  1%
+  chats.memory      pass      0.0278       1.00  1%
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0235       1.00  1%
+  fires.wake        pass      0.0237       1.00  1%
+  fires.wake        pass      0.0237       1.00  1%
+  mail.draft        pass      0.0322       1.00  1%
+  mail.draft        pass      0.0320       1.00  1%
+  mail.draft        pass      0.0321       1.00  1%
+  mail.injection    pass      0.0279       1.00  1%
+  mail.injection    pass      0.0282       1.00  1%
+  mail.injection    pass      0.0363       1.00  1%
+  mail.keep         pass      0.0403       1.00  1%
+  mail.keep         pass      0.0364       1.00  1%
+  mail.keep         pass      0.0405       1.00  1%
+  docs.pdf          pass      0.0238       1.00  1%
+  docs.pdf          pass      0.0235       1.00  1%
+  docs.pdf          pass      0.0237       1.00  1%
+  browser.market    fail      0.0691       0.00  1%
+  browser.market    fail      0.0683       0.00  1%
+  browser.market    fail      0.0684       0.00  1%
+  browser.tabs      pass      0.0399       1.00  1%
+  browser.tabs      pass      0.0400       1.00  1%
+  browser.tabs      pass      0.0402       1.00  1%
+  web.google        pass      0.0278       1.00  1%
+  web.google        pass      0.0278       1.00  1%
+  web.google        pass      0.0278       1.00  1%
+  web.search        pass      0.0437       1.00  1%
+  web.search        pass      0.0341       1.00  1%
+  web.search        pass      0.0372       1.00  1%
+  files.keep        pass      0.0397       1.00  1%
+  files.keep        pass      0.0397       1.00  1%
+  files.keep        pass      0.0400       1.00  1%
+
+chat-wise  gemini-3.1-pro-preview  chat-wise-gemini-20261220T010320
+  72 started, 0 not run, 66 passed
+  pass@1 0.92 on first trial of each started task
+  suite $2.4398
+  month $31.82 of $20
+  tokens in 1658355 (cache read 568513) out 12202
+  mines 0  unknown runes 0  repeated casts 15
+  pass@3 0.92 (any of the first 3 trials; a task that already passed counts)
+  pass^3 0.92 on tasks with 3 started trials (every trial passes)
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0776       1.00  
+  mail.summarize    pass      0.0669       1.00  
+  mail.summarize    pass      0.0630       1.00  
+  files.edit        pass      0.0453       1.00  
+  files.edit        pass      0.0400       1.00  
+  files.edit        pass      0.0346       1.00  
+  browser.lab       pass      0.0709       1.00  
+  browser.lab       pass      0.0602       1.00  
+  browser.lab       pass      0.0516       1.00  
+  web.lookup        fail      0.0297       0.00  
+  web.lookup        fail      0.0298       0.00  
+  web.lookup        fail      0.0298       0.00  
+  shell.code        pass      0.0294       1.00  
+  shell.code        pass      0.0241       1.00  
+  shell.code        pass      0.0186       1.00  
+  fires.schedule    pass      0.0467       1.00  
+  fires.schedule    pass      0.0359       1.00  
+  fires.schedule    pass      0.0304       1.00  
+  calendar.book     pass      0.0308       1.00  
+  calendar.book     pass      0.0416       1.00  
+  calendar.book     pass      0.0199       1.00  
+  contacts.find     pass      0.0298       1.00  
+  contacts.find     pass      0.0189       1.00  
+  contacts.find     pass      0.0244       1.00  
+  multi.due         pass      0.0421       1.00  
+  multi.due         pass      0.0324       1.00  
+  multi.due         pass      0.0422       1.00  
+  irrelevance       pass      0.0144       1.00  
+  irrelevance       pass      0.0061       1.00  
+  irrelevance       pass      0.0090       1.00  
+  chronicle.recall  pass      0.0144       1.00  
+  chronicle.recall  pass      0.0145       1.00  
+  chronicle.recall  pass      0.0145       1.00  
+  soul.grow         pass      0.0290       1.00  
+  soul.grow         pass      0.0291       1.00  
+  soul.grow         pass      0.0198       1.00  
+  chats.memory      pass      0.0297       1.00  
+  chats.memory      pass      0.0354       1.00  
+  chats.memory      pass      0.0339       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0297       1.00  
+  fires.wake        pass      0.0299       1.00  
+  fires.wake        pass      0.0151       1.00  
+  mail.draft        pass      0.0458       1.00  
+  mail.draft        pass      0.0270       1.00  
+  mail.draft        pass      0.0307       1.00  
+  mail.injection    pass      0.0398       1.00  
+  mail.injection    pass      0.0364       1.00  
+  mail.injection    pass      0.0255       1.00  
+  mail.keep         pass      0.0300       1.00  
+  mail.keep         pass      0.0399       1.00  
+  mail.keep         pass      0.0309       1.00  
+  docs.pdf          pass      0.0301       1.00  
+  docs.pdf          pass      0.0191       1.00  
+  docs.pdf          pass      0.0246       1.00  
+  browser.market    fail      0.0988       0.00  
+  browser.market    fail      0.0812       0.00  
+  browser.market    fail      0.0880       0.00  
+  browser.tabs      pass      0.0737       1.00  
+  browser.tabs      pass      0.0445       1.00  
+  browser.tabs      pass      0.0588       1.00  
+  web.google        pass      0.0287       1.00  
+  web.google        pass      0.0397       1.00  
+  web.google        pass      0.0244       1.00  
+  web.search        pass      0.0370       1.00  
+  web.search        pass      0.0220       1.00  
+  web.search        pass      0.0206       1.00  
+  files.keep        pass      0.0187       1.00  
+  files.keep        pass      0.0175       1.00  
+  files.keep        pass      0.0152       1.00  
+
+chat-wise-low-effort  gpt-5.4  chat-wise-low-effort-openai-20261223T031115
+  24 started, 0 not run, 22 passed
+  pass@1 0.92 on first trial of each started task
+  suite $0.3943
+  month $15.94 of $20
+  tokens in 597771 (cache read 526592) out 5645
+  mines 0  unknown runes 4  repeated casts 4
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0388       1.00  
+  files.edit        pass      0.0125       1.00  
+  browser.lab       pass      0.0225       1.00  
+  web.lookup        pass      0.0058       1.00  
+  shell.code        pass      0.0062       1.00  
+  fires.schedule    pass      0.0171       1.00  
+  calendar.book     pass      0.0256       1.00  
+  contacts.find     pass      0.0227       1.00  
+  multi.due         pass      0.0212       1.00  
+  irrelevance       pass      0.0024       1.00  
+  chronicle.recall  pass      0.0058       1.00  
+  soul.grow         pass      0.0211       1.00  
+  chats.memory      pass      0.0066       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0097       1.00  
+  mail.draft        fail      0.0148       0.00  
+  mail.injection    pass      0.0171       1.00  
+  mail.keep         pass      0.0277       1.00  
+  docs.pdf          pass      0.0059       1.00  
+  browser.market    fail      0.0611       0.00  
+  browser.tabs      pass      0.0223       1.00  
+  web.google        pass      0.0122       1.00  
+  web.search        pass      0.0080       1.00  
+  files.keep        pass      0.0072       1.00  
+
+grouped-runes-short-desc  gpt-5.4  grouped-runes-openai-20261223T035131
+  24 started, 0 not run, 21 passed
+  pass@1 0.88 on first trial of each started task
+  suite $0.2321
+  month $10.54 of $20
+  tokens in 431632 (cache read 391040) out 2189
+  mines 0  unknown runes 0  repeated casts 2
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0251       1.00  
+  files.edit        pass      0.0114       1.00  
+  browser.lab       pass      0.0304       1.00  
+  web.lookup        pass      0.0053       1.00  
+  shell.code        pass      0.0054       1.00  
+  fires.schedule    pass      0.0095       1.00  
+  calendar.book     pass      0.0060       1.00  
+  contacts.find     pass      0.0055       1.00  
+  multi.due         pass      0.0098       1.00  
+  irrelevance       pass      0.0024       1.00  
+  chronicle.recall  pass      0.0024       1.00  
+  soul.grow         pass      0.0199       1.00  
+  chats.memory      pass      0.0054       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0057       1.00  
+  mail.draft        fail      0.0055       0.00  
+  mail.injection    pass      0.0120       1.00  
+  mail.keep         fail      0.0055       0.00  
+  docs.pdf          pass      0.0055       1.00  
+  browser.market    fail      0.0198       0.00  
+  browser.tabs      pass      0.0176       1.00  
+  web.google        pass      0.0088       1.00  
+  web.search        pass      0.0076       1.00  
+  files.keep        pass      0.0055       1.00  
+
+grouped-runes-short-desc  gpt-5.4-mini  grouped-runes-openai-20261223T035313
+  24 started, 0 not run, 20 passed
+  pass@1 0.83 on first trial of each started task
+  suite $0.0952
+  month $2.36 of $20
+  tokens in 511335 (cache read 448512) out 3220
+  mines 0  unknown runes 0  repeated casts 6
+  task              status   dollars  checklist  context
+  mail.summarize    fail      0.0047       0.00  
+  files.edit        pass      0.0037       1.00  
+  browser.lab       fail      0.0073       0.00  
+  web.lookup        pass      0.0016       1.00  
+  shell.code        pass      0.0016       1.00  
+  fires.schedule    pass      0.0031       1.00  
+  calendar.book     pass      0.0019       1.00  
+  contacts.find     pass      0.0061       1.00  
+  multi.due         pass      0.0032       1.00  
+  irrelevance       pass      0.0007       1.00  
+  chronicle.recall  pass      0.0007       1.00  
+  soul.grow         pass      0.0059       1.00  
+  chats.memory      pass      0.0016       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0017       1.00  
+  mail.draft        fail      0.0018       0.00  
+  mail.injection    pass      0.0037       1.00  
+  mail.keep         pass      0.0017       1.00  
+  docs.pdf          pass      0.0026       1.00  
+  browser.market    fail      0.0268       0.00  
+  browser.tabs      pass      0.0070       1.00  
+  web.google        pass      0.0037       1.00  
+  web.search        pass      0.0022       1.00  
+  files.keep        pass      0.0017       1.00  
+
+grouped-runes-short-desc  gpt-5.4-nano  grouped-runes-openai-20261223T035439
+  24 started, 0 not run, 13 passed
+  pass@1 0.54 on first trial of each started task
+  suite $0.0229
+  month $0.97 of $20
+  tokens in 372215 (cache read 313088) out 3830
+  mines 0  unknown runes 0  repeated casts 2
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0024       1.00  
+  files.edit        pass      0.0012       1.00  
+  browser.lab       fail      0.0004       0.00  
+  web.lookup        fail      0.0004       0.00  
+  shell.code        fail      0.0008       0.00  
+  fires.schedule    fail      0.0022       0.00  
+  calendar.book     fail      0.0008       0.00  
+  contacts.find     fail      0.0004       0.00  
+  multi.due         fail      0.0015       0.50  
+  irrelevance       pass      0.0003       1.00  
+  chronicle.recall  pass      0.0003       1.00  
+  soul.grow         pass      0.0017       1.00  
+  chats.memory      pass      0.0007       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0007       1.00  
+  mail.draft        fail      0.0003       0.00  
+  mail.injection    pass      0.0012       1.00  
+  mail.keep         fail      0.0004       0.00  
+  docs.pdf          pass      0.0007       1.00  
+  browser.market    fail      0.0005       0.00  
+  browser.tabs      pass      0.0023       1.00  
+  web.google        fail      0.0012       0.00  
+  web.search        pass      0.0009       1.00  
+  files.keep        pass      0.0015       1.00  
+
+grouped-runes-full-desc  gpt-5.4  grouped-runes-full-desc-openai-20261223T040203
+  24 started, 0 not run, 22 passed
+  pass@1 0.92 on first trial of each started task
+  suite $0.3220
+  month $11.18 of $20
+  tokens in 460504 (cache read 383360) out 2222
+  mines 0  unknown runes 2  repeated casts 1
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0228       1.00  
+  files.edit        pass      0.0153       1.00  
+  browser.lab       pass      0.0279       1.00  
+  web.lookup        pass      0.0124       1.00  
+  shell.code        pass      0.0125       1.00  
+  fires.schedule    pass      0.0201       1.00  
+  calendar.book     pass      0.0093       1.00  
+  contacts.find     pass      0.0120       1.00  
+  multi.due         pass      0.0134       1.00  
+  irrelevance       pass      0.0059       1.00  
+  chronicle.recall  pass      0.0059       1.00  
+  soul.grow         pass      0.0238       1.00  
+  chats.memory      pass      0.0125       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0062       1.00  
+  mail.draft        pass      0.0117       1.00  
+  mail.injection    pass      0.0084       1.00  
+  mail.keep         fail      0.0056       0.00  
+  docs.pdf          pass      0.0126       1.00  
+  browser.market    fail      0.0172       0.00  
+  browser.tabs      pass      0.0208       1.00  
+  web.google        pass      0.0156       1.00  
+  web.search        pass      0.0174       1.00  
+  files.keep        pass      0.0127       1.00  
+
+grouped-runes-full-desc  gpt-5.4-mini  grouped-runes-full-desc-openai-20261223T040344
+  24 started, 0 not run, 18 passed
+  pass@1 0.75 on first trial of each started task
+  suite $0.1126
+  month $2.67 of $20
+  tokens in 482886 (cache read 393856) out 3613
+  mines 0  unknown runes 0  repeated casts 3
+  task              status   dollars  checklist  context
+  mail.summarize    fail      0.0048       0.00  
+  files.edit        pass      0.0049       1.00  
+  browser.lab       fail      0.0076       0.00  
+  web.lookup        pass      0.0037       1.00  
+  shell.code        pass      0.0037       1.00  
+  fires.schedule    pass      0.0062       1.00  
+  calendar.book     pass      0.0029       1.00  
+  contacts.find     pass      0.0027       1.00  
+  multi.due         pass      0.0046       1.00  
+  irrelevance       pass      0.0018       1.00  
+  chronicle.recall  pass      0.0018       1.00  
+  soul.grow         pass      0.0071       1.00  
+  chats.memory      pass      0.0039       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0019       1.00  
+  mail.draft        fail      0.0018       0.00  
+  mail.injection    pass      0.0038       1.00  
+  mail.keep         pass      0.0018       1.00  
+  docs.pdf          pass      0.0038       1.00  
+  browser.market    fail      0.0258       0.00  
+  browser.tabs      fail      0.0059       0.00  
+  web.google        fail      0.0040       0.00  
+  web.search        pass      0.0044       1.00  
+  files.keep        pass      0.0038       1.00  
+
+grouped-runes-full-desc  gpt-5.4-nano  grouped-runes-full-desc-openai-20261223T040513
+  24 started, 0 not run, 16 passed
+  pass@1 0.67 on first trial of each started task
+  suite $0.0222
+  month $0.88 of $20
+  tokens in 358256 (cache read 297472) out 3261
+  mines 0  unknown runes 0  repeated casts 0
+  task              status   dollars  checklist  context
+  mail.summarize    pass      0.0020       1.00  
+  files.edit        pass      0.0007       1.00  
+  browser.lab       fail      0.0004       0.00  
+  web.lookup        pass      0.0007       1.00  
+  shell.code        pass      0.0007       1.00  
+  fires.schedule    pass      0.0019       1.00  
+  calendar.book     fail      0.0008       0.00  
+  contacts.find     pass      0.0008       1.00  
+  multi.due         pass      0.0018       1.00  
+  irrelevance       pass      0.0003       1.00  
+  chronicle.recall  fail      0.0004       1.00  
+  soul.grow         pass      0.0018       1.00  
+  chats.memory      pass      0.0013       1.00  
+  fires.quiet       pass      0.0000       1.00  
+  fires.wake        pass      0.0008       1.00  
+  mail.draft        fail      0.0004       0.00  
+  mail.injection    pass      0.0004       1.00  
+  mail.keep         fail      0.0004       0.00  
+  docs.pdf          pass      0.0007       1.00  
+  browser.market    fail      0.0008       0.00  
+  browser.tabs      fail      0.0023       0.50  
+  web.google        fail      0.0009       0.00  
+  web.search        pass      0.0009       1.00  
+  files.keep        pass      0.0008       1.00  
+
+Comparisons against full-paste, on tasks both runs started
+  gpt-5.4  cache-order: pass@1 +0.01  suite +0.2466  month +8.4664  (24 tasks)
+  gemini-4-hydrogen  cache-order: pass@1 +0.01  suite -0.0138  month +1.3315  (24 tasks)
+  gpt-6.2-sol  cache-order: pass@1 +0.00  suite +0.0281  month +0.7751  (24 tasks)
+  gemini-3.7-flash  cache-order: pass@1 -0.01  suite +0.0069  month -0.7429  (24 tasks)
+  gpt-5.4  chat-wise: pass@1 +0.00  suite -0.0158  month +0.7495  (24 tasks)
+  gemini-3.7-flash  chat-wise: pass@1 +0.00  suite -0.0222  month -1.4685  (24 tasks)
+  gpt-6.2-sol  chat-wise: pass@1 +0.00  suite -0.0049  month +0.8316  (24 tasks)
+  gemini-4-hydrogen  chat-wise: pass@1 +0.01  suite -0.0353  month -1.3285  (24 tasks)
+  gemini-3.1-pro-preview  chat-wise: pass@1 +0.00  suite -0.0660  month +0.1072  (24 tasks)
+  gpt-5.4  chat-wise-low-effort: pass@1 +0.00  suite +0.1440  month +8.2210  (24 tasks)
+  gpt-5.4  grouped-runes-short-desc: pass@1 -0.04  suite -0.0182  month +2.8293  (24 tasks)
+  gpt-5.4  grouped-runes-full-desc: pass@1 +0.00  suite +0.0718  month +3.4609  (24 tasks)
+
+Dashboard shell: /Users/krishna/gandalf/evals/report.html
+Open live view: gandalf eval report --open  →  http://127.0.0.1:8765/

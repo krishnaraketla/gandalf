@@ -60,6 +60,7 @@ class Task:
     run: Callable | None = None  # async (env) -> None, for a fire that is not a user turn
     prepare: Callable[[Home], None] | None = None
     observe: Callable[[World], None] | None = None
+    chat: str = ""  # live eval: the chat this turn continues; empty on the official isolated suite
 
     def request(self, extras: dict) -> str:
         return self.said(extras) if callable(self.said) else self.said

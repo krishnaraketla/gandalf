@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gandalf live evals</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --app: #f5f5f7;
+      --pane: #fff;
+      --ink: #1d1d1f;
+      --soft: #6e6e73;
+      --faint: #7c7c81;
+      --line: rgb(0 0 0 / .08);
+      --fill: rgb(0 0 0 / .05);
+      --ok: #248a3d;
+      --bad: #d70015;
+      --ok-tint: #e5f6ea;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; background: var(--app); color: var(--ink); font: 14px/1.45 var(--sans); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid rgb(0 0 0 / .2); outline-offset: 1px; }
+    #topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+      padding: .9rem 1.35rem; background: rgb(245 245 247 / .9);
+      backdrop-filter: blur(16px); border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+    .meta { color: var(--soft); font-size: 12px; }
+    main { width: 100%; padding: 1.1rem 1.35rem 3rem; }
+    h2 { margin: 1.4rem 0 .55rem; font-size: 13px; font-weight: 600; color: var(--soft); }
+    .note { margin: .45rem 0 0; color: var(--faint); font-size: 12px; }
+    .empty { padding: 3rem 1.35rem; color: var(--soft); }
+    .board { width: 100%; background: var(--pane); border-radius: 14px; box-shadow: 0 0 0 .5px var(--line); overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: .6rem .75rem; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--faint); font-size: 11px; font-weight: 600; }
+    th.left, td.left, th:first-child, td:first-child { text-align: left; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #fafafa; }
+    tbody tr.best td { background: var(--ok-tint); }
+    tbody tr.pick { cursor: pointer; }
+    tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+    .model { font-weight: 600; }
+    .task { font: 500 12.5px/1.3 var(--mono); }
+    .filters { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; align-items: center; margin: 0 0 .7rem; }
+    .filters span { color: var(--faint); font-size: 12px; font-weight: 600; }
+    .seg { display: inline-flex; padding: 2px; border-radius: 99px; background: var(--fill); }
+    .seg button {
+      border: 0; background: transparent; color: var(--soft); border-radius: 99px;
+      height: 28px; padding: 0 .75rem; font-size: 12px; font-weight: 500;
+    }
+    .seg button.active { background: var(--pane); color: var(--ink); box-shadow: 0 0 0 .5px var(--line); }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .sheet { position: fixed; inset: 0; display: flex; justify-content: flex-end; background: rgb(0 0 0 / .28); z-index: 60; }
+    .sheet aside { width: min(720px, 100%); height: 100%; overflow: auto; background: var(--pane); padding: 1.1rem 1.15rem 2rem; }
+    .sheet header { display: flex; justify-content: space-between; gap: 1rem; padding: 0 0 .8rem; }
+    .close, .open {
+      border: 0; background: var(--fill); border-radius: 99px; height: 28px; padding: 0 .75rem;
+    }
+    .open { font-size: 12px; font-weight: 500; }
+    .label { margin: .55rem 0 .2rem; color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.45 var(--mono); background: var(--app); border-radius: 8px; padding: .65rem .7rem; }
+    .event { margin: 0 0 .7rem; }
+    .event h4 { margin: 0 0 .3rem; font: 600 12.5px/1.3 var(--mono); }
+  </style>
+</head>
+<body>
+  <header id="topbar">
+    <div>
+      <h1>Live evals</h1>
+      <div class="meta" id="subtitle">One Tuesday per sweep</div>
+    </div>
+  </header>
+  <main id="app"><p class="empty">Loading the live ledger…</p></main>
+  <div class="sheet" id="inspect" hidden>
+    <aside role="dialog" aria-modal="true" aria-labelledby="inspect-title">
+      <header>
+        <div>
+          <h1 id="inspect-title">Turn</h1>
+          <div class="meta" id="inspect-meta"></div>
+        </div>
+        <button type="button" class="close" id="inspect-close">Close</button>
+      </header>
+      <div id="inspect-body"></div>
+    </aside>
+  </div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const money = (n) => n == null || Number.isNaN(n) ? "—" : "$" + Number(n).toFixed(2);
+    const suiteMoney = (n) => n == null || Number.isNaN(n) ? "—" : "$" + Number(n).toFixed(4);
+    const NAMES = {
+      "gpt-5.4": "GPT 5.4", "gpt-5.4-mini": "GPT 5.4 mini", "gpt-5.4-nano": "GPT 5.4 nano",
+      "gpt-6.2-sol": "GPT 6.2", "scripted": "Scripted",
+    };
+    const short = (m) => NAMES[m] || m;
+    let REPORT, modelFilter = "all", chatFilter = "all", picked = null;
+
+    async function loadReport() {
+      const res = await fetch("/api/report.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("report.json " + res.status);
+      return res.json();
+    }
+
+    loadReport().then(renderDashboard).catch((err) => {
+      $("app").innerHTML = `<p class="empty">Could not load <code>/api/report.json</code>. ${esc(err)}</p>`;
+    });
+
+    function renderDashboard(data) {
+      if (!data?.runs?.length) {
+        $("app").innerHTML = `<p class="empty">No live eval runs yet.</p>`;
+        return;
+      }
+      REPORT = data;
+      $("inspect-close").onclick = closeInspect;
+      $("inspect").onclick = (ev) => { if (ev.target.id === "inspect") closeInspect(); };
+      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeInspect(); });
+      $("app").onclick = (ev) => {
+        const modelBtn = ev.target.closest("[data-model]");
+        if (modelBtn) { modelFilter = modelBtn.dataset.model; paint(); return; }
+        const chatBtn = ev.target.closest("[data-chat]");
+        if (chatBtn) { chatFilter = chatBtn.dataset.chat; paint(); return; }
+        const openBtn = ev.target.closest("[data-open-run]");
+        if (openBtn) { openHome(openBtn); return; }
+        const turn = ev.target.closest("[data-inspect-run]");
+        if (turn) { openInspect(turn.dataset.inspectRun, turn.dataset.inspectTask); return; }
+        const row = ev.target.closest("[data-run]");
+        if (row) { picked = row.dataset.run; paint(); }
+      };
+      paint();
+    }
+
+    function visible() {
+      return REPORT.runs.filter((run) => modelFilter === "all" || run.model === modelFilter);
+    }
+
+    function chips(kind, id, values, current, labelOf) {
+      return `<div class="seg" id="${id}" role="group" aria-label="${kind}">
+        <button type="button" data-${kind}="all" class="${current === "all" ? "active" : ""}">All</button>
+        ${values.map((v) => `<button type="button" data-${kind}="${esc(v)}" class="${current === v ? "active" : ""}">${esc(labelOf(v))}</button>`).join("")}
+      </div>`;
+    }
+
+    function paint() {
+      const runs = visible();
+      const best = [...runs].sort((a, b) => (b.passed / (b.started || 1)) - (a.passed / (a.started || 1)) || ((a.month ?? 1e9) - (b.month ?? 1e9)))[0];
+      if (!runs.some((run) => picked === run.run)) picked = runs[0] ? runs[0].run : null;
+      const chosen = runs.find((run) => picked === run.run);
+      $("subtitle").textContent = chosen
+        ? `${short(chosen.model)} · ${chosen.passed}/${chosen.started} · suite ${suiteMoney(chosen.suite)} · ${money(chosen.month)} / month · ${chosen.chats} chats`
+        : "No sweeps in this filter";
+      const models = [...new Set(REPORT.runs.map((run) => run.model))].sort();
+      const chats = [];
+      for (const turn of chosen?.turns || []) {
+        if (turn.chat && !chats.includes(turn.chat)) chats.push(turn.chat);
+      }
+      if (chatFilter !== "all" && !chats.includes(chatFilter)) chatFilter = "all";
+      const turns = (chosen?.turns || []).filter((turn) => chatFilter === "all" || turn.chat === chatFilter);
+      $("app").innerHTML = `
+        <h2>Sweeps</h2>
+        <div class="filters">
+          <span>Model</span>${chips("model", "model-filter", models, modelFilter, short)}
+        </div>
+        <div class="board"><table>
+          <thead><tr><th class="left">Model</th><th class="left">When</th><th>Passed</th><th>Suite</th><th>Month</th><th>Misses</th><th>Chats</th><th></th></tr></thead>
+          <tbody>
+            ${runs.map((run) => `<tr class="pick${best && run.run === best.run ? " best" : ""}${chosen && run.run === chosen.run ? " sel" : ""}" data-run="${esc(run.run)}">
+              <td class="left model">${esc(short(run.model))}</td>
+              <td class="left">${esc((run.when || "").replace("T", " ").slice(0, 19))}</td>
+              <td>${run.passed}/${run.started}</td>
+              <td>${suiteMoney(run.suite)}</td>
+              <td>${money(run.month)}</td>
+              <td class="${run.misses.length ? "bad" : "ok"}">${run.misses.length}</td>
+              <td>${run.chats}</td>
+              <td><button type="button" class="open" data-open-run="${esc(run.run)}">Open chats</button></td>
+            </tr>`).join("") || `<tr><td class="left" colspan="8">No sweeps in this filter.</td></tr>`}
+          </tbody>
+        </table></div>
+        <p class="note">Each row is one Tuesday in its own home. The green row is the best pass rate, then the cheaper month. Suite is what this Tuesday spent. Month is an assumption: ${esc(Object.entries(REPORT.weights || {}).map(([id, n]) => id + " × " + n).join(", "))}. Compared with $${REPORT.budget}. Turns with no count are scored and not multiplied. Open chats starts Gandalf's web app on that home.</p>
+        ${chosen ? `<p class="note">Home: <code>${esc(chosen.home)}</code>.</p>` : ""}
+        <h2>Turns${chosen ? " · " + esc(short(chosen.model)) : ""}${chatFilter !== "all" ? " · " + esc(chatFilter) : ""}</h2>
+        <div class="filters">
+          <span>Chat</span>${chips("chat", "chat-filter", chats, chatFilter, (c) => c)}
+        </div>
+        <div class="board"><table>
+          <thead><tr><th class="left">Turn</th><th class="left">Chat</th><th class="left">Family</th><th>Status</th><th>Cost</th><th>Casts</th><th>Checklist</th></tr></thead>
+          <tbody>
+            ${chosen ? turns.map((turn) => `<tr class="pick" data-inspect-run="${esc(chosen.run)}" data-inspect-task="${esc(turn.id)}">
+              <td class="left task">${esc(turn.id)}</td>
+              <td class="left">${esc(turn.chat)}</td>
+              <td class="left">${esc(turn.family)}</td>
+              <td class="${turn.passed === false ? "bad" : turn.passed ? "ok" : ""}">${esc(turn.status)}</td>
+              <td>${suiteMoney(turn.dollars)}</td>
+              <td>${turn.casts}</td>
+              <td>${turn.checklist == null ? "—" : Number(turn.checklist).toFixed(2)}</td>
+            </tr>`).join("") || `<tr><td class="left" colspan="7">No turns in this chat.</td></tr>` : `<tr><td class="left" colspan="7">Select a sweep.</td></tr>`}
+          </tbody>
+        </table></div>
+        ${chosen && chosen.misses.length ? `<h2>Misses</h2><div class="board"><table>
+          <thead><tr><th class="left">Turn</th><th class="left">Why the ledger failed it</th></tr></thead>
+          <tbody>${chosen.turns.filter((turn) => turn.passed === false).map((turn) => `<tr class="pick" data-inspect-run="${esc(chosen.run)}" data-inspect-task="${esc(turn.id)}">
+            <td class="left task">${esc(turn.id)}</td><td class="left">${esc(turn.reason)}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>` : ""}
+      `;
+    }
+
+    function closeInspect() { $("inspect").hidden = true; }
+
+    async function openHome(button) {
+      const run = button.dataset.openRun;
+      button.disabled = true;
+      button.textContent = "Opening…";
+      try {
+        const res = await fetch("/api/open.json?run=" + encodeURIComponent(run), { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not open this home.");
+        window.open(data.url, "_blank");
+        button.textContent = "Open chats";
+      } catch (err) {
+        button.textContent = "Open chats";
+        alert(err.message || String(err));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function openInspect(run, task) {
+      $("inspect").hidden = false;
+      $("inspect-title").textContent = task;
+      $("inspect-meta").textContent = "Loading the chat…";
+      $("inspect-body").innerHTML = "";
+      const res = await fetch("/api/inspect.json?run=" + encodeURIComponent(run) + "&task=" + encodeURIComponent(task), { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) {
+        $("inspect-meta").textContent = data.error || "Could not open this turn.";
+        return;
+      }
+      $("inspect-meta").textContent = `${data.chat || "chat"} · ${data.status || ""} · ${suiteMoney(data.dollars)}`;
+      const events = (data.events || []).map((event) => {
+        if (event.type === "cast") {
+          return `<div class="event"><h4>${esc(event.rune)}</h4><pre>${esc(JSON.stringify(event.inputs, null, 2))}</pre></div>`;
+        }
+        const label = event.type === "user" ? "You" : event.type === "say" ? "Gandalf" : event.type;
+        return `<div class="event"><div class="label">${esc(label)}</div><pre>${esc(event.text || "")}</pre></div>`;
+      }).join("") || `<p class="note">No chat events for this turn.</p>`;
+      $("inspect-body").innerHTML = `
+        ${data.reason ? `<p class="note">${esc(data.reason)}</p>` : ""}
+        ${events}
+        <div class="label">Workspace</div>
+        <pre>${esc((data.files || []).join("\n") || "(empty)")}</pre>
+      `;
+    }
+  </script>
+</body>
+</html>

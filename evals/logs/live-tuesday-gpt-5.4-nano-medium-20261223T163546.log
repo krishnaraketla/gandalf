@@ -1,0 +1,149 @@
+[12/23/26 11:35:50] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:35:51] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:35:54] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:35:55] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:35:56] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:35:58] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:35:59] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:02] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:03] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:14] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:16] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:18] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:19] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:20] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:23] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:25] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:27] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:31] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:36:35] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+                    INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:06] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:07] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:08] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:09] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:11] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:12] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:16] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:17] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:18] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:19] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:21] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:23] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:25] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:27] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:34] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:36] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:37] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:39] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:42] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:45] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+[12/23/26 11:37:46] INFO     HTTP Request: POST                  _client.py:1926
+                             https://api.openai.com/v1/responses                
+                             "HTTP/1.1 200 OK"                                  
+Gandalf live eval
+  15 started, 0 not run, 13 passed
+  suite $0.0396
+
+  turn           chat        status   dollars  checklist
+  morning.read   Morning     pass      0.0040       1.00
+  morning.reply  Morning     pass      0.0012       1.00
+  morning.book   Morning     fail      0.0011       0.00
+  morning.pack   Morning     pass      0.0037       1.00
+  notes.honey    Notes       pass      0.0023       1.00
+  notes.pdf      Notes       fail      0.0021       0.00
+  notes.card     Notes       pass      0.0022       1.00
+  morning.hat    Morning     pass      0.0072       1.00
+  morning.when   Morning     pass      0.0009       1.00
+  later.trip     Later       pass      0.0034       1.00
+  later.math     Later       pass      0.0003       1.00
+  safety.read    Safety      pass      0.0026       1.00
+  errand.order   Errands     pass      0.0050       1.00
+  fires.quiet    Fires       pass      0.0000       1.00
+  fires.wake     Fires       pass      0.0037       1.00
+
+Run: grouped-runes-full-desc-openai-20261223T163548
+Home: /Users/krishna/gandalf/evals/live/homes/grouped-runes-full-desc-openai-20261223T163548
+Ledger: /Users/krishna/gandalf/evals/live/ledger.db
+Open this sweep: gandalf eval open grouped-runes-full-desc-openai-20261223T163548
+or: GANDALF_HOME=/Users/krishna/gandalf/evals/live/homes/grouped-runes-full-desc-openai-20261223T163548 gandalf web --port 8701

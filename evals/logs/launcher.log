@@ -85,3 +85,25 @@
 === START gpt-5.4-nano 2026-12-23T03:54:38Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-gpt-5.4-nano-passat1-20261223T035438.log ===
 === DONE gpt-5.4-nano exit=0 2026-12-23T03:55:51Z ===
 === ALL DONE 2026-12-23T03:55:51Z ===
+=== START grouped-runes-full-desc pass@1 openai sequential 20261223T040202 ===
+=== START gpt-5.4 2026-12-23T04:02:02Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-full-desc-gpt-5.4-passat1-20261223T040202.log ===
+=== DONE gpt-5.4 exit=0 2026-12-23T04:03:42Z ===
+=== START gpt-5.4-mini 2026-12-23T04:03:42Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-full-desc-gpt-5.4-mini-passat1-20261223T040342.log ===
+=== DONE gpt-5.4-mini exit=0 2026-12-23T04:05:13Z ===
+=== START gpt-5.4-nano 2026-12-23T04:05:13Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-full-desc-gpt-5.4-nano-passat1-20261223T040513.log ===
+=== DONE gpt-5.4-nano exit=0 2026-12-23T04:06:12Z ===
+=== ALL DONE 2026-12-23T04:06:12Z ===
+=== START grouped-runes-full-desc pass@1 openai sequential mini/nano medium 20261223T041901 ===
+=== START gpt-5.4 effort=default 2026-12-23T04:19:01Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-full-desc-gpt-5.4-passat1-20261223T041901.log ===
+=== DONE gpt-5.4 exit=0 2026-12-23T04:20:44Z ===
+=== START gpt-5.4-mini effort=medium 2026-12-23T04:20:44Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-full-desc-gpt-5.4-mini-passat1-20261223T042044.log ===
+=== DONE gpt-5.4-mini exit=0 2026-12-23T04:23:08Z ===
+=== START gpt-5.4-nano effort=medium 2026-12-23T04:23:08Z log=/Users/krishna/gandalf/evals/logs/grouped-runes-full-desc-gpt-5.4-nano-passat1-20261223T042308.log ===
+=== DONE gpt-5.4-nano exit=0 2026-12-23T04:25:59Z ===
+=== ALL DONE 2026-12-23T04:25:59Z ===
+=== START live Tuesday openai sequential mini/nano medium 20261223T163426 ===
+=== START live gpt-5.4-mini effort=medium 2026-12-23T16:34:26Z log=/Users/krishna/gandalf/evals/logs/live-tuesday-gpt-5.4-mini-medium-20261223T163426.log ===
+=== DONE live gpt-5.4-mini exit=0 2026-12-23T16:35:46Z ===
+=== START live gpt-5.4-nano effort=medium 2026-12-23T16:35:46Z log=/Users/krishna/gandalf/evals/logs/live-tuesday-gpt-5.4-nano-medium-20261223T163546.log ===
+=== DONE live gpt-5.4-nano exit=0 2026-12-23T16:37:46Z ===
+=== ALL DONE live 2026-12-23T16:37:46Z ===

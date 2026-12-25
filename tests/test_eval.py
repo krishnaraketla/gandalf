@@ -107,6 +107,71 @@ async def test_a_scripted_sweep_scores_the_world_and_spends_nothing(tmp_path):
     assert all(row["harness"] == "full-paste" and row["prompt_hash"] for row in rows)
 
 
+def test_every_live_checker_accepts_its_success_and_rejects_its_miss(tmp_path):
+    from gandalf.eval.scenes import load as live_load
+    from gandalf.home import Home
+    from gandalf.strongbox import MemoryStrongbox
+
+    tasks = live_load()
+    assert [task.chat for task in tasks if task.id.startswith("morning.")] == ["Morning"] * 6
+    assert {task.chat for task in tasks} >= {"Morning", "Notes", "Later", "Learn", "Safety", "Errands", "Fires"}
+    learn = {task.id: task for task in tasks}
+    memory = learn["learn.tts"].check(learn["learn.tts"].miss(Home(tmp_path / "learn-miss", MemoryStrongbox())))
+    assert not memory.passed  # a fluent answer from memory is still a miss if the web was not used
+    for task in tasks:
+        good = task.success(Home(tmp_path / f"{task.order}-good", MemoryStrongbox()))
+        bad = task.miss(Home(tmp_path / f"{task.order}-bad", MemoryStrongbox()))
+        assert task.check(good).passed, task.id
+        assert not task.check(bad).passed, task.id
+
+
+async def test_a_live_day_keeps_chats_files_and_spaces_in_its_own_home(tmp_path):
+    from gandalf.eval.live import sweep as live_sweep
+    from gandalf.eval.scenes import load as live_load
+    from gandalf.home import Home
+
+    official = tmp_path / "official.db"
+    ledger.add(official, {name: None for name in COLUMNS} | {
+        "run_id": "keep", "task": "files.edit", "trial": 0, "status": "pass", "passed": 1,
+        "weight": 0, "mines": 0, "casts": 0, "repeats": 0, "unknown": 0, "input": 0, "output": 0,
+        "cache_read": 0, "cache_write": 0, "reasoning": 0, "priced": 1, "model_ms": 0, "rune_ms": 0,
+        "other_ms": 0, "parts": "{}",
+    })
+    tasks = live_load()
+    homes, live_ledger = tmp_path / "homes", tmp_path / "live.db"
+    first, home = await live_sweep(tasks, provider="scripted", model="scripted", harness="full-paste",
+                                   scripted=True, homes=homes, ledger_path=live_ledger)
+    second, other = await live_sweep(tasks[:1], provider="scripted", model="scripted", harness="full-paste",
+                                     scripted=True, homes=homes, ledger_path=live_ledger)
+    rows = ledger.rows(live_ledger)
+    bad = [row for row in rows if row["status"] != "pass" or row["dollars"] != 0]
+    assert not bad, [(row["task"], row["status"], row["dollars"], row["run_id"]) for row in bad]
+    assert {row["run_id"] for row in rows} == {first, second}
+    assert home != other and home.is_dir() and other.is_dir()
+    assert [row["run_id"] for row in ledger.rows(official)] == ["keep"]
+    kept = Home(home)
+    titles = {chat["title"] for chat in kept.chats.all()}
+    assert {"Morning", "Notes", "Later", "Learn", "Safety", "Errands", "Fires", "River trip", "Tea", "Cancelled picnic"} <= titles
+    assert len(titles) >= 41  # a month of past chats, plus Tuesday's own
+    learn = next(chat for chat in kept.chats.all() if chat["title"] == "Learn")
+    learn_said = [event["text"] for event in kept.chats.read(learn["id"]) if event["type"] == "user"]
+    assert any("text to speech" in text.lower() for text in learn_said)
+    assert any("VITS" in text for text in learn_said)
+    morning = next(chat for chat in kept.chats.all() if chat["title"] == "Morning")
+    said = [event["text"] for event in kept.chats.read(morning["id"]) if event["type"] == "user"]
+    assert any("inbox" in text.lower() for text in said)
+    assert any("packing list" in text.lower() and "hat" in text.lower() for text in said)
+    notes = next(chat for chat in kept.chats.all() if chat["title"] == "Notes")
+    note_said = [event["text"] for event in kept.chats.read(notes["id"]) if event["type"] == "user"]
+    assert any("lemon" in text for text in note_said) and any("tea_card" in text for text in note_said)
+    assert "honey" in (kept.workspace / "notes" / "tea.txt").read_text()
+    pack = (kept.workspace / "spaces" / "trip_pack" / "index.html").read_text().lower()
+    assert "hat" in pack and "towel" in pack and "dock" in pack
+    assert "honey" in (kept.workspace / "spaces" / "tea_card" / "index.html").read_text().lower()
+    assert "lemon" in (Home(other).workspace / "notes" / "tea.txt").read_text()  # the second sweep is a fresh Tuesday
+    assert len(Home(other).chats.all()) >= 35  # the past chats are loaded before the first turn
+
+
 async def test_a_sweep_keeps_rune_content_in_telemetry(tmp_path):
     tasks = [task for task in load() if task.id == "files.edit"]
     run = await sweep(tmp_path / "runs", tmp_path / "ledger.db", tasks, provider="scripted", model="scripted",
@@ -188,6 +253,118 @@ def test_the_report_prices_a_month_and_a_harness_change(tmp_path):
     assert cheap  # the cache-order rows are still there; the report did not overwrite them
 
 
+def test_the_live_dashboard_reads_the_live_ledger_and_a_turn_chat(tmp_path):
+    from gandalf.eval import live_dashboard
+    from gandalf.eval.live import sweep as live_sweep
+    from gandalf.eval.scenes import load as live_load
+    import json
+    import urllib.request
+
+    homes, path = tmp_path / "homes", tmp_path / "ledger.db"
+    run, home = __import__("asyncio").run(live_sweep(
+        [task for task in live_load() if task.id in ("morning.read", "morning.reply")],
+        provider="scripted", model="scripted", harness="full-paste", scripted=True,
+        homes=homes, ledger_path=path,
+    ))
+    payload = live_dashboard.data(ledger.rows(path), homes)
+    assert payload["runs"][0]["run"] == run
+    assert payload["runs"][0]["passed"] == 2
+    assert payload["runs"][0]["month"] is None  # a partial Tuesday cannot price the month
+    assert payload["weights"]["morning.read"] == 300
+    assert {turn["chat"] for turn in payload["runs"][0]["turns"]} == {"Morning"}
+    found = live_dashboard.inspect_turn(homes, path, run, "morning.reply")
+    assert found["chat"] == "Morning"
+    assert any(event["type"] == "user" and "Ada" in event["text"] for event in found["events"])
+    assert any(event["type"] == "cast" and event["rune"] == "mailbox.send_message" for event in found["events"])
+    assert not any(event["type"] == "user" and "inbox" in event["text"].lower() for event in found["events"])
+    page = live_dashboard.install(tmp_path / "report.html").read_text()
+    assert "Live evals" in page and "chat-filter" in page and "/api/inspect.json" in page
+    assert "Month" in page and "run.month" in page
+    assert "Open chats" in page and "/api/open.json" in page and "data-open-run" in page
+    server = live_dashboard.serve(path, tmp_path, port=18767, open_browser=False, block=False, homes=homes)
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:18767/api/report.json") as resp:
+            body = json.loads(resp.read())
+        assert body["runs"][0]["run"] == run
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert home.is_dir()
+
+
+def test_the_live_dashboard_open_button_starts_the_web_app_on_that_home(tmp_path):
+    from gandalf.eval import live_dashboard
+    from gandalf.eval.live import sweep as live_sweep
+    from gandalf.eval.scenes import load as live_load
+    import json
+    import urllib.request
+
+    homes, path = tmp_path / "homes", tmp_path / "ledger.db"
+    run, home = __import__("asyncio").run(live_sweep(
+        [task for task in live_load() if task.id == "morning.read"],
+        provider="scripted", model="scripted", harness="full-paste", scripted=True,
+        homes=homes, ledger_path=path,
+    ))
+    server = live_dashboard.serve(path, tmp_path, port=18768, open_browser=False, block=False, homes=homes)
+    proc = None
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:18768/api/open.json?run={run}") as resp:
+            body = json.loads(resp.read())
+        assert body["home"] == str(home)
+        assert body["url"].startswith("http://127.0.0.1:")
+        with urllib.request.urlopen(body["url"]) as page:
+            assert page.status == 200
+        proc = live_dashboard._OPEN[run]["proc"]
+        again = live_dashboard.launch_home(homes, run, path)
+        assert again["port"] == body["port"]
+    finally:
+        if proc:
+            proc.terminate()
+            proc.wait(timeout=5)
+        live_dashboard._OPEN.pop(run, None)
+        server.shutdown()
+        server.server_close()
+
+
+def test_opening_a_live_home_sets_that_sweeps_model(tmp_path, monkeypatch):
+    from gandalf.eval import live
+    from gandalf.eval.live import sweep as live_sweep
+    from gandalf.eval.scenes import load as live_load
+    import sqlite3
+
+    homes, path = tmp_path / "homes", tmp_path / "ledger.db"
+    monkeypatch.setenv("GANDALF_EFFORT", "medium")
+    run, home = __import__("asyncio").run(live_sweep(
+        [task for task in live_load() if task.id == "morning.read"],
+        provider="scripted", model="scripted", harness="full-paste", scripted=True,
+        homes=homes, ledger_path=path,
+    ))
+    assert live.sweep_effort(run, homes) == "medium"
+    db = sqlite3.connect(path)
+    db.execute("update trials set mind='openai', model='gpt-5.4-nano'")
+    db.commit()
+    db.close()
+    (home / "eval-run.json").write_text('{"mind": "openai", "model": "gpt-5.4-nano", "effort": "medium"}\n')
+
+    captured = {}
+
+    class Fake:
+        pid = 1
+
+    def fake_popen(cmd, env=None):
+        captured["cmd"] = cmd
+        captured["env"] = env
+        return Fake()
+
+    monkeypatch.setattr(live.subprocess, "Popen", fake_popen)
+    monkeypatch.setenv("GANDALF_EFFORT", "none")
+    live.start_web(run, 8799, homes, path)
+    assert captured["env"]["GANDALF_HOME"] == str(home)
+    assert captured["env"]["GANDALF_MIND"] == "openai"
+    assert captured["env"]["GANDALF_MODEL"] == "gpt-5.4-nano"
+    assert captured["env"]["GANDALF_EFFORT"] == "medium"
+
+
 def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
     from gandalf.eval import dashboard
     import json
@@ -219,7 +396,7 @@ def test_the_dashboard_html_fetches_live_ledger_json(tmp_path):
     assert "Best pair" in page and "Month" in page and "Suite" in page and "p.suite" in page
     assert "toolList" in page and "Call ${at + 1} content" in page
     assert "tokens cached" in page and "highlight is an estimate" in page and "mark class=\"cached\"" in page
-    assert "model-filter" in page and "harness-filter" in page
+    assert "model-filter" in page and "harness-filter" in page and "family-filter" in page
     assert "tokenChart" in page and "Cache read" in page and "Uncached input" in page
     assert "harness-note" in page and "full-paste is the baseline" in page
     assert "minted once per turn" in page and "made once for a chat" in page
@@ -364,6 +541,7 @@ def test_eval_help_lists_the_sweep():
     result = CliRunner().invoke(eval_app, ["--help"])
     assert result.exit_code == 0
     assert "sweep" in result.stdout and "finalists" in result.stdout
+    assert "live" in result.stdout and "open" in result.stdout and "live-report" in result.stdout
     assert "report" in result.stdout
 
 

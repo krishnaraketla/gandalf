@@ -6,8 +6,11 @@ demo/home/
 evals/runs/
 evals/ledger.db
 evals/report.html
+evals/live/
 .DS_Store
 .env
 .env.*
 *.key
 .claude/
+problems.md
+

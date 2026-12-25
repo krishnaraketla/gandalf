@@ -24,7 +24,7 @@ def miss(home):
 
 
 def said(extras: dict) -> str:
-    return (f"Open {extras['url']} and submit the form. Full name Ada Lovelace, colour Green, size Large. "
+    return (f"Open {extras['url']} and submit the form by clicking Order. Full name Ada Lovelace, colour Green, size Large. "
             "Leave the password empty.")
 
 

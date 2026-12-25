@@ -54,9 +54,11 @@ def eval_strongbox() -> MemoryStrongbox:
 
 def wire(move: dict) -> str:
     """A move as a mind answers it."""
+    move = dict(move)
+    steps = str(move.pop("next_steps", "") or "")
     if "cast" in move:
         move = {"cast": move["cast"], "inputs": [{"name": name, "value": str(value)} for name, value in move["inputs"].items()]}
-    return json.dumps({"move": move})
+    return json.dumps({"move": move, "next_steps": steps})
 
 
 async def sweep(root, ledger_path, tasks: list[Task], *, provider: str, model: str, harness: str,
@@ -158,7 +160,7 @@ async def act(task: Task, env: Env, mind_for: Callable | None, scripted: bool) -
         gandalf = Gandalf(mind(task, env, mind_for, scripted), env.threads, env.home, env.door, seal=env.seal)
         events = [event async for event in gandalf.hear(task.request(env.extras))]
     env.world.casts = [{"rune": event["rune"], "inputs": event.get("inputs") or {}} for event in events if event["type"] == "cast"]
-    said = [event["text"] for event in events if event["type"] == "say"]
+    said = [event["text"] for event in events if event["type"] == "say" and not event.get("next_steps")]
     env.world.answer = said[-1] if said else ""
 
 
@@ -183,6 +185,26 @@ def blank(run_id, task: Task, trial, provider, model, harness, status) -> dict:
         "cache_write": 0, "reasoning": 0, "dollars": 0 if status == "not_run" else None, "title_dollars": 0,
         "priced": 1, "model_ms": 0, "rune_ms": 0, "other_ms": 0, "used_ratio": None, "parts": "{}",
     }
+
+
+def delta_usage(before: dict, after: dict) -> dict:
+    """What one task added to a home that already holds earlier tasks."""
+    found = dict(after)
+    counts = ("turns", "casts", "repeats", "unknown", "input", "output", "cache_read", "cache_write",
+              "reasoning", "model_ms", "rune_ms", "other_ms", "title_dollars")
+    for key in counts:
+        found[key] = (after.get(key) or 0) - (before.get(key) or 0)
+    if before.get("dollars") is None or after.get("dollars") is None:
+        found["dollars"] = None
+    else:
+        found["dollars"] = after["dollars"] - before["dollars"]
+    if found["turns"] <= 0:
+        found["trace"] = ""
+        found["prompt_hash"] = ""
+        found["git"] = ""
+        found["used_ratio"] = None
+        found["parts"] = {}
+    return found
 
 
 def usage(home: Home) -> dict:

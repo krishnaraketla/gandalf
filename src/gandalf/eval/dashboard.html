@@ -142,8 +142,9 @@
       "on-demand": "on-demand keeps the chat-wise seal and the cache-order prompt. The sheet lists rune names and inputs, and leaves out the Chronicle. Gandalf recalls the Chronicle with a cast. Effort is low.",
       "chat-wise-low-effort": "chat-wise-low-effort keeps the chat-wise seal and the cache-order prompt, including full rune descriptions and the Chronicle. Effort is low.",
       "grouped-runes-short-desc": "grouped-runes-short-desc keeps the chat-wise seal, the cache-order prompt, full Chronicle, and default effort. Native families come first, then connected threads, each under a heading. Each rune keeps a short description, with caveats kept.",
+      "grouped-runes-full-desc": "grouped-runes-full-desc keeps the chat-wise seal, the cache-order prompt, full Chronicle, and default effort. Native families come first, then connected threads, each under a heading. Each rune keeps its full description.",
     };
-    let REPORT, modelFilter = "all", harnessFilter = "all", picked = null;
+    let REPORT, modelFilter = "all", harnessFilter = "all", familyFilter = "all", picked = null;
 
     async function loadReport() {
       const res = await fetch("/api/report.json", { cache: "no-store" });
@@ -178,6 +179,8 @@
         if (modelBtn) { modelFilter = modelBtn.dataset.model; paint(); return; }
         const harnessBtn = ev.target.closest("[data-harness]");
         if (harnessBtn) { harnessFilter = harnessBtn.dataset.harness; paint(); return; }
+        const familyBtn = ev.target.closest("[data-family]");
+        if (familyBtn) { familyFilter = familyBtn.dataset.family; paint(); return; }
         const test = ev.target.closest("[data-inspect-run]");
         if (test) { openInspect(test.dataset.inspectRun, test.dataset.inspectTask); return; }
         const row = ev.target.closest("[data-pair-model]");
@@ -213,7 +216,15 @@
         : "No pairs in this filter";
       const models = [...new Set(REPORT.pairs.map((p) => p.model))].sort();
       const found = [...new Set(REPORT.pairs.map((p) => p.harness))];
-      const harnesses = [...["full-paste", "cache-order", "chat-wise", "chat-wise-low-effort", "on-demand", "grouped-runes-short-desc"].filter((h) => found.includes(h)), ...found.filter((h) => !["full-paste", "cache-order", "chat-wise", "chat-wise-low-effort", "on-demand", "grouped-runes-short-desc"].includes(h))];
+      const harnesses = [...["full-paste", "cache-order", "chat-wise", "chat-wise-low-effort", "on-demand", "grouped-runes-short-desc", "grouped-runes-full-desc"].filter((h) => found.includes(h)), ...found.filter((h) => !["full-paste", "cache-order", "chat-wise", "chat-wise-low-effort", "on-demand", "grouped-runes-short-desc", "grouped-runes-full-desc"].includes(h))];
+      const families = [];
+      for (const pair of REPORT.pairs) {
+        for (const task of pair.tasks || []) {
+          if (task[1] && !families.includes(task[1])) families.push(task[1]);
+        }
+      }
+      if (familyFilter !== "all" && !families.includes(familyFilter)) familyFilter = "all";
+      const tests = chosen ? (chosen.tasks || []).filter((t) => familyFilter === "all" || t[1] === familyFilter) : [];
       $("app").innerHTML = `
         <h2>Pairs</h2>
         <div class="filters">
@@ -237,11 +248,14 @@
         </table></div>
         <p class="note">Sorted by pass@1, then cheaper month. The green row is the best pair. Click a row to see every test. Suite is what this run spent. Month is the default mix. pass@1: first trial of each task. pass@3: any of 3 trials passes.</p>
         ${chosen ? tokenChart(chosen) : ""}
-        <h2>Tests${chosen ? " · " + esc(short(chosen.model)) + " · " + esc(tag(chosen.harness)) + " · suite " + suiteMoney(chosen.suite) : ""}</h2>
+        <h2>Tests${chosen ? " · " + esc(short(chosen.model)) + " · " + esc(tag(chosen.harness)) + " · suite " + suiteMoney(chosen.suite) : ""}${familyFilter !== "all" ? " · " + esc(familyFilter) : ""}</h2>
+        <div class="filters">
+          <span>Family</span>${chips("family", "family-filter", families, familyFilter, (f) => f)}
+        </div>
         <div class="board"><table>
           <thead><tr><th class="left">Task</th><th class="left">Family</th><th>pass@1</th><th>pass@3</th><th>Cost</th><th>Input</th><th>Cached</th><th>Cached share</th><th>Output</th><th>Model time</th></tr></thead>
           <tbody>
-            ${chosen ? chosen.tasks.map((t) => `<tr class="pick" data-inspect-run="${esc(chosen.run)}" data-inspect-task="${esc(t[0])}">
+            ${chosen ? tests.map((t) => `<tr class="pick" data-inspect-run="${esc(chosen.run)}" data-inspect-task="${esc(t[0])}">
               <td class="left task">${esc(t[0])}</td>
               <td class="left">${esc(t[1])}</td>
               <td class="${t[4] === false ? "bad" : t[4] ? "ok" : ""}">${t[4] == null ? "—" : t[4] ? "pass" : "fail"}</td>
@@ -252,7 +266,7 @@
               <td>${t[6] && t[6].in ? Math.round(100 * t[6].cache / t[6].in) + "%" : "—"}</td>
               <td>${t[6] ? tok(t[6].out) : "—"}</td>
               <td>${t[6] ? Math.round(t[6].model_ms / 1000) + " s" : "—"}</td>
-            </tr>`).join("") : `<tr><td class="left" colspan="10">Select a pair.</td></tr>`}
+            </tr>`).join("") || `<tr><td class="left" colspan="10">No tests in this family.</td></tr>` : `<tr><td class="left" colspan="10">Select a pair.</td></tr>`}
           </tbody>
         </table></div>
         <p class="note">Click a test to read the request, tools, answer, screenshots, and grader. When the run kept telemetry content, each tool call shows its input and result, and each model call can open its prompt and reply.</p>`;
