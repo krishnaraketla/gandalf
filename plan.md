@@ -375,6 +375,13 @@ spells menu moved out of `composer.js` into `slash.js`.
 
 **Not yet:** Gandalf cannot see pictures or read scans (the mind is sent text only), and uploads are never cleared out.
 
+## Tests (measured 2026-12-26)
+
+453 tests, 2 min 20 s on this Mac, 89% of the Python covered. A third take under 0.1 s; the slowest 50 take half the time
+(proving, watch engine, browser). `pytest-testmon` runs only those a change reaches (seconds for a small one). GitHub Actions runs
+them all on every push, on a Mac, with no keys. **Not covered:** what the page's scripts do (only that they parse), the `gandalf`
+command line, and how a real model follows the prompt, which is what `evals/` is for and is run by hand.
+
 ## Decisions so far
 
 - Code is written in the fewest lines that read well, in small files with one job each. The rules are in `CLAUDE.md`.

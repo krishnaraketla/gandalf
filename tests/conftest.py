@@ -44,6 +44,14 @@ def writes(site: str) -> list[str]:
 
 
 @pytest.fixture(autouse=True)
+def no_real_keys(request, monkeypatch):
+    """Only a live test may use the keys of this machine or its keychain, and no other passes only because they are there."""
+    if not request.node.get_closest_marker("live"):
+        monkeypatch.setenv("OPENAI_API_KEY", "not-a-real-key")
+        monkeypatch.setattr("keyring.get_password", lambda *_: None)
+
+
+@pytest.fixture(autouse=True)
 def free_port(monkeypatch):
     """Sign-ins in tests come back to a free port, so a running Gandalf's own sign-in is left alone."""
     with socket.socket() as free:
@@ -74,7 +82,7 @@ def locked():
 
 @pytest.fixture
 def app(site):
-    return App(name="bookshelf", base_url=site, pace=0, patience=1, probes=["dune"])
+    return App(name="bookshelf", base_url=site, pace=0, patience=2, probes=["dune"])
 
 
 @pytest.fixture

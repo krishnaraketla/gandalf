@@ -15,6 +15,11 @@
 
 ## Tests
 
+- While working, run only the tests your change reaches: `.venv/bin/python -m pytest --testmon --testmon-forceselect`. It follows
+  Python only: after changing the page run `tests/test_web.py`, and after changing `prompt.md` run `tests/test_gandalf.py`.
+- GitHub runs every test on every push (`.github/workflows/tests.yml`). Do not run them all here as well, unless asked.
+- One test for each thing that can break, at the lowest level that shows it. Opening Gandalf's threads or a browser takes seconds:
+  do it only when that is what is tested.
 - Test with the scripted mind and a throwaway home. No real model or image calls unless asked.
 
 ## Commits

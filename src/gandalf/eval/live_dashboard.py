@@ -206,7 +206,7 @@ def launch_home(homes: Path, run_id: str, ledger_path: Path | None = None) -> di
         kept["proc"].terminate()
     port = free_port()
     proc = live.start_web(run_id, port, homes, ledger_path)
-    deadline = time.time() + 8
+    deadline = time.time() + 40  # about 5 seconds as a rule, 16 on a busy machine
     while time.time() < deadline:
         if proc.poll() is not None:
             raise RuntimeError(f"the web app exited before it listened on {port}")

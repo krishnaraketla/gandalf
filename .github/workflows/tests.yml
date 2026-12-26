@@ -1,0 +1,23 @@
+# Every test, on every push. A Mac, because Gandalf's shell runs in the Mac's own sandbox.
+name: tests
+on: push
+permissions:
+  contents: read
+concurrency:  # a newer push to a branch takes the place of the run before it
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked --extra dev
+      - run: uv run --no-sync playwright install chromium
+      - name: Check the page's scripts parse
+        run: find src/gandalf/web/static -name '*.js' -print0 | xargs -0 -I{} sh -c 'node --check --input-type=module < "{}" || { echo "{}"; exit 255; }'
+      - run: uv run --no-sync pytest -q

@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-asyncio", "pytest-xdist"]
+dev = ["pytest", "pytest-asyncio", "pytest-xdist", "pytest-testmon"]
 
 [project.scripts]
 gandalf = "gandalf.cli:app"
