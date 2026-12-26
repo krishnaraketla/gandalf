@@ -5,6 +5,7 @@ import { agenda } from "./horizon/agenda.js";
 import { plus, say, today } from "./horizon/dates.js";
 import { edit } from "./horizon/editor.js";
 import { month, monthDays } from "./horizon/month.js";
+import { transfer } from "./horizon/transfer.js";
 import { week, weekDays } from "./horizon/week.js";
 
 const SHOWS = { month: monthDays, week: weekDays };
@@ -34,7 +35,7 @@ export function horizonView({ badge }) {
   add.prepend(icon("plus"));
   modes.append(...Object.keys(SHOWS).map(kind => pressed(kind, () => { localStorage.setItem("horizon", mode = kind); refresh(); })));
   bar.append(name, back, pressed("Today", () => go(today())), on, el("span", "bar-space"), modes, add);
-  page.append(bar, body);
+  page.append(bar, body, transfer(refresh));
 
   async function refresh() {
     const shown = SHOWS[mode](day), turn = ++asked, tomorrow = plus(today(), 1);

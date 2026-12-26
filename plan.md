@@ -71,7 +71,7 @@ in `tests/fixture/bookshelf`.
 | Strong Box and Keyhole | Built on the Mac keychain. The Strong Box page (sidebar, "Strong Box") lists only the names of what the box keeps, by the app each belongs to, read from the keychain's own listing (`security dump-keychain`, `strongbox.listed`), with no value read or shown. Each key has a keyhole: it opens a password field in its place to type a new value for a key the box already keeps (`POST /strongbox/{app}/{name}`, from our page only). The value goes straight into the box, is never sent back, and the Record notes only which key changed. No vault for a machine without a keychain. |
 | Spells and Signal Fires, from the chat or the command line | Built. A spell is saved words, not fixed steps. Unattended casts cannot write. Fires are daily, every N minutes/hours, or once at a date and time; a fire can cast a spell, re-prove an app, or just remind ("remind me to buy flowers after work"). Gandalf is told the current time. Fires are lit by `gandalf light`, run every minute by a scheduler (launchd on a Mac, cron on a Linux VM, set up by `deploy/fires/install.sh`), not by the web app. A lock file per home means one run at a time, so no fire is lit twice. Reminders show on the Signal Fires page, not in an open chat. On the pages, each spell is a card in a two-column grid and each Signal Fire a card in one column (`saved-card`), and the empty line and the "Light one" starters are plain text. |
 | Chronicle | Named scrolls in `chronicle/<scroll>.md`. The `user` scroll holds lasting facts about the user, which Gandalf files unprompted; other scrolls are per topic. Every home starts with two standard scrolls, empty: `user` (lasting facts) and `today` (what is on the user's mind today; cleared each day). Events are not kept here: they are on the Horizon. Every scroll is read in every chat, user first. No selective loading, no "forget" yet. |
-| Horizon | Built. Gandalf's calendar, one file per event in `horizon/`, with five runes and a month and week page. See "Horizon: the calendar". |
+| Horizon | Built. Gandalf's calendar, one file per event in `horizon/`, with eight runes and a month and week page; reads and writes .ics files. See "Horizon: the calendar". |
 | Finding and connecting MCP servers (`mithril.seek/connect/cut`) | Built: starter list, then the official MCP Registry; two approvals; tools pinned as admitted |
 | OAuth sign-in card, with edit and retry | Built and proven against `tests/fixture/mailbox/desk.py` only |
 | Outlook (personal accounts) | Built as native runes `outlook.connect`, `inbox`, `read_message`, `draft`, `send`, through Microsoft Graph with delegated OAuth and PKCE. Tested against a fake Graph. Not yet run against a real account: needs Krishna's Entra client ID. Drafts and sends ask first. |
@@ -183,7 +183,7 @@ candidate to be forged into a semantic rune or compiled.
 | `shell` | run, run_code (Python), install (exact versions only) | all ask. macOS `sandbox-exec`: no network, writes only in the workspace (its own temp folder too), no reading the home folder, 60 s limit, output capped. No sandbox, nothing runs |
 | `browser` | open, read (text and a screenshot), scroll, screenshot; click, type | click and type ask, naming the page. Screenshots go to `home/shots/`, are shown under their step in the chat (`/shots/<name>`), and are noted in the Record. A password is typed by naming its Strong Box secret; Gandalf never sees it |
 | `web` | search (Tavily, free monthly tier, key in the Strong Box), fetch | read only; no cookies; this machine and private networks refused, at every redirect |
-| `horizon` | add, change, done, list; cancel | add, change and done ask only when outside content is in the chat (add marks the event unconfirmed instead); cancel always asks, showing the event |
+| `horizon` | add, change, done, list, read; cancel, bring_in, export | bring_in asks, showing what the file holds; export asks as any file does; add, change and done ask only when outside content is in the chat (add marks the event unconfirmed instead); cancel always asks, showing the event |
 | `chronicle` | remember, recall, search, rewrite; forget, confirm | remember is kind `keep` (only his own memory). A fact remembered while outside content is anywhere in the chat is marked unconfirmed until `confirm` |
 | `chats` | list, read, search | read only. Chats are not trusted content: what is read from one is outside content, so facts remembered after it in that chat stay unconfirmed |
 | `fires` | list; light, douse | light and douse ask (the existing spellbook card) |
@@ -332,8 +332,8 @@ and retrieval). Krishna wants to discuss it before anything is planned.
 
 Krishna asked for a proper calendar with tools in place of the list of what is coming up. The page is still called Horizon.
 
-**The store** (`horizon.py`, `home.horizon`). One YAML file per event in `horizon/`: title, start, end, where, notes, repeats
-(daily, weekdays, weekly, monthly, yearly), until, and which of its days are done or cancelled. A start with no time is all
+**The store** (`horizon/`, `home.horizon`: `event.py`, `repeats.py`, `words.py`, `store.py`, `adopt.py`). One YAML file per event in `horizon/`: title, start, end, where, notes, repeats
+(daily, weekdays, weekly, monthly, yearly, or an iCalendar rule), until, and which of its days are done or cancelled. A start with no time is all
 day. A repeating event is kept once and its days are worked out when looked at. Past events stay. Times are local.
 
 **The runes** (`native/horizon/`). `add` (says what the event overlaps), `change`, `done`, `cancel` (all of it, or one day of
@@ -341,20 +341,43 @@ a repeating one) and `list` (any days, past or to come, by words). What the user
 Signal Fires, except cancelling. Once outside content is in the chat, a new event is marked unconfirmed, and a change or a
 done asks. The sheet shows the 30 nearest events, one line each, before every move.
 
-**The page** (`web/horizon.py`, `static/horizon.js`, `static/horizon/`, `css/horizon.css`). A month and a week, the picked
+**The page** (`web/horizon.py`, `static/horizon.js`, `static/horizon/`, `css/horizon.css`, `week.css`, `event-card.css`). A month and a week, the picked
 day's list under them with ticks, and a card to add, edit or delete an event. Signal Fires are shown at their next time and
 set on their own page. On a phone the month shows dots and the week scrolls sideways. The badge counts what is still to do
 today and tomorrow. The Record notes what was done to which event, never its words.
+
+**Calendar files** (`horizon/ical/`, `web/calendar_file.py`, added the same day). Horizon reads and writes iCalendar (.ics), which Google, Apple and Outlook
+all export and import, and reads the .zip Google gives. On the page: Import a calendar and Export, under the day's list; what a
+file holds is shown before it is brought in. In a chat: attach it, or `bring_in` a file in the workspace, `export` one to it.
+- Repeat rules, days cancelled or moved alone, whole days and Outlook's names for time zones are understood. Times become local,
+  but a repeating event from a zone whose clocks change differently keeps `zone` and stays right all year.
+- Each event keeps its `uid`, so a newer export updates what is here and keeps its ticks. The file's words win over changes made
+  here, and an event deleted here comes back if it is still in the file.
+- Not brought in, and counted for the user where they are entries of their own: to-dos, cancelled events, extra days added to a
+  repeating event, rules by the hour. Guests and alerts are dropped.
+- The notes of an event brought in may be anyone's words: the sheet and `list` say only that it has notes. `read` shows them,
+  and its result counts as outside content (`DOUBTED` in `native/__init__.py`).
 
 **What it replaced.** The Chronicle's `soon` and `ahead` scrolls and `chronicle.done` are gone. The first time a home is
 opened its old notes become all-day events, and the scrolls are set aside as `soon.moved` and `ahead.moved`, not deleted.
 
 **Not yet:** a reminder on the event itself (for now Gandalf lights a Signal Fire beside it), changing one day of a repeating
-event, dragging an event, syncing with Google or Outlook, and a live-model run of the calendar rules in the prompt. The
+event, dragging an event, live syncing with Google or Outlook (files only for now), and a live-model run of the calendar rules in the prompt. The
 `calendar.book` eval has a calendar app of its own, so check there that Gandalf still picks the app when one is connected.
+
+## Files attached in the chat (built 2026-12-25)
+
+The paperclip, a drop on the chat, or a paste. Each file goes up at once (`web/uploads.py`, 50 MB at most) into the workspace's
+`uploads/`, under a plain name and never over another. The message names it as `[file: uploads/x.pdf]`, the mark Gandalf's own
+files already use, so the page shows it and any rune can take its path. `files.read` gives the words of text, PDF, Word, Excel
+and PowerPoint files (`native/files/text.py`); what it reads is outside content, as before. The front end is `attach.js`; the
+spells menu moved out of `composer.js` into `slash.js`.
+
+**Not yet:** Gandalf cannot see pictures or read scans (the mind is sent text only), and uploads are never cleared out.
 
 ## Decisions so far
 
+- Code is written in the fewest lines that read well, in small files with one job each. The rules are in `CLAUDE.md`.
 - Day-one host is this Mac. Hosted models first, local models as the end goal; every model call
   goes through `minds/` so that is a setting, not a rewrite.
 - The mind is OpenAI for now (Krishna has credits). The key is in the environment; never read or

@@ -7,6 +7,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from ..horizon import Event
+from ..horizon.words import spoken
 from ..signal_fire import lit, next_burn
 
 FIELDS = ("title", "start", "end", "where", "notes", "repeats", "until")
@@ -36,7 +37,7 @@ def routes(seated) -> list[Route]:
             return JSONResponse([], 403)
         try:
             first, last = (date.fromisoformat(asked.get(name, "")) for name in ("start", "end"))
-            events = [{"kind": "event", **item} for item in home.horizon.between(first, last)]
+            events = [{"kind": "event", "repeating": spoken(item["repeats"]), **item} for item in home.horizon.between(first, last)]
         except ValueError as problem:
             return JSONResponse({"error": said(problem)}, 422)
         return JSONResponse(sorted(events + fires(home, first, last), key=lambda item: item["start"]))

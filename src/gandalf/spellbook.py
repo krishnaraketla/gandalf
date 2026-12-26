@@ -80,7 +80,8 @@ class Spellbook:
         """What to do, and the spell's name if /name was said. An unknown /name is a KeyError."""
         if not said.startswith("/"):
             return said, ""
-        return self.spells()[said[1:].strip()].words, said[1:].strip()
+        name, _, files = said[1:].partition("\n")  # files attached to it are named under it
+        return f"{self.spells()[name.strip()].words}\n{files}".strip(), name.strip()
 
     def _shelf(self, kind: type) -> Path:
         return self.root / f"{kind.__name__.lower()}s"

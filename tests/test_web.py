@@ -551,6 +551,19 @@ def test_a_chat_the_model_cannot_name_stays_new_chat(chat):
     assert [c["title"] for c in chat.get("/chats").json() if c["id"] == kept] == ["New chat"]
 
 
+def test_a_calendar_file_is_looked_at_brought_in_and_taken_out(chat):
+    home, own = chat.home, {"origin": HERE}
+    file = b"BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART;VALUE=DATE:20260105\r\nSUMMARY:Dentist\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    assert chat.post("/horizon/import", content=file, headers={"origin": "http://evil.example"}).status_code == 403
+    assert chat.post("/horizon/import?look", content=file, headers=own).json() == {"holds": "1 event, starting 2026-01-05.", "events": 1}
+    assert home.horizon.events() == []  # only looked at
+    assert chat.post("/horizon/import", content=file, headers=own).json()["new"] == 1 and home.horizon.events()[0].title == "Dentist"
+    assert chat.post("/horizon/import", content=b"a,b", headers=own).status_code == 422
+    taken = chat.get("/horizon/export")
+    assert b"SUMMARY:Dentist" in taken.content and "horizon.ics" in taken.headers["content-disposition"]
+    assert "Dentist" not in str(home.record.entries("horizon"))
+
+
 def test_the_horizon_is_read_and_changed_from_its_page(chat):
     home, own, day = chat.home, {"origin": HERE}, str(date.today() + timedelta(days=1))
     days = f"/horizon?start={date.today()}&end={day}"

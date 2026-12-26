@@ -14,7 +14,7 @@ from ..native.outlook import SUGGESTION as OUTLOOK
 from ..signal_fire import lit, next_burn
 from ..spellbook import Fire
 from ..watch.context import filled
-from . import feedback, horizon, library, watching
+from . import calendar_file, feedback, horizon, library, uploads, watching
 
 STARTER = {s["name"]: s for s in [*STARTERS, OUTLOOK]}
 
@@ -185,7 +185,9 @@ def routes(seats, own_page) -> list[Route]:
         Route("/threads", threads),
         Route("/threads/{name}/cut", cut, methods=["POST"]),
         *library.routes(seated),
+        *calendar_file.routes(seated),  # its paths before those that name an event
         *horizon.routes(seated),
+        *uploads.routes(seated),
         *watching.routes(seated),
         *feedback.routes(seated),
     ]

@@ -6,6 +6,7 @@ from gandalf.agent.gandalf import Gandalf
 from gandalf.agent.sheet import coming
 from gandalf.agent.threads import open_threads
 from gandalf.gate import Doorkeeper, FixedGate
+from gandalf.horizon.adopt import adopt
 from gandalf.minds.scripted import ScriptedMind
 
 from conftest import wire
@@ -84,8 +85,8 @@ def test_an_older_homes_notes_are_brought_in_once(home):
     scrolls.mkdir(parents=True)
     (scrolls / "soon.md").write_text(f"- {TOMORROW}: Dentist at 10 a.m.\n- {TODAY}: Post the parcel (done)\n")
     (scrolls / "ahead.md").write_text(f"- {TOMORROW} (unconfirmed: came after outside content): Fair\n")
-    home.horizon.adopt(scrolls)
-    home.horizon.adopt(scrolls)
+    adopt(home.horizon, scrolls)
+    adopt(home.horizon, scrolls)
     assert [(item["title"], item["unconfirmed"]) for item in home.horizon.upcoming()] == [("Dentist at 10 a.m.", False), ("Fair", True)]
     assert len(home.horizon.events()) == 3 and set(home.chronicle.scrolls()) == {"user", "today"}
     assert "Dentist" in (scrolls / "soon.moved").read_text()  # set aside, not deleted

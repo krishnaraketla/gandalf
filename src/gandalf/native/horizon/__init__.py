@@ -6,6 +6,8 @@ from datetime import date
 from ...horizon import Event, line
 from .. import Kit
 
+REPEATS = ("daily, weekdays, weekly, monthly or yearly; or, when none of them fits, an iCalendar rule, such as "
+           "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE for every other Monday and Wednesday, or FREQ=MONTHLY;BYDAY=2TU for the second Tuesday")
 REFUSED = "Not done: the user did not approve it."
 
 

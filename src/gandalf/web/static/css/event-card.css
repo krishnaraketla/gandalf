@@ -1,0 +1,23 @@
+/* The card an event is written on */
+.event-card { width: min(27rem, 100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 1.1rem; overflow: auto; border: 0; border-radius: 18px; background: var(--raised); color: var(--ink); box-shadow: var(--shadow3); }
+.event-card::backdrop { background: rgb(0 0 0 / .25); }
+.event-card form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+.event-card form > .field { height: 42px; margin-bottom: .3rem; font: 600 18px/1.2 var(--display); }
+.event-row { display: flex; align-items: center; gap: .5rem; min-height: 34px; }
+.event-row > span { width: 4.4rem; flex: none; font-size: 13.5px; color: var(--soft); }
+.event-row .field { flex: 1; min-width: 0; }
+.event-row textarea.field { height: auto; padding-block: .5rem; resize: vertical; }
+.event-row input[type="time"].field { flex: 0 0 8.2rem; }
+.event-row .switch { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.event-note { font-size: 13px; color: var(--ember-ink); }
+.event-problem { font-size: 13px; color: var(--bad); }
+.event-card footer { display: flex; gap: .4rem; margin-top: .3rem; }
+.event-card .sub { margin: 0; overflow-wrap: anywhere; }
+.event-card .sub::first-letter { text-transform: none; }
+
+@media (max-width: 820px) {
+  .event-row > span { width: 3.6rem; }
+  .event-row .field { padding: 0 .5rem; }
+  .event-row input[type="time"].field { flex-basis: 6.4rem; }
+  .event-row input::-webkit-calendar-picker-indicator { display: none; }  /* there is no room for it, and a tap opens the picker */
+}

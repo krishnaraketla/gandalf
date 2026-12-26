@@ -36,7 +36,7 @@ function one({ kind, name }) {
   if (shape === "film") node.append(Object.assign(el("video"), { src: href, controls: true, preload: "metadata" }));
   if (shape === "sound") node.append(Object.assign(el("audio"), { src: href, controls: true, preload: "metadata" }));
   const bar = el("figcaption");
-  bar.append(icon(shape || "file"), el("span", "", name), link("Open", href, "open"), link("Download", `${href}?download`, "download", true));
+  bar.append(icon(shape || "file"), el("span", "", name.replace("uploads/", "")), link("Open", href, "open"), link("Download", `${href}?download`, "download", true));
   node.append(bar);
   return node;
 }

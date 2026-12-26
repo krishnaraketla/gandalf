@@ -10,6 +10,7 @@ from ..customers import Customers
 from ..strongbox import belongs_to_house
 from ..gate import Doorkeeper, FixedGate, TerminalGate
 from ..home import home
+from ..horizon.adopt import adopt
 from ..scheduler import ensure as ensure_scheduler
 from ..keyhole import ClosedKeyhole, TerminalKeyhole
 from ..minds import summon
@@ -28,7 +29,7 @@ SHOW = {"cast": "  cast {rune} {inputs}", "result": "  {text:.300}", "remembered
 async def chat():
     """Talk to Gandalf in the terminal. /name casts a saved spell; an empty line ends the chat."""
     door = Doorkeeper(TerminalGate(), TerminalKeyhole())
-    home.horizon.adopt(home.chronicle.root)  # events an older home kept as notes
+    adopt(home.horizon, home.chronicle.root)  # events an older home kept as notes
     async with open_threads(home, door, summon) as (threads, _, _):
         gandalf = Gandalf(summon(), threads, home, door)
         while said := (await asyncio.to_thread(input, "\nyou> ")).strip():

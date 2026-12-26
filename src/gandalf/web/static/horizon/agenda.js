@@ -27,7 +27,7 @@ function fire(item) {
 
 function row(item, open, mark) {
   const node = el("article", "offer agenda-item"), tick = el("button", "tick"), label = item.done ? "Not done after all" : "Mark done";
-  const said = words(item, [when(item), item.where, item.repeats && `repeats ${item.repeats}`].filter(Boolean).join(" · "));
+  const said = words(item, [when(item), item.where, item.repeating && `repeats ${item.repeating}`].filter(Boolean).join(" · "));
   node.classList.toggle("done", item.done);
   Object.assign(tick, { type: "button", title: label, ariaLabel: `${label}: ${item.title}`, onclick: () => { tick.disabled = true; mark(item); } });
   tick.setAttribute("aria-pressed", item.done);

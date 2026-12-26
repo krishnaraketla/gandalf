@@ -63,8 +63,11 @@
         <div id="slash" class="menu" role="listbox" aria-label="Saved spells" hidden></div>
         <div id="queued" class="queued" hidden></div>
         <form id="say" class="composer">
+          <div id="attached" class="tray"></div>
           <textarea id="words" rows="1" placeholder="Ask Gandalf to do something" aria-label="Message" autofocus></textarea>
           <div class="composer-row">
+            <button id="attach" class="ghost icon-only" type="button" aria-label="Attach files" title="Attach files"><span data-icon="clip"></span></button>
+            <input id="files" type="file" multiple hidden>
             <button id="spells" class="ghost" type="button" title="Cast a saved spell"><span data-icon="wand"></span>Spells<kbd>/</kbd></button>
             <button id="send" type="submit" aria-label="Send" title="Send"><span data-icon="send"></span></button>
           </div>

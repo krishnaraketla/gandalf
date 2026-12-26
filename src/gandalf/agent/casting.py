@@ -3,7 +3,7 @@
 from opentelemetry import trace
 
 from .. import watch
-from ..native import TRUSTED
+from ..native import trusted
 from .moves import typed
 from .talk import SHOWN
 
@@ -11,7 +11,7 @@ from .talk import SHOWN
 async def cast(threads: dict, rune: str, inputs: dict) -> tuple[bool, str]:
     app = rune.partition(".")[0]
     with watch.span(f"execute_tool {rune}", **{"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": rune,
-                                               "gandalf.rune.app": app, "gandalf.rune.outside": app not in TRUSTED}) as span:
+                                               "gandalf.rune.app": app, "gandalf.rune.outside": not trusted(rune)}) as span:
         watch.content(span, inputs=inputs)
         ok, text = await reach(threads, rune, inputs)
         span.set_attributes({"gandalf.rune.ok": ok, "gandalf.rune.chars": len(text), "gandalf.rune.clipped": len(text) > SHOWN})

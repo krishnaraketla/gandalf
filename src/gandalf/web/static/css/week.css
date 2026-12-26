@@ -1,0 +1,23 @@
+/* The week: its days stay in sight while the hours scroll under them */
+.week { --hour: 48px; --cols: 3.6rem repeat(7, minmax(0, 1fr)); max-height: min(38rem, 66dvh); overflow: auto; }
+.week-top, .week-body { display: grid; grid-template-columns: var(--cols); }
+.week-top { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); background: var(--pane); }
+.week-head { display: grid; align-content: start; gap: 2px; padding: 4px 3px; }
+.week-head .number { flex-direction: column; gap: 3px; height: auto; padding: .3rem 0; border-radius: var(--r2); background: none; }
+.week-head small { font: 500 11.5px/1 var(--sans); color: var(--faint); }
+.week-head b { display: grid; place-items: center; min-width: 28px; height: 28px; border-radius: 99px; font: 500 16px/1 var(--display); }
+.week-head.picked .number { background: var(--fill); }
+.hours time { display: block; height: var(--hour); padding-right: .5rem; font-size: 11px; line-height: 1; text-align: right; color: var(--faint); translate: 0 -5px; }
+.week-day { position: relative; height: calc(24 * var(--hour)); border-left: 1px solid var(--line); background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px var(--hour)); cursor: cell; }
+.week-day .event { position: absolute; flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 6px; border-left: 3px solid var(--soft); background: color-mix(in oklab, var(--ink) 11%, var(--pane)); }
+.week-day .event::before { display: none; }
+.week-day .event span { order: -1; flex: none; max-width: 100%; font-weight: 500; }
+.week-day .event.fire { border-color: var(--ember); background: color-mix(in oklab, var(--ember) 18%, var(--pane)); }
+.week-day button.event:hover { background: color-mix(in oklab, var(--ink) 18%, var(--pane)); }
+.now { position: absolute; left: 0; right: 0; height: 2px; background: var(--bad); pointer-events: none; }
+
+@media (max-width: 820px) {
+  .week { --cols: 3.2rem repeat(7, 7rem); }
+  .week-top, .week-body { width: max-content; }
+  .hours, .week-top > span { position: sticky; left: 0; z-index: 1; background: var(--pane); box-shadow: -2px 0 var(--pane); }
+}

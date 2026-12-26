@@ -31,6 +31,11 @@ KINDS = {
     "asks": "write rune, asks for approval",   # a write that asks the user itself, to show more than its inputs
 }
 TRUSTED = {"chronicle", "horizon", "fires", "grimoire", "user", "mithril", "show"}  # threads whose results are not outside content
+DOUBTED = {"horizon.read"}  # but for these runes: the notes of an event brought in may be anyone's words
+
+
+def trusted(rune: str) -> bool:
+    return rune.partition(".")[0] in TRUSTED and rune not in DOUBTED
 
 
 @dataclass

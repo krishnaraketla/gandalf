@@ -116,10 +116,10 @@ export function chatView({ send, needs, say, live }) {
       exchange = talk.appendChild(el("section", "exchange"));
       began = event.at ? Date.parse(event.at) : Date.now();
       last = event.text;
-      const node = put(el("div", "msg user")), meta = el("div", "meta");
+      const node = put(el("div", "msg user")), meta = el("div", "meta"), said = found(event.text);
       node.dataset.id = event.id;
       meta.append(stamp(event.at), Object.assign(el("span", "receipt unread"), { ariaLabel: "Not read yet" }));
-      node.append(el("div", "bubble", event.text), el("div", "reactions"), meta);
+      node.append(...(said.text ? [el("div", "bubble", said.text)] : []), ...(said.things.length ? [gallery(said.things)] : []), el("div", "reactions"), meta);
       if (live) { working(true); scroll.anchor(exchange); }
     },
     read: event => markRead(mine(event.of)?.querySelector(".receipt")),

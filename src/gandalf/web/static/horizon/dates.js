@@ -28,7 +28,7 @@ export function ends(item) {
 export const covers = (item, day) => item.start.slice(0, 10) <= day && (timed(item) ? ends(item) > `${day} 00:00` || item.start.startsWith(day) : ends(item) >= day);
 
 export function when(item) {  // the times of an event, as a line under its name
-  const last = item.end.slice(0, 10), far = last > item.on ? `${say(last, { weekday: "short", day: "numeric", month: "short" })} ` : "";
+  const last = item.end.slice(0, 10), far = last > item.start.slice(0, 10) ? `${say(last, { weekday: "short", day: "numeric", month: "short" })} ` : "";
   if (!timed(item)) return far ? `All day, to ${far.trim()}` : "All day";
   return clock(at(item.start)) + (item.end ? ` to ${far}${clock(at(item.end))}` : "");
 }

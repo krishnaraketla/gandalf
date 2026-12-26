@@ -4,7 +4,7 @@ import json
 from dataclasses import replace
 
 from ..minds.mind import Message
-from ..native import TRUSTED
+from ..native import trusted
 
 SHOWN = 4000   # how much of a rune's result the mind is shown
 
@@ -19,7 +19,7 @@ def own(move: dict) -> Message:
 
 def outcome(rune: str, inputs: dict, ok: bool, text: str) -> Message:
     """What a cast brought back: outside content, unless the rune is on one of Gandalf's own trusted threads."""
-    source = "harness" if rune.partition(".")[0] in TRUSTED else "outside"
+    source = "harness" if trusted(rune) else "outside"
     return Message(source, text[:SHOWN] if ok else f"Failed: {text[:SHOWN]}", {"cast": rune, "inputs": inputs})
 
 
