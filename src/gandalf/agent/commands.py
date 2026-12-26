@@ -28,6 +28,7 @@ SHOW = {"cast": "  cast {rune} {inputs}", "result": "  {text:.300}", "remembered
 async def chat():
     """Talk to Gandalf in the terminal. /name casts a saved spell; an empty line ends the chat."""
     door = Doorkeeper(TerminalGate(), TerminalKeyhole())
+    home.horizon.adopt(home.chronicle.root)  # events an older home kept as notes
     async with open_threads(home, door, summon) as (threads, _, _):
         gandalf = Gandalf(summon(), threads, home, door)
         while said := (await asyncio.to_thread(input, "\nyou> ")).strip():

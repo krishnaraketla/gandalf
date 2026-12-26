@@ -14,7 +14,7 @@ from ..native.outlook import SUGGESTION as OUTLOOK
 from ..signal_fire import lit, next_burn
 from ..spellbook import Fire
 from ..watch.context import filled
-from . import feedback, library, watching
+from . import feedback, horizon, library, watching
 
 STARTER = {s["name"]: s for s in [*STARTERS, OUTLOOK]}
 
@@ -185,6 +185,7 @@ def routes(seats, own_page) -> list[Route]:
         Route("/threads", threads),
         Route("/threads/{name}/cut", cut, methods=["POST"]),
         *library.routes(seated),
+        *horizon.routes(seated),
         *watching.routes(seated),
         *feedback.routes(seated),
     ]

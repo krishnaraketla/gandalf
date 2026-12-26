@@ -1,7 +1,7 @@
 // The context gauge in the top bar: how full the open chat's last call left the model's window.
 import { $, dismiss, el } from "./dom.js";
 
-const PARTS = { soul: "Soul", rules: "Rules", runes: "Runes", spells: "Spells", fires: "Signal Fires", chronicle: "Chronicle", talk: "Conversation", rest: "Other" };
+const PARTS = { soul: "Soul", rules: "Rules", runes: "Runes", spells: "Spells", fires: "Signal Fires", horizon: "Horizon", chronicle: "Chronicle", talk: "Conversation", rest: "Other" };
 // Longest name first, so gpt-5.4-nano is not taken for gpt-5.4. Kept in step with watch/context.py.
 const WINDOWS = [["gpt-5.4-nano", 400_000], ["gpt-5.4-mini", 400_000], ["gpt-6.2-sol", 1_050_000], ["gpt-5.4", 1_050_000],
   ["claude-opus-5-5", 1_000_000], ["claude-sonnet-5-5", 1_000_000], ["claude-haiku-5-5", 1_000_000], ["claude-fable-5", 1_000_000],

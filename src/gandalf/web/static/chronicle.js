@@ -2,20 +2,17 @@
 import { $, button, el, icon, json } from "./dom.js";
 
 const NOTE = /^(\d{4}-\d{2}-\d{2})( \(unconfirmed[^)]*\))?: (.*)$/;  // when it was written, whether it is in doubt, the note
-const DONE = " (done)";  // the mark a note gets when it is ticked done on the Horizon
-// Every home has these four scrolls, shown even while they are empty.
-const STANDARD = { user: "About you", today: "Today", soon: "Soon", ahead: "Ahead" };
+// Every home has these two scrolls, shown even while they are empty.
+const STANDARD = { user: "About you", today: "Today" };
 
 export function chronicleView({ idea }) {
   const list = $("#chronicle");
 
   function note(scroll, line, refresh) {
     const [, date = "", doubt, rest = line] = line.match(NOTE) || [], row = el("li", "note"), forget = button("trash", "Forget this");
-    const done = rest.endsWith(DONE), text = done ? rest.slice(0, -DONE.length) : rest;  // a note marked done on the Horizon
     const words = el("div");
-    words.append(el("span", "", text), el("time", "", date && new Date(`${date}T12:00`).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })));
+    words.append(el("span", "", rest), el("time", "", date && new Date(`${date}T12:00`).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })));
     if (doubt) words.append(el("span", "chip warn", "unconfirmed"));
-    if (done) words.append(el("span", "chip", "done"));
     forget.onclick = () => {  // asked first, in the row itself
       const ask = el("div", "confirm"), yes = el("button", "danger", "Forget"), no = el("button", "ghost", "Keep");
       ask.append(yes, no);

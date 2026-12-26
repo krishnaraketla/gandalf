@@ -41,7 +41,7 @@ const box = composer({ submit, stop: () => send({ stop: true }) });
 const live = liveView();
 const chat = chatView({ send, live, say: text => box.say(text), needs: kind => { state.waits = kind; if (!kind) state.cards = []; if (kind) sounds.play("needs"); look(); } });
 const side = sidebar({ go, gone: () => go({ chat: "" }) });
-const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), horizon: horizonView({ idea: startChat, badge: due => count("horizon", due) }), chronicle: chronicleView({ idea: startChat }), watch: watchView() };
+const pages = { fires: firesView({ idea: startChat }), threads: threadsView(startChat), spells: spellsView(), strongbox: strongboxView(), horizon: horizonView({ badge: due => count("horizon", due) }), chronicle: chronicleView({ idea: startChat }), watch: watchView() };
 const record = recordDrawer(), meter = gauge();
 const frame = chrome({ chats: side.all, does: {
   go, fresh: () => go({ chat: "" }), focus: box.focus, stop: box.stop, copy, rename: renameHere,
@@ -194,7 +194,7 @@ async function receive(event) {
     state.lighting = false;
     if (event.ok) casting("signal", 2800);
   }
-  if (event.type === "result") await pages.horizon.refresh();  // a rune may have written to the Chronicle or lit a fire
+  if (event.type === "result") await pages.horizon.refresh();  // a rune may have changed an event or lit a fire
   if (event.type === "say" && !event.next_steps && here()) meter.show(event.context);
   if ((event.type === "say" && !event.next_steps) || ["error", "stopped"].includes(event.type)) {
     if (here()) seeHere();

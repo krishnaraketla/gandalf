@@ -551,19 +551,21 @@ def test_a_chat_the_model_cannot_name_stays_new_chat(chat):
     assert [c["title"] for c in chat.get("/chats").json() if c["id"] == kept] == ["New chat"]
 
 
-def test_the_horizon_lists_what_is_coming_up_and_a_tick_marks_a_note_done(chat):
-    home, own = chat.home, {"origin": HERE}
-    home.chronicle.write("Dentist at 10 a.m.", "soon", on=str(date.today() + timedelta(days=1)))
-    home.chronicle.write("Idea: a reading list", "today")
+def test_the_horizon_is_read_and_changed_from_its_page(chat):
+    home, own, day = chat.home, {"origin": HERE}, str(date.today() + timedelta(days=1))
+    days = f"/horizon?start={date.today()}&end={day}"
     home.spellbook.save(Fire(name="stretch", when="every 1h", remind="Stretch"))
-    listed = chat.get("/horizon").json()
-    assert any(item["kind"] == "fire" and item["name"] == "stretch" for item in listed)
-    dentist = next(item for item in listed if item.get("text", "").startswith("Dentist"))
-    assert chat.post("/horizon/soon/done", json={"line": dentist["line"]}, headers={"origin": "http://evil.example"}).status_code == 404
-    assert chat.post("/horizon/user/done", json={"line": dentist["line"]}, headers=own).status_code == 404  # only what is coming up
-    assert chat.post("/horizon/soon/done", json={"line": dentist["line"]}, headers=own).json() == {"ok": True}
-    notes = [item["text"] for item in chat.get("/horizon").json() if item["kind"] == "note"]
-    assert notes == ["Idea: a reading list"]  # the done note has left the Horizon
-    assert "Dentist at 10 a.m. (done)" in home.chronicle.read()  # and stays in its scroll
-    mark = home.record.entries("done")[-1]
-    assert mark["scroll"] == "soon" and mark["notes"] == 1 and "Dentist" not in str(mark)  # the Record never has the words
+    assert chat.post("/horizon", json={"title": "Dentist", "start": day}, headers={"origin": "http://evil.example"}).status_code == 403
+    id = chat.post("/horizon", json={"title": "Dentist", "start": f"{day} 10:00", "id": "mine"}, headers=own).json()["id"]
+    assert [(item["kind"], item["title"]) for item in chat.get(days).json()] == [("fire", "Stretch"), ("event", "Dentist")]
+    wrong = chat.post(f"/horizon/{id}", json={"end": "09:00"}, headers=own)
+    assert wrong.status_code == 422 and wrong.json()["error"] == "an event cannot end before it starts"
+    assert chat.post("/horizon", json={"start": day}, headers=own).json()["error"] == "Give it a title."
+    assert chat.post(f"/horizon/{id}", json={"where": "Main St"}, headers=own).json()["ok"] and home.horizon.get(id).where == "Main St"
+    assert chat.post(f"/horizon/{id}/done", json={"day": day}, headers=own).json()["ok"] and home.horizon.get(id).done == [day]
+    assert chat.post(f"/horizon/{id}/cancel", json={}, headers=own).json()["ok"] and home.horizon.events() == []
+    assert chat.post(f"/horizon/{id}/cancel", json={}, headers=own).status_code == 422 and chat.get("/horizon").status_code == 422
+    assert [entry["did"] for entry in home.record.entries("horizon")] == ["added", "changed", "done", "cancelled"]
+    assert "Dentist" not in str(home.record.entries("horizon"))  # the Record never has the words
+
+

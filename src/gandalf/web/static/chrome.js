@@ -35,7 +35,7 @@ export function chrome({ does, chats }) {
     { icon: "link", label: "Mithril threads", run: () => does.go({ view: "threads" }) },
     { icon: "wand", label: "Spells", run: () => does.go({ view: "spells" }) },
     { icon: "lock", label: "Strong Box", run: () => does.go({ view: "strongbox" }) },
-    { icon: "clock", label: "Horizon", run: () => does.go({ view: "horizon" }) },
+    { icon: "calendar", label: "Horizon", run: () => does.go({ view: "horizon" }) },
     { icon: "memory", label: "Chronicle", run: () => does.go({ view: "chronicle" }) },
     { icon: "scroll", label: "Seeing-stone Record", run: does.record },
     { icon: "stop", label: "Stop Gandalf", run: does.stop, when: does.working },

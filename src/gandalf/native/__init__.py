@@ -26,11 +26,11 @@ from ..mithril.outside import brief
 # Reads are free. Anything that writes, sends, deletes, pays, installs or speaks for the user stops at the gate.
 KINDS = {
     "read": "read rune",                      # never asks
-    "keep": "keeps a note in your own memory", # changes only Gandalf's Chronicle, never the user's world
+    "keep": "changes only your own notes", # Gandalf's Chronicle, Horizon and fires, never the user's world
     "write": "write rune, asks for approval",  # the harness asks first, showing the exact inputs
     "asks": "write rune, asks for approval",   # a write that asks the user itself, to show more than its inputs
 }
-TRUSTED = {"chronicle", "fires", "grimoire", "user", "mithril", "show"}  # threads whose results are not outside content
+TRUSTED = {"chronicle", "horizon", "fires", "grimoire", "user", "mithril", "show"}  # threads whose results are not outside content
 
 
 @dataclass

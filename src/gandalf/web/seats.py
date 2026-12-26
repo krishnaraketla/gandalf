@@ -14,6 +14,7 @@ class Seat:
     def __init__(self, name: str, home: Home, summon=None):
         self.name, self.home, self.gate, self.ready, self.summon = name, home, WebGate(), asyncio.Event(), summon
         self.door, self.threads, self.sessions = Doorkeeper(self.gate, self.gate), {}, {}
+        home.horizon.adopt(home.chronicle.root)  # events an older home kept as notes
         self.drop = lambda name: None  # set once the seat's threads are open
         told = home.root / "told.jsonl"
         self.told_at = told.stat().st_size if told.exists() else 0  # fires already told stay in their chats

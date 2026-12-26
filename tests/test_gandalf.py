@@ -69,7 +69,7 @@ async def test_a_rune_that_does_not_exist_is_not_cast(summon):
 
 
 def remember(fact, scroll="user"):
-    return {"cast": "chronicle.remember", "inputs": {"fact": fact, "scroll": scroll, "on": ""}}
+    return {"cast": "chronicle.remember", "inputs": {"fact": fact, "scroll": scroll}}
 
 
 async def test_gandalf_remembers_across_conversations(summon):
@@ -88,7 +88,7 @@ async def test_facts_go_in_scrolls_and_every_scroll_is_read_user_first(summon, h
         await heard(later, "When does my work end?")
     assert [e["ok"] for e in events if e["type"] == "result"] == [True, True, False]
     assert "a scroll's name is a plain word" in gandalf.mind.asked[3]
-    assert set(home.chronicle.scrolls()) == {"user", "today", "soon", "ahead", "garden"}  # the standard ones are always there
+    assert set(home.chronicle.scrolls()) == {"user", "today", "garden"}  # the standard ones are always there
     seen = later.mind.asked[0]
     assert seen.index("Scroll user:") < seen.index("Work ends at 18:00") < seen.index("Scroll garden:") < seen.index("Grows tomatoes")
 
@@ -159,16 +159,6 @@ async def test_gandalf_reads_his_soul_first_and_grows_it_only_with_the_user_ther
         assert "Not grown: your soul changes only while the user is here." in alone.mind.asked[1]
     assert "I act alone now." not in home.soul.read()
     assert home.record.entries("soul")[0]["grew"] == grow["grow"]
-
-
-async def test_a_done_event_is_marked_once_the_user_says_so(summon, home):
-    home.chronicle.write("Dentist at 10 a.m.", "soon", on=str(date.today() + timedelta(days=1)))
-    done = {"cast": "chronicle.done", "inputs": {"scroll": "soon", "words": "Dentist"}}
-    async with summon.threads() as (threads, _, _):
-        events = await heard(summon(threads, done, {"say": "Marked."}), "The dentist is done")
-    assert [e["ok"] for e in events if e["type"] == "result"] == [True]
-    assert home.chronicle.upcoming() == [] and "Dentist at 10 a.m. (done)" in home.chronicle.read()
-    assert summon.door.gate.asked[-1].startswith("Approve this write?\nchronicle.done")
 
 
 async def test_gandalf_reads_the_chats_and_rewrites_a_scroll_once_the_user_approves(summon, home):

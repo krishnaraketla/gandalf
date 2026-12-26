@@ -1,6 +1,6 @@
 # Gandalf: the plan
 
-Last updated 2026-12-18. In a new chat, read this first, then `README.md` for how to run things.
+Last updated 2026-12-25. In a new chat, read this first, then `README.md` for how to run things.
 
 - **Design doc:** `/Users/krishna/Downloads/gandalf-design-doc.pdf` (22 pages: design, development
   plan, glossary, future-work appendix). It says what Gandalf should be. This file says where the
@@ -38,9 +38,9 @@ use ours.
 
 ## Where the build stands
 
-377 tests pass in about two minutes (`.venv/bin/pytest` runs them in parallel with pytest-xdist; 2 more need a live model, `-m live`).
+431 tests pass in about two minutes (`.venv/bin/pytest` runs them in parallel with pytest-xdist; 2 more need a live model, `-m live`).
 
-Mithril threads: connected apps are the same cards as the suggested connections, in the main grid, and Built in stays a list. The Horizon tab is built: the sidebar page of what is coming up, from the Chronicle's today, soon and ahead scrolls and the Signal Fires still to burn. A tick marks a note done; Gandalf can do the same with `chronicle.done`.
+Mithril threads: connected apps are the same cards as the suggested connections, in the main grid, and Built in stays a list. The Horizon is Gandalf's calendar: a month and a week the user and Gandalf both write on, with Signal Fires shown on it (see "Horizon: the calendar").
 
 ### Goal 1: the Incantation Engine
 
@@ -70,7 +70,8 @@ in `tests/fixture/bookshelf`.
 | Live view of the browser Gandalf drives | Watch-only. Pause, stop and takeover not built. |
 | Strong Box and Keyhole | Built on the Mac keychain. The Strong Box page (sidebar, "Strong Box") lists only the names of what the box keeps, by the app each belongs to, read from the keychain's own listing (`security dump-keychain`, `strongbox.listed`), with no value read or shown. Each key has a keyhole: it opens a password field in its place to type a new value for a key the box already keeps (`POST /strongbox/{app}/{name}`, from our page only). The value goes straight into the box, is never sent back, and the Record notes only which key changed. No vault for a machine without a keychain. |
 | Spells and Signal Fires, from the chat or the command line | Built. A spell is saved words, not fixed steps. Unattended casts cannot write. Fires are daily, every N minutes/hours, or once at a date and time; a fire can cast a spell, re-prove an app, or just remind ("remind me to buy flowers after work"). Gandalf is told the current time. Fires are lit by `gandalf light`, run every minute by a scheduler (launchd on a Mac, cron on a Linux VM, set up by `deploy/fires/install.sh`), not by the web app. A lock file per home means one run at a time, so no fire is lit twice. Reminders show on the Signal Fires page, not in an open chat. On the pages, each spell is a card in a two-column grid and each Signal Fire a card in one column (`saved-card`), and the empty line and the "Light one" starters are plain text. |
-| Chronicle | Named scrolls in `chronicle/<scroll>.md`. The `user` scroll holds lasting facts about the user, which Gandalf files unprompted; other scrolls are per topic. Every home starts with four standard scrolls, empty: `user` (lasting facts), `today` (what is on the user's mind today; cleared each day), and `soon` and `ahead` (upcoming events, one note per event, dated by the day it happens; `soon` within about two weeks, `ahead` later; each clears once its day has passed). Events need their day (`on`, YYYY-MM-DD) when Gandalf files them. Every scroll is read in every chat, user first. No selective loading, no "forget" yet. |
+| Chronicle | Named scrolls in `chronicle/<scroll>.md`. The `user` scroll holds lasting facts about the user, which Gandalf files unprompted; other scrolls are per topic. Every home starts with two standard scrolls, empty: `user` (lasting facts) and `today` (what is on the user's mind today; cleared each day). Events are not kept here: they are on the Horizon. Every scroll is read in every chat, user first. No selective loading, no "forget" yet. |
+| Horizon | Built. Gandalf's calendar, one file per event in `horizon/`, with five runes and a month and week page. See "Horizon: the calendar". |
 | Finding and connecting MCP servers (`mithril.seek/connect/cut`) | Built: starter list, then the official MCP Registry; two approvals; tools pinned as admitted |
 | OAuth sign-in card, with edit and retry | Built and proven against `tests/fixture/mailbox/desk.py` only |
 | Outlook (personal accounts) | Built as native runes `outlook.connect`, `inbox`, `read_message`, `draft`, `send`, through Microsoft Graph with delegated OAuth and PKCE. Tested against a fake Graph. Not yet run against a real account: needs Krishna's Entra client ID. Drafts and sends ask first. |
@@ -182,7 +183,8 @@ candidate to be forged into a semantic rune or compiled.
 | `shell` | run, run_code (Python), install (exact versions only) | all ask. macOS `sandbox-exec`: no network, writes only in the workspace (its own temp folder too), no reading the home folder, 60 s limit, output capped. No sandbox, nothing runs |
 | `browser` | open, read (text and a screenshot), scroll, screenshot; click, type | click and type ask, naming the page. Screenshots go to `home/shots/`, are shown under their step in the chat (`/shots/<name>`), and are noted in the Record. A password is typed by naming its Strong Box secret; Gandalf never sees it |
 | `web` | search (Tavily, free monthly tier, key in the Strong Box), fetch | read only; no cookies; this machine and private networks refused, at every redirect |
-| `chronicle` | remember, recall, search, rewrite; forget, confirm, done | remember is kind `keep` (only his own memory). A fact remembered while outside content is anywhere in the chat is marked unconfirmed until `confirm` |
+| `horizon` | add, change, done, list; cancel | add, change and done ask only when outside content is in the chat (add marks the event unconfirmed instead); cancel always asks, showing the event |
+| `chronicle` | remember, recall, search, rewrite; forget, confirm | remember is kind `keep` (only his own memory). A fact remembered while outside content is anywhere in the chat is marked unconfirmed until `confirm` |
 | `chats` | list, read, search | read only. Chats are not trusted content: what is read from one is outside content, so facts remembered after it in that chat stay unconfirmed |
 | `fires` | list; light, douse | light and douse ask (the existing spellbook card) |
 | `grimoire` | list_runes, list_spells, cast_spell; save_spell | save_spell asks |
@@ -211,12 +213,12 @@ through forget and remember would take one approval per note, so a scroll needs 
 | `chats.list(since, limit)` | read | Chats newest first: id, title, the day last changed, message count. `since` is a day (YYYY-MM-DD), empty for all. Limit 30 by default, 50 at most. Where a sweep starts |
 | `chats.read(chat, start, count)` | read | One chat's messages, Krishna's and Gandalf's, oldest first, from message `start` (0 is the first), up to 40 at a time, each cut to 400 characters. The reply says how many there are and where to read on from. Reading never marks the chat as seen; the unread mark stays the user's |
 | `chats.search(words, chat)` | read | With `chat` empty: across every chat, one snippet per chat, the same as the Search box (`Chats.search`). With a chat id: every match inside that chat, up to 30 (find in chat; needs a new `Chats.find`) |
-| `chronicle.rewrite(scroll, notes)` | write (asks) | Replaces a scroll's notes with the given lines, one note per line, in the form `recall` shows (`YYYY-MM-DD: text`). `soon` and `ahead` lines need the day; a line with no day gets today's. The approval card shows every line in full |
+| `chronicle.rewrite(scroll, notes)` | write (asks) | Replaces a scroll's notes with the given lines, one note per line, in the form `recall` shows (`YYYY-MM-DD: text`). A line with no day gets today's. The approval card shows every line in full |
 
 Consolidation then reads: `chats.list`, then `chats.read` (and `chats.search`) through the chats that matter,
 then one `chronicle.rewrite` per scroll that changes. Existing runes cover the rest: `chronicle.recall` (read a
-scroll or list them), `chronicle.search`, `chronicle.remember`, `chronicle.forget`, `chronicle.confirm`,
-`chronicle.done`. Horizon is already reachable through `chronicle.recall` and `fires.list`; the Record through
+scroll or list them), `chronicle.search`, `chronicle.remember`, `chronicle.forget`, `chronicle.confirm`.
+The Horizon has runes of its own; the Record through
 `record.read`; spells through `grimoire.list_spells`. The Strong Box gets no read rune on purpose: its values never
 leave the box.
 
@@ -235,7 +237,7 @@ every line on the card, so the notes it writes are confirmed. Both are decisions
 1. `Chats.find(chat, words)` in `chats.py`, with tests for the caps and for not marking a chat seen.
 2. `native/chats/list.py`, `read.py`, `search.py`. Each rune one file, `kind` `read`. The Mithril threads page
    shows the `chats` thread under Built in on its own.
-3. `Chronicle.replace(scroll, notes)` in `chronicle.py`: validates each line (the day for soon and ahead, the
+3. `Chronicle.replace(scroll, notes)` in `chronicle.py`: validates each line (the
    unconfirmed mark kept only if written), then writes the scroll. `native/chronicle/rewrite.py`, kind `write`.
    Tests: the approval card shows the whole text; a rewrite in a turn that read chats writes confirmed notes after
    approval; a refused rewrite changes nothing.
@@ -326,33 +328,30 @@ is in `docs/research/telemetry/`. All six steps are built:
 The research for cutting token use is in `docs/research/context/` (caching and compaction; memory
 and retrieval). Krishna wants to discuss it before anything is planned.
 
-## Horizon: the tab of what's coming up (built)
+## Horizon: the calendar (built 2026-12-25)
 
-Krishna asked for a sidebar tab that shows what is coming up, filled from the Chronicle as Gandalf writes to it. Built. Krishna said yes to the defaults below.
+Krishna asked for a proper calendar with tools in place of the list of what is coming up. The page is still called Horizon.
 
-**What it shows.** Upcoming events from the `soon` and `ahead` scrolls, in the order of the day each one happens, under Today, Tomorrow, then each later day. Notes from the `today` scroll sit under Today with no date. Upcoming Signal Fires (reminders) appear as read-only rows, placed by their next time in local time; they are still set and cancelled on Signal Fires. Each row has a tick box and a small label for the scroll it came from. Grouping is by date, not by scroll, so an event filed under `ahead` that is now close still sorts in the right place.
+**The store** (`horizon.py`, `home.horizon`). One YAML file per event in `horizon/`: title, start, end, where, notes, repeats
+(daily, weekdays, weekly, monthly, yearly), until, and which of its days are done or cancelled. A start with no time is all
+day. A repeating event is kept once and its days are worked out when looked at. Past events stay. Times are local.
 
-**Ticking an item.** Ticking marks it done. The line stays in its scroll with a `(done)` mark, so the Chronicle still shows it, and Horizon hides it. Nothing is deleted. The Record notes `done` with the scroll and the count, never the text, as `forgotten` does now.
+**The runes** (`native/horizon/`). `add` (says what the event overlaps), `change`, `done`, `cancel` (all of it, or one day of
+a repeating one) and `list` (any days, past or to come, by words). What the user asked for happens with no second yes, as with
+Signal Fires, except cancelling. Once outside content is in the chat, a new event is marked unconfirmed, and a change or a
+done asks. The sheet shows the 30 nearest events, one line each, before every move.
 
-**How it stays current.** The page reads the Chronicle each time it opens. The sidebar count is refreshed after every chat result, the way Signal Fires is refreshed after a fire. Nothing polls. The count is the items due today or tomorrow.
+**The page** (`web/horizon.py`, `static/horizon.js`, `static/horizon/`, `css/horizon.css`). A month and a week, the picked
+day's list under them with ticks, and a card to add, edit or delete an event. Signal Fires are shown at their next time and
+set on their own page. On a phone the month shows dots and the week scrolls sideways. The badge counts what is still to do
+today and tomorrow. The Record notes what was done to which event, never its words.
 
-**Build order.**
-1. Chronicle: `upcoming()` returns the open dated notes in order, skipping done ones. `done(scroll, line)` adds the `(done)` mark. Tests in `tests/test_chronicle.py`.
-2. Routes in `src/gandalf/web/library.py`: `GET /horizon` returns the list (403 without a seat). `POST /horizon/{scroll}/done` takes the line and marks it, and is answered only for our page, like `/chronicle/{scroll}/forget`. Tests in `tests/test_web.py`.
-3. Front end: a new `web/static/horizon.js` (`horizonView({ idea })` returns `{ refresh }`, which gives the count, as `fires.js` does). `web/page.html`: a nav link `#to-horizon` above Chronicle, a `#horizon-count` badge, and a `#horizon-view` section. `static/app.js`: add it to `PAGES` and `pages`, and refresh the count on every `result` event. `static/chrome.js`: a command entry. `static/css/pages.css`: day labels and a round tick, reusing `.saved-card` and `.page-empty`. The add button opens a chat with "Remember that " as the Chronicle's empty state does.
-4. Gandalf: a `chronicle.done` rune that asks first, like `chronicle.forget`, so "the dentist is done" works in chat. A line in `src/gandalf/agent/prompt.md`. Test in `tests/test_gandalf.py`.
-5. Check: the full pytest run, `node --check` on the changed JS, then a browser pass on the test server (8711) with dated events in it. Restarting the app on 8701 happens only with Krishna's yes.
-6. Docs: when it is built, its status goes into "Where the build stands". Update the README if it describes the Chronicle.
+**What it replaced.** The Chronicle's `soon` and `ahead` scrolls and `chronicle.done` are gone. The first time a home is
+opened its old notes become all-day events, and the scrolls are set aside as `soon.moved` and `ahead.moved`, not deleted.
 
-**Choices (the defaults, as built).**
-- Name: "Horizon", which matches "what's on the horizon" and does not clash with Signal Fires. The alternatives are "Tasks" or "To-do" [Horizon].
-- Place: above Chronicle, since it reads from it [above Chronicle].
-- Signal Fires as read-only rows [yes; say no to keep Horizon to the Chronicle].
-- Undated `today` notes under Today [yes].
-- Done means marked, not deleted [marked].
-- Badge counts today and tomorrow [yes].
-
-**Not in this plan:** reminders popping into an open chat (still open from before), clearing done items from the files, and selective loading of scrolls.
+**Not yet:** a reminder on the event itself (for now Gandalf lights a Signal Fire beside it), changing one day of a repeating
+event, dragging an event, syncing with Google or Outlook, and a live-model run of the calendar rules in the prompt. The
+`calendar.book` eval has a calendar app of its own, so check there that Gandalf still picks the app when one is connected.
 
 ## Decisions so far
 
